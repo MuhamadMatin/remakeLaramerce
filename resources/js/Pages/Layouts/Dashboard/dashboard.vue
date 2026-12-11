@@ -6,11 +6,9 @@
         <slot />
       </div>
     </div>
-    <Footer />
   </div>
 </template>
 
 <script setup lang="ts">
 import Sidebar from "../../Components/sidebar.vue";
-import Footer from "../../Components/footer.vue";
 </script>
