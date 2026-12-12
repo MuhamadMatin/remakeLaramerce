@@ -34,4 +34,9 @@ class Category extends Model
   {
     return $this->hasMany(Product::class, 'category_id', 'id_category');
   }
+
+  public function voucher_categories(): HasMany
+  {
+    return $this->hasMany(VoucherCategory::class, 'category_id', 'id_category');
+  }
 }

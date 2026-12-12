@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Brand;
@@ -85,10 +86,5 @@ class DashboardController extends Controller
       ->inRandomOrder()->limit(8)->get();
 
     return Inertia('Products/slug', compact('product', 'related_products'));
-  }
-
-  public function carts(Product $product)
-  {
-    return Inertia('cart');
   }
 }

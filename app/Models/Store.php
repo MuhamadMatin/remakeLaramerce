@@ -43,4 +43,14 @@ class Store extends Model
   {
     return $this->hasMany(Product::class, 'store_id', 'id_store');
   }
+
+  public function product_discounts(): HasMany
+  {
+    return $this->hasMany(ProductDiscount::class, 'store_id', 'id_store');
+  }
+
+  public function vouchers(): HasMany
+  {
+    return $this->hasMany(Voucher::class, 'store_id', 'id_store');
+  }
 }

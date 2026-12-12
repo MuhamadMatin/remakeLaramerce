@@ -67,32 +67,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { Icon } from "@iconify/vue";
-import { Link, router, usePage } from "@inertiajs/vue3";
+import { Link } from "@inertiajs/vue3";
 import debounce from "../../debounce.js";
 import { searchProducts } from "../../useSearch.js";
+import { useCart } from "../../useCart.js";
 
-const cartCount = ref(0);
+const { cartCount, syncCart } = useCart();
 const searchInput = ref("");
+
+onMounted(() => {
+  syncCart();
+});
 
 const handleSearch = debounce(() => {
   searchProducts.value = searchInput.value;
 }, 500);
-
-// Navigation Links
-// const navLinks = ref([
-//   { label: "Home", href: "/" },
-//   { label: "Shop", href: "/products" },
-//   { label: "Electronics", href: "/products?category=electronics" },
-//   { label: "Fashion & Apparel", href: "/products?category=fashion" },
-//   { label: "Home & Garden", href: "/products?category=home-garden" },
-//   { label: "Sports & Outdoors", href: "/products?category=sports" },
-//   { label: "Books & Media", href: "/products?category=books" },
-// ]);
-
-function addToCart(product: { id: number; name: string; price: number }) {
-  cartCount.value++;
-  console.log("Added to cart:", product.name);
-}
 </script>
