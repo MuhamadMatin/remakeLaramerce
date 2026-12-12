@@ -10,7 +10,6 @@ use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [DashboardController::class, 'home'])->name('index');
 
@@ -25,16 +24,16 @@ Route::get('/oauth/google/callback', [AuthController::class, 'handleGoogleAuth']
 
 Route::prefix('cart')->group(function () {
   Route::get('/', [CartController::class, 'index'])->name('cart');
-  Route::post('/preview', [CartController::class, 'preview'])->name('cart.preview');
+  Route::post('/preview', [CartController::class, 'show'])->name('cart.preview');
 
   Route::middleware('auth')->group(function () {
-    Route::post('/add', [CartController::class, 'add'])->name('cart.add');
+    Route::post('/add', [CartController::class, 'create'])->name('cart.add');
     Route::put('/update', [CartController::class, 'update'])->name('cart.update');
-    Route::delete('/remove', [CartController::class, 'remove'])->name('cart.remove');
-    Route::delete('/clear', [CartController::class, 'clear'])->name('cart.clear');
+    Route::delete('/remove', [CartController::class, 'destroy'])->name('cart.remove');
+    Route::delete('/clear', [CartController::class, 'destroyAll'])->name('cart.clear');
     Route::post('/sync', [CartController::class, 'sync'])->name('cart.sync');
-    Route::post('/vouchers/apply', [CartController::class, 'applyVoucher'])->name('cart.vouchers.apply');
-    Route::delete('/vouchers/remove', [CartController::class, 'removeVoucher'])->name('cart.vouchers.remove');
+    Route::post('/vouchers/apply', [CartController::class, 'addVoucher'])->name('cart.vouchers.apply');
+    Route::delete('/vouchers/remove', [CartController::class, 'destroyVoucher'])->name('cart.vouchers.remove');
   });
 });
 
