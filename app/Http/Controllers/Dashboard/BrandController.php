@@ -45,9 +45,17 @@ class BrandController extends Controller
     ]);
   }
 
-/**
- * Show the form for creating a new resource.
- */
+  /**
+   * Display the specified resource.
+   */
+  public function show(Brand $brand)
+  {
+    //
+  }
+
+  /**
+   * Show the form for creating a new resource.
+   */
   public function create()
   {
     return Inertia('Dashboard/Brands/add');

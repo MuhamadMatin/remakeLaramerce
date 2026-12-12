@@ -17,6 +17,14 @@ class ProductController extends Controller
   }
 
   /**
+   * Display the specified resource.
+   */
+  public function show(Product $product)
+  {
+    //
+  }
+
+  /**
    * Show the form for creating a new resource.
    */
   public function create()

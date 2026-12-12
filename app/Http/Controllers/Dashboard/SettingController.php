@@ -16,6 +16,14 @@ class SettingController extends Controller
   }
 
   /**
+   * Display the specified resource.
+   */
+  public function show(Setting $setting)
+  {
+    //
+  }
+
+  /**
    * Show the form for creating a new resource.
    */
   public function create()

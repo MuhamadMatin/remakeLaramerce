@@ -16,6 +16,14 @@ class ProductVariantController extends Controller
     }
 
     /**
+     * Display the specified resource.
+     */
+    public function show(ProductVariant $productVariant)
+    {
+        //
+    }
+
+    /**
      * Show the form for creating a new resource.
      */
     public function create()
@@ -27,14 +35,6 @@ class ProductVariantController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(ProductVariant $productVariant)
     {
         //
     }

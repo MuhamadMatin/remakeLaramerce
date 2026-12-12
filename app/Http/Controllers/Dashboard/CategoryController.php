@@ -45,6 +45,14 @@ class CategoryController extends Controller
   }
 
   /**
+   * Display the specified resource.
+   */
+  public function show(Category $category)
+  {
+    //
+  }
+
+  /**
    * Show the form for creating a new resource.
    */
   public function create()

@@ -16,6 +16,14 @@ class ProductImageController extends Controller
     }
 
     /**
+     * Display the specified resource.
+     */
+    public function show(ProductImage $productImage)
+    {
+        //
+    }
+
+    /**
      * Show the form for creating a new resource.
      */
     public function create()
@@ -27,14 +35,6 @@ class ProductImageController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(ProductImage $productImage)
     {
         //
     }
