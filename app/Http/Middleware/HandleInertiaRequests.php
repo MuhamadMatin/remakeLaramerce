@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Middleware;
 
-use App\Models\Cart;
+use App\Models\CartItem;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,7 +41,10 @@ class HandleInertiaRequests extends Middleware
         'user' => $request->user(),
       ],
       'search'     => $request->search,
-      'cart_count' => $request->user() ? Cart::where('user_id', $request->user()->id_user)->sum('qty') : 0,
+      'cart_count' => $request->user()
+        ? CartItem::whereHas('cart', function ($query) use ($request) {
+          $query->where('user_id', $request->user()->id_user);
+        })->sum('qty') : 0,
       'flash'      => [
         'success' => $request->session()->get('success'),
         'error'   => $request->session()->get('error'),
