@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Middleware;
 
+use App\Models\CartItem;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,10 +37,18 @@ class HandleInertiaRequests extends Middleware
   public function share(Request $request)
   {
     return array_merge(parent::share($request), [
-      'auth'     => [
+      'auth'       => [
         'user' => $request->user(),
       ],
-      'search'   => $request->search,
+      'search'     => $request->search,
+      'cart_count' => $request->user()
+        ? CartItem::whereHas('cart', function ($query) use ($request) {
+          $query->where('user_id', $request->user()->id_user);
+        })->sum('qty') : 0,
+      'flash'      => [
+        'success' => $request->session()->get('success'),
+        'error'   => $request->session()->get('error'),
+      ],
     ]);
   }
 }

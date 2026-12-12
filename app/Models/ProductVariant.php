@@ -54,4 +54,14 @@ class ProductVariant extends Model
   {
     return $this->hasMany(ProductImage::class, 'product_variant_id', 'id_product_variant');
   }
+
+  public function cart_items(): HasMany
+  {
+    return $this->hasMany(CartItem::class, 'product_variant_id', 'id_product_variant');
+  }
+
+  public function discount_product_variants(): HasMany
+  {
+    return $this->hasMany(DiscountProductVariant::class, 'product_variant_id', 'id_product_variant');
+  }
 }

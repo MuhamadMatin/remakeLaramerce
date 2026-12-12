@@ -166,12 +166,11 @@
 
       <!-- Features -->
       <section
-        class="my-12 -mx-4 bg-white px-4 py-10 md:-mx-6 md:my-16 md:px-6 md:py-14 lg:-mx-8 lg:my-20 lg:px-8 lg:py-16"
+        class="my-12 -mx-4 bg-white px-4 py-10 md:-mx-6 md:my-16 md:px-6 md:py-14 lg:my-20 lg:w-full lg:mx-auto lg:rounded-md"
       >
         <div
           class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-6 lg:grid-cols-4 lg:gap-8"
         >
-          <!-- Shipping -->
           <div class="flex flex-col items-center text-center">
             <Icon
               icon="lucide:truck"
@@ -187,7 +186,6 @@
             </p>
           </div>
 
-          <!-- Guarantee -->
           <div class="flex flex-col items-center text-center">
             <Icon
               icon="lucide:rotate-ccw"
@@ -203,7 +201,6 @@
             </p>
           </div>
 
-          <!-- Support -->
           <div class="flex flex-col items-center text-center">
             <Icon
               icon="lucide:headset"
@@ -219,7 +216,6 @@
             </p>
           </div>
 
-          <!-- Payments -->
           <div class="flex flex-col items-center text-center">
             <Icon
               icon="lucide:shield-check"
@@ -245,6 +241,9 @@ import { Link } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
 import Card from "./Components/card.vue";
 import DashboardLayout from "./Layouts/dashboard.vue";
+import { useCart } from "../useCart.js";
+
+const { addToCart: handleAddToCart } = useCart();
 
 // Props
 defineProps({
@@ -267,6 +266,6 @@ defineProps({
 });
 
 function addToCart(product: any) {
-  console.log("Added to cart:", product.name);
+  handleAddToCart(product);
 }
 </script>

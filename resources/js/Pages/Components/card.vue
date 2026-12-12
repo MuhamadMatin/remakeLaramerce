@@ -77,7 +77,6 @@
       <!-- Add to Cart / Out of Stock -->
       <button
         v-if="product.variants.length > 0"
-        :id="`addToCart-${product.id_product}`"
         @click="$emit('addToCart', product)"
         class="w-full bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-2 sm:py-2.5 rounded text-sm transition-colors duration-150 cursor-pointer"
       >
@@ -104,5 +103,7 @@ defineProps({
   },
 });
 
-defineEmits(["addToCart"]);
+defineEmits({
+  addToCart: null,
+});
 </script>

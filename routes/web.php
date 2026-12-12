@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dashboard\BrandController;
 use App\Http\Controllers\Dashboard\CategoryController;
@@ -9,7 +10,6 @@ use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', [DashboardController::class, 'home'])->name('index');
 
@@ -22,10 +22,20 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/oauth/google', [AuthController::class, 'redirectToProvider'])->name('oauth.google');
 Route::get('/oauth/google/callback', [AuthController::class, 'handleGoogleAuth'])->name('oauth.google.callback');
 
-Route::get('/cart', function () {
-  return Inertia('cart');
+Route::prefix('cart')->group(function () {
+  Route::get('/', [CartController::class, 'index'])->name('cart');
+  Route::post('/preview', [CartController::class, 'show'])->name('cart.preview');
+
+  Route::middleware('auth')->group(function () {
+    Route::post('/add', [CartController::class, 'create'])->name('cart.add');
+    Route::put('/update', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/remove', [CartController::class, 'destroy'])->name('cart.remove');
+    Route::delete('/clear', [CartController::class, 'destroyAll'])->name('cart.clear');
+    Route::post('/sync', [CartController::class, 'sync'])->name('cart.sync');
+    Route::post('/vouchers/apply', [CartController::class, 'addVoucher'])->name('cart.vouchers.apply');
+    Route::delete('/vouchers/remove', [CartController::class, 'destroyVoucher'])->name('cart.vouchers.remove');
+  });
 });
-// Route::get('/cart', [DashboardController::class, 'carts'])->name('cart');
 
 Route::prefix('products')->name('products.')->group(function () {
   Route::get('/', [DashboardController::class, 'products'])->name('index');
@@ -57,6 +67,8 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::get('/edit/{user:username}', [UserController::class, 'edit'])->name('edit');
     Route::put('/update/{user:username}', [UserController::class, 'update'])->name('update');
     Route::delete('/delete', [UserController::class, 'destroy'])->name('delete');
+    Route::put('/reset-password/{user:username}', [UserController::class, 'resetPassword'])->name('resetPassword');
+    Route::put('/bulk-reset-password', [UserController::class, 'bulkResetPassword'])->name('bulkResetPassword');
   });
   Route::prefix('brands')->name('brands.')->group(function () {
     Route::get('/', [BrandController::class, 'index'])->name('index');

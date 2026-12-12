@@ -4,7 +4,7 @@
     <Navbar />
 
     <!-- Main -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 flex-1 w-full">
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full md:px-6 md:py-8 lg:px-8 lg:py-10">
       <!-- Breadcrumb -->
       <Breadcrumb
         :items="[
@@ -13,71 +13,123 @@
         ]"
       />
 
-      <!-- Page Title -->
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mb-6 sm:mb-8">
+      <!-- Title -->
+      <h1 class="text-2xl font-bold text-gray-900 tracking-tight mb-6 md:text-3xl md:mb-8">
         Shopping Cart
       </h1>
 
-      <!-- Cart Has Items -->
-      <div v-if="cartItems.length > 0" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        <!-- Cart Items List & Actions -->
-        <div class="lg:col-span-8 flex flex-col gap-4">
-          <!-- Cart Items Cards -->
+      <!-- Content -->
+      <div v-if="displayItems.length > 0" class="grid grid-cols-1 gap-6 items-start lg:grid-cols-12 lg:gap-8">
+        <!-- Items -->
+        <div class="flex flex-col gap-4 lg:col-span-8">
+          <!-- Toolbar -->
+          <div class="flex items-center justify-between bg-white rounded-lg border border-gray-100 p-4 md:px-6">
+            <label class="flex items-center gap-3 cursor-pointer text-sm font-medium text-gray-700 select-none">
+              <input
+                type="checkbox"
+                :checked="isAllSelected"
+                @change="toggleSelectAll"
+                class="w-4 h-4 rounded accent-gray-900 border-gray-300 focus:ring-gray-900 cursor-pointer"
+              />
+              <span>Select All ({{ displayItems.length }} items)</span>
+            </label>
+            <button
+              type="button"
+              @click="clearCart"
+              class="text-xs text-red-600 hover:text-red-700 hover:underline cursor-pointer md:text-sm font-medium"
+            >
+              Clear Cart
+            </button>
+          </div>
+
+          <!-- Cards -->
           <div
-            v-for="item in cartItems"
+            v-for="item in displayItems"
             :key="item.id"
-            :id="`cart-item-${item.id}`"
-            class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 transition-shadow"
+            class="bg-white rounded-lg border border-gray-100 p-4 transition-shadow md:p-6"
           >
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <!-- Left: Image & Product Info -->
-              <div class="flex items-center gap-4 min-w-0 flex-1">
-                <a :href="`/products/${item.slug}`" class="flex-shrink-0">
-                  <div class="w-16 h-16 sm:w-20 sm:h-20 bg-gray-100 rounded-xl overflow-hidden border border-gray-100 flex items-center justify-center">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <!-- Info -->
+              <div class="flex items-center gap-3 min-w-0 flex-1 md:gap-4">
+                <!-- Checkbox -->
+                <input
+                  type="checkbox"
+                  :checked="item.isSelected"
+                  @change="toggleSelect(item)"
+                  class="w-4 h-4 rounded accent-gray-900 border-gray-300 focus:ring-gray-900 cursor-pointer shrink-0"
+                />
+
+                <!-- Image -->
+                <Link :href="`/products/${item.slug}`" class="shrink-0">
+                  <div class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden border border-gray-100 flex items-center justify-center md:w-20 md:h-20">
                     <img
+                      v-if="item.image"
                       :src="item.image"
                       :alt="item.name"
                       class="w-full h-full object-cover"
                     />
+                    <Icon v-else icon="lucide:package" class="w-8 h-8 text-gray-400" />
                   </div>
-                </a>
+                </Link>
 
+                <!-- Details -->
                 <div class="min-w-0 flex-1">
-                  <a
+                  <Link
                     :href="`/products/${item.slug}`"
-                    class="font-semibold text-gray-900 hover:text-gray-700 transition-colors text-sm sm:text-base leading-snug line-clamp-2"
+                    class="font-semibold text-gray-900 hover:text-gray-700 transition-colors text-sm leading-snug line-clamp-2 md:text-base"
                   >
                     {{ item.name }}
-                  </a>
-                  <p class="text-gray-900 font-semibold text-sm sm:text-base mt-1">
-                    ${{ item.price.toFixed(2) }}
+                  </Link>
+                  <p v-if="item.variantName" class="text-xs text-gray-500 mt-0.5">
+                    Variant: {{ item.variantName }}
                   </p>
+                  <p v-if="item.storeName || item.categoryName" class="text-xs text-gray-400 mt-0.5">
+                    <span v-if="item.storeName">{{ item.storeName }}</span>
+                    <span v-if="item.storeName && item.categoryName"> &middot; </span>
+                    <span v-if="item.categoryName">{{ item.categoryName }}</span>
+                  </p>
+
+                  <!-- Unit price -->
+                  <div class="flex flex-wrap items-center gap-2 mt-1.5">
+                    <p class="text-gray-900 font-semibold text-sm md:text-base">
+                      {{ formatCurrency(item.finalPriceUnit) }}
+                    </p>
+                    <p
+                      v-if="item.productDiscountUnit > 0"
+                      class="text-xs text-gray-400 line-through"
+                    >
+                      {{ formatCurrency(item.basePriceUnit) }}
+                    </p>
+                    <span
+                      v-if="item.productDiscountUnit > 0 && item.activeProductDiscount"
+                      class="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded"
+                    >
+                      {{ formatDiscountBadge(item.activeProductDiscount, item.productDiscountUnit) }}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <!-- Right: Controls (Quantity, Delete, Subtotal) -->
-              <div class="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-                <!-- Quantity & Delete -->
+              <!-- Controls -->
+              <div class="flex items-center justify-between gap-4 w-full pt-2 border-t border-gray-100 md:w-auto md:pt-0 md:border-t-0 md:justify-end">
+                <!-- Qty -->
                 <div class="flex items-center gap-2">
-                  <!-- Quantity Selector -->
                   <div class="inline-flex items-center border border-gray-200 rounded-lg bg-white overflow-hidden shadow-2xs">
                     <button
                       type="button"
-                      :id="`btn-decrement-${item.id}`"
-                      @click="decrementItemQty(item)"
+                      @click="decrementQty(item)"
                       class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                      :disabled="item.quantity <= 1"
+                      :disabled="item.qty <= 1"
                       aria-label="Decrease quantity"
                     >
                       <Icon icon="lucide:minus" class="w-3.5 h-3.5" />
                     </button>
-                    <span class="w-9 h-8 flex items-center justify-center text-xs sm:text-sm font-semibold text-gray-900 border-x border-gray-200 select-none">
-                      {{ item.quantity }}
+                    <span class="w-9 h-8 flex items-center justify-center text-xs font-semibold text-gray-900 border-x border-gray-200 select-none md:text-sm">
+                      {{ item.qty }}
                     </span>
                     <button
                       type="button"
-                      :id="`btn-increment-${item.id}`"
-                      @click="incrementItemQty(item)"
+                      @click="incrementQty(item)"
                       class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer"
                       aria-label="Increase quantity"
                     >
@@ -85,11 +137,10 @@
                     </button>
                   </div>
 
-                  <!-- Remove Item Button -->
+                  <!-- Delete -->
                   <button
                     type="button"
-                    :id="`btn-remove-${item.id}`"
-                    @click="removeItem(item.id)"
+                    @click="removeItem(item)"
                     class="text-red-500 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors cursor-pointer"
                     title="Remove item"
                     aria-label="Remove item"
@@ -98,111 +149,270 @@
                   </button>
                 </div>
 
-                <!-- Item Total Price -->
-                <div class="text-right min-w-[70px] sm:min-w-[80px]">
-                  <span class="text-base sm:text-lg font-bold text-gray-900">
-                    ${{ (item.price * item.quantity).toFixed(2) }}
-                  </span>
+                <!-- Subtotal -->
+                <div class="text-right min-w-20">
+                  <p class="text-base font-bold text-gray-900 md:text-lg">
+                    {{ formatCurrency(item.lineSubtotal) }}
+                  </p>
+                  <p
+                    v-if="item.lineProductDiscountTotal > 0"
+                    class="text-xs text-gray-400 line-through"
+                  >
+                    {{ formatCurrency(item.lineBaseSubtotal) }}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Bottom Action Buttons -->
+          <!-- Back -->
           <div class="flex items-center justify-between pt-2 px-1 text-sm font-medium">
-            <!-- Clear Cart -->
-            <button
-              type="button"
-              id="btn-clear-cart"
-              @click="clearCart"
-              class="text-red-600 hover:text-red-700 hover:underline cursor-pointer transition-colors"
-            >
-              Clear Cart
-            </button>
-
-            <!-- Continue Shopping -->
             <Link
               href="/products"
-              id="link-continue-shopping"
               class="text-gray-900 hover:text-gray-700 hover:underline inline-flex items-center gap-1.5 transition-colors"
             >
-              <p>&larr;</p>
-              <p>Continue Shopping</p>
+              <span>&larr;</span>
+              <span>Continue Shopping</span>
             </Link>
           </div>
         </div>
 
-        <!-- Order Summary -->
+        <!-- Summary -->
         <div class="lg:col-span-4">
-          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8 lg:sticky lg:top-24">
+          <div class="bg-white rounded-lg border border-gray-100 p-6 md:p-8 lg:sticky lg:top-24">
             <h2 class="text-lg font-bold text-gray-900 mb-6">
               Order Summary
             </h2>
 
-            <!-- Summary Breakdown -->
-            <div class="space-y-4 text-sm">
-              <!-- Subtotal -->
-              <div class="flex items-center justify-between">
-                <span class="text-gray-500">
-                  Subtotal ({{ totalItemsCount }} items)
-                </span>
-                <span class="font-medium text-gray-400">
-                  ${{ subtotal.toFixed(2) }}
+            <!-- Voucher -->
+            <div class="mb-6 pb-6 border-b border-gray-100">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                  Promo / Voucher Code
+                </p>
+                <span
+                  v-if="!isAuthenticated"
+                  class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"
+                >
+                  Preview
                 </span>
               </div>
 
-              <!-- Shipping -->
+              <form @submit.prevent="submitVoucher" class="flex gap-2">
+                <input
+                  v-model="voucherCode"
+                  type="text"
+                  placeholder="Enter voucher code"
+                  :disabled="isApplyingVoucher"
+                  class="flex-1 min-w-0 rounded-lg border bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 uppercase focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  :class="voucherError ? 'border-red-500' : 'border-gray-300'"
+                />
+                <button
+                  type="submit"
+                  :disabled="isApplyingVoucher || !voucherCode.trim()"
+                  class="bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                >
+                  {{ isApplyingVoucher ? "..." : "Apply" }}
+                </button>
+              </form>
+              <p v-if="voucherError" class="mt-1.5 text-xs text-red-500">
+                {{ voucherError }}
+              </p>
+
+              <!-- Applied vouchers -->
+              <div v-if="appliedVouchers.length > 0" class="mt-3 space-y-2">
+                <div
+                  v-for="voucher in appliedVouchers"
+                  :key="voucher.id_voucher || voucher.code"
+                  class="rounded-lg border p-3 flex items-start justify-between gap-2"
+                  :class="
+                    voucher.is_valid
+                      ? 'border-gray-200 bg-gray-50'
+                      : 'border-amber-200 bg-amber-50'
+                  "
+                >
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-mono text-xs font-bold text-gray-900">
+                        {{ voucher.code }}
+                      </span>
+                      <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600">
+                        {{ voucher.scope === "platform" ? "Platform" : voucher.store_name || "Store" }}
+                      </span>
+                    </div>
+                    <p
+                      v-if="voucher.categories && voucher.categories.length > 0"
+                      class="text-xs text-gray-500 mt-1"
+                    >
+                      Kategori: {{ formatVoucherCategories(voucher.categories) }}
+                    </p>
+                    <p
+                      v-if="voucher.is_valid"
+                      class="text-xs font-semibold text-emerald-600 mt-1"
+                    >
+                      -{{ formatCurrency(voucher.discount_amount) }}
+                    </p>
+                    <p v-else class="text-xs text-amber-700 mt-1">
+                      {{ voucher.invalid_reason }}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    @click="removeAppliedVoucher(voucher)"
+                    class="text-gray-400 hover:text-red-600 p-1 rounded transition-colors cursor-pointer shrink-0"
+                    title="Remove voucher"
+                    aria-label="Remove voucher"
+                  >
+                    <Icon icon="lucide:x" class="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <!-- Available vouchers -->
+              <div v-if="availableVouchers.length > 0" class="mt-4 pt-4 border-t border-gray-100">
+                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                  Available Vouchers ({{ availableVouchers.length }})
+                </p>
+                <div class="max-h-56 overflow-y-auto space-y-2 pr-1">
+                  <div
+                    v-for="voucher in availableVouchers"
+                    :key="voucher.id_voucher"
+                    class="rounded-lg border border-gray-200 bg-white p-3 flex items-start justify-between gap-2"
+                  >
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="font-mono text-xs font-bold text-gray-900">
+                          {{ voucher.code }}
+                        </span>
+                        <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
+                          {{ voucher.scope === "platform" ? "Platform" : voucher.store_name || "Store" }}
+                        </span>
+                      </div>
+                      <p class="text-xs font-medium text-gray-800 mt-1">
+                        {{ formatVoucherOffer(voucher) }}
+                      </p>
+                      <p v-if="voucher.min_purchase > 0" class="text-xs text-gray-500 mt-0.5">
+                        Min. spend {{ formatCurrency(voucher.min_purchase) }}
+                      </p>
+                      <p
+                        v-if="voucher.categories && voucher.categories.length > 0"
+                        class="text-xs text-gray-500 mt-0.5"
+                      >
+                        Kategori: {{ formatVoucherCategories(voucher.categories) }}
+                      </p>
+                    </div>
+                    <span
+                      v-if="isVoucherApplied(voucher.code)"
+                      class="text-xs font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-md shrink-0"
+                    >
+                      Applied
+                    </span>
+                    <button
+                      v-else
+                      type="button"
+                      @click="applyVoucherByCode(voucher.code)"
+                      :disabled="isApplyingVoucher || selectedItemsCount === 0"
+                      class="text-xs font-semibold text-gray-900 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                    >
+                      Use
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Breakdown -->
+            <div class="space-y-4 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-gray-500">
+                  Subtotal ({{ selectedItemsCount }} selected)
+                </span>
+                <span class="font-medium text-gray-900">
+                  {{ formatCurrency(orderSummary.subtotalBeforeDiscount) }}
+                </span>
+              </div>
+
+              <div
+                v-if="orderSummary.productDiscountTotal > 0"
+                class="flex items-center justify-between"
+              >
+                <span class="text-gray-500">Product Discount</span>
+                <span class="font-medium text-emerald-600">
+                  -{{ formatCurrency(orderSummary.productDiscountTotal) }}
+                </span>
+              </div>
+
+              <div
+                v-if="orderSummary.voucherDiscountTotal > 0"
+                class="flex items-center justify-between"
+              >
+                <span class="text-gray-500">Voucher Discount</span>
+                <span class="font-medium text-emerald-600">
+                  -{{ formatCurrency(orderSummary.voucherDiscountTotal) }}
+                </span>
+              </div>
+
               <div class="flex items-center justify-between">
                 <p class="text-gray-500">Shipping</p>
-                <p class="text-xs sm:text-sm text-gray-400">
+                <p class="text-xs text-gray-400 md:text-sm">
                   Calculated at checkout
                 </p>
               </div>
 
-              <!-- Divider -->
+              <!-- Total -->
               <div class="border-t border-gray-100 pt-4 mt-4">
-                <!-- Total -->
                 <div class="flex items-center justify-between">
                   <p class="text-base font-bold text-gray-900">Total</p>
                   <p class="text-xl font-bold text-gray-900">
-                    ${{ subtotal.toFixed(2) }}
+                    {{ formatCurrency(orderSummary.grandTotal) }}
                   </p>
                 </div>
               </div>
             </div>
 
-            <!-- Login to Checkout Button -->
-            <Link
-              id="btn-checkout"
-              href="/login"
-              class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm sm:text-base transition-colors duration-150 shadow-sm flex items-center justify-center gap-2 text-center"
-            >
-              Login to Checkout
-            </Link>
-
-            <!-- Create Account Sublink -->
-            <p class="text-center mt-3 text-sm text-gray-500">
-              Or
+            <!-- Checkout -->
+            <div v-if="!isAuthenticated">
               <Link
-                href="/register"
-                class="text-gray-900 hover:text-gray-700 hover:underline font-medium"
+                href="/login"
+                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center md:text-base"
               >
-                create an account
+                Login to Checkout
               </Link>
-            </p>
+              <p class="text-center mt-2 text-xs text-gray-400">
+                Keranjang dan simulasi voucher akan tersimpan otomatis setelah login.
+              </p>
+              <p class="text-center mt-3 text-sm text-gray-500">
+                Or
+                <Link
+                  href="/register"
+                  class="text-gray-900 hover:text-gray-700 hover:underline font-medium"
+                >
+                  create an account
+                </Link>
+              </p>
+            </div>
+            <div v-else>
+              <button
+                type="button"
+                :disabled="selectedItemsCount === 0"
+                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer md:text-base"
+              >
+                Proceed to Checkout
+              </button>
+            </div>
 
-            <!-- Value Propositions / Benefits -->
-            <div class="mt-8 pt-6 border-t border-gray-100 space-y-3 text-xs sm:text-sm text-gray-600">
+            <!-- Benefits -->
+            <div class="mt-8 pt-6 border-t border-gray-100 space-y-3 text-xs text-gray-600 md:text-sm">
               <div class="flex items-center gap-2">
-                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 shrink-0" />
                 <p>Secure Checkout</p>
               </div>
               <div class="flex items-center gap-2">
-                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 shrink-0" />
                 <p>Free Shipping on orders over $100</p>
               </div>
               <div class="flex items-center gap-2">
-                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 shrink-0" />
                 <p>Easy Returns</p>
               </div>
             </div>
@@ -210,92 +420,412 @@
         </div>
       </div>
 
-      <!-- Empty Cart -->
-      <div
-        v-else
-        id="empty-cart-container"
-        class="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 sm:p-16 text-center max-w-2xl mx-auto my-6 sm:my-10"
-      >
-        <!-- Large Cart Icon -->
-        <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-gray-400">
-          <Icon icon="lucide:shopping-cart" class="w-10 h-10" />
+      <!-- Empty -->
+      <div v-else class="max-w-2xl mx-auto my-6 space-y-6 md:my-10">
+        <div class="bg-white rounded-lg border border-gray-100 p-10 text-center md:p-16">
+          <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-gray-400">
+            <Icon icon="lucide:shopping-cart" class="w-10 h-10" />
+          </div>
+
+          <h2 class="text-xl font-bold text-gray-900 mb-2 md:text-2xl">
+            Your cart is empty
+          </h2>
+
+          <p class="text-sm text-gray-500 mb-8 max-w-sm mx-auto">
+            Add some products to get started!
+          </p>
+
+          <Link
+            href="/products"
+            class="inline-flex items-center justify-center bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-8 rounded-md text-sm transition-colors md:text-base"
+          >
+            Start Shopping
+          </Link>
         </div>
 
-        <!-- Empty State Title -->
-        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
-          Your cart is empty
-        </h2>
-
-        <!-- Empty State Subtitle -->
-        <p class="text-sm text-gray-500 mb-8 max-w-sm mx-auto">
-          Add some products to get started!
-        </p>
-
-        <!-- Start Shopping Button -->
-        <Link
-          href="/products"
-          id="btn-start-shopping"
-          class="inline-flex items-center justify-center bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-8 rounded-xl text-sm sm:text-base transition-colors shadow-sm"
+        <!-- Empty vouchers -->
+        <div
+          v-if="availableVouchers.length > 0"
+          class="bg-white rounded-lg border border-gray-100 p-6"
         >
-          Start Shopping
-        </Link>
+          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
+            Available Vouchers ({{ availableVouchers.length }})
+          </p>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div
+              v-for="voucher in availableVouchers"
+              :key="voucher.id_voucher"
+              class="rounded-lg border border-gray-200 bg-gray-50 p-3"
+            >
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-mono text-xs font-bold text-gray-900">
+                  {{ voucher.code }}
+                </span>
+                <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600">
+                  {{ voucher.scope === "platform" ? "Platform" : voucher.store_name || "Store" }}
+                </span>
+              </div>
+              <p class="text-xs font-medium text-gray-800 mt-1">
+                {{ formatVoucherOffer(voucher) }}
+              </p>
+              <p v-if="voucher.min_purchase > 0" class="text-xs text-gray-500 mt-0.5">
+                Min. spend {{ formatCurrency(voucher.min_purchase) }}
+              </p>
+              <p
+                v-if="voucher.categories && voucher.categories.length > 0"
+                class="text-xs text-gray-500 mt-0.5"
+              >
+                Kategori: {{ formatVoucherCategories(voucher.categories) }}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
 
+    <!-- Footer -->
     <Footer />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { Icon } from "@iconify/vue";
-import { Link } from "@inertiajs/vue3";
+import { Link, usePage } from "@inertiajs/vue3";
 import Navbar from "./Components/navbar.vue";
 import Footer from "./Components/footer.vue";
 import Breadcrumb from "./Components/breadcrumb.vue";
+import { useCart } from "../useCart.js";
 
-// Cart Items State
-const cartItems = ref([
-  {
-    id: 1,
-    name: "Dolor Sed Porro",
-    slug: "dolor-sed-porro",
-    price: 45.81,
-    quantity: 1,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80",
+// Props
+const props = defineProps({
+  cart_items: {
+    type: Array,
+    default: () => [],
   },
-]);
-
-// Computed Calculations
-const totalItemsCount = computed(() => {
-  return cartItems.value.reduce((total, item) => total + item.quantity, 0);
+  applied_vouchers: {
+    type: Array,
+    default: () => [],
+  },
+  cart_summary: {
+    type: Object,
+    default: () => null,
+  },
+  available_vouchers: {
+    type: Array,
+    default: () => [],
+  },
 });
 
-const subtotal = computed(() => {
-  return cartItems.value.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-});
+const page = usePage();
+const voucherCode = ref("");
+const isApplyingVoucher = ref(false);
+const localVoucherError = ref("");
+const guestPreviewItems = ref<any[]>([]);
+const guestAppliedVouchers = ref<any[]>([]);
+const guestSummary = ref<any>(null);
+const skipNextPreviewWatch = ref(false);
 
-// Methods
-function incrementItemQty(item: { id: number; quantity: number }) {
+const {
+  localCart,
+  localVouchers,
+  isAuthenticated,
+  previewGuestCart,
+  syncCart,
+  updateQty,
+  toggleSelect: handleToggleSelect,
+  setAllSelected,
+  removeItem: handleRemoveItem,
+  clearCart: handleClearCart,
+  applyVoucher: handleApplyVoucher,
+  removeVoucher: handleRemoveVoucher,
+} = useCart();
 
-  item.quantity++;
-}
+// Preview
+async function refreshGuestPreview() {
+  if (isAuthenticated.value) return;
 
-function decrementItemQty(item: { id: number; quantity: number }) {
-  if (item.quantity > 1) {
-    item.quantity--;
+  if (localCart.value.length === 0) {
+    guestPreviewItems.value = [];
+    guestAppliedVouchers.value = [];
+    guestSummary.value = null;
+    return;
+  }
+
+  const result = await previewGuestCart();
+  if (result.ok && result.data) {
+    guestPreviewItems.value = result.data.items ?? [];
+    guestAppliedVouchers.value = result.data.applied_vouchers ?? [];
+    guestSummary.value = result.data.summary ?? null;
   }
 }
 
-function removeItem(id: number) {
-  cartItems.value = cartItems.value.filter((item) => item.id !== id);
+// Mount
+onMounted(() => {
+  if (isAuthenticated.value) {
+    syncCart();
+  } else {
+    refreshGuestPreview();
+  }
+});
+
+// Watch guest cart
+watch(
+  [localCart, localVouchers],
+  () => {
+    if (skipNextPreviewWatch.value) {
+      skipNextPreviewWatch.value = false;
+      return;
+    }
+    if (!isAuthenticated.value) {
+      refreshGuestPreview();
+    }
+  },
+  { deep: true }
+);
+
+// Currency
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function formatCurrency(value: number) {
+  return currencyFormatter.format(Number(value) || 0);
+}
+
+function formatDiscountBadge(discount: any, unitAmount: number) {
+  if (discount?.discount_type === "percentage") {
+    return `-${Number(discount.discount_value)}%`;
+  }
+  return `-${formatCurrency(unitAmount)}`;
+}
+
+function formatVoucherCategories(categories: any[]) {
+  return categories.map((category: any) => category.name).join(", ");
+}
+
+function formatVoucherOffer(voucher: any) {
+  if (voucher.discount_type === "percentage") {
+    const baseText = `${Number(voucher.discount_value)}% OFF`;
+    if (voucher.max_discount) {
+      return `${baseText} (max ${formatCurrency(voucher.max_discount)})`;
+    }
+    return baseText;
+  }
+  return `${formatCurrency(voucher.discount_value)} OFF`;
+}
+
+// Normalize backend item
+function normalizeServerItem(item: any) {
+  return {
+    id: item.id_cart_item,
+    idCartItem: item.id_cart_item,
+    productVariantId: item.product_variant_id,
+    name: item.name ?? "Product",
+    variantName: item.variant_name ?? "",
+    storeName: item.store_name ?? "",
+    categoryName: item.category_name ?? "",
+    slug: item.slug ?? "",
+    basePriceUnit: Number(item.base_price_unit ?? 0),
+    productDiscountUnit: Number(item.product_discount_unit ?? 0),
+    finalPriceUnit: Number(item.final_price_unit ?? item.base_price_unit ?? 0),
+    lineBaseSubtotal: Number(item.line_base_subtotal ?? 0),
+    lineProductDiscountTotal: Number(item.line_product_discount_total ?? 0),
+    lineSubtotal: Number(item.line_subtotal ?? 0),
+    activeProductDiscount: item.active_product_discount ?? null,
+    qty: Number(item.qty ?? 1),
+    image: item.image ?? "",
+    isSelected: Boolean(item.is_selected),
+    stock: Number(item.stock ?? 99),
+  };
+}
+
+// Items
+const displayItems = computed(() => {
+  if (isAuthenticated.value) {
+    return (props.cart_items as any[]).map(normalizeServerItem);
+  }
+
+  if (guestPreviewItems.value.length > 0) {
+    return guestPreviewItems.value.map(normalizeServerItem);
+  }
+
+  return localCart.value.map((item: any) => {
+    const qty = Number(item.qty || 1);
+    const price = Number(item.price_unit || item.price || 0);
+    return {
+      id: item.product_variant_id ?? item.id,
+      idCartItem: null,
+      productVariantId: item.product_variant_id,
+      name: item.name ?? "Product",
+      variantName: item.variant_name ?? "",
+      storeName: "",
+      categoryName: "",
+      slug: item.slug ?? "",
+      basePriceUnit: price,
+      productDiscountUnit: 0,
+      finalPriceUnit: price,
+      lineBaseSubtotal: price * qty,
+      lineProductDiscountTotal: 0,
+      lineSubtotal: price * qty,
+      activeProductDiscount: null,
+      qty,
+      image: item.image ?? "",
+      isSelected: item.is_selected !== false,
+      stock: Number(item.stock ?? 99),
+    };
+  });
+});
+
+// Vouchers
+const availableVouchers = computed(() => {
+  return (props.available_vouchers as any[]) ?? [];
+});
+
+const appliedVouchers = computed(() => {
+  if (isAuthenticated.value) {
+    return (props.applied_vouchers as any[]) ?? [];
+  }
+  return guestAppliedVouchers.value;
+});
+
+const voucherError = computed(() => {
+  return localVoucherError.value || (page.props.errors as any)?.code || "";
+});
+
+function isVoucherApplied(code: string) {
+  const normalizedCode = String(code || "").toUpperCase();
+  return appliedVouchers.value.some(
+    (voucher: any) => String(voucher.code || "").toUpperCase() === normalizedCode
+  );
+}
+
+// Selection
+const isAllSelected = computed(() => {
+  if (displayItems.value.length === 0) return false;
+  return displayItems.value.every((item: any) => item.isSelected);
+});
+
+const selectedItemsCount = computed(() => {
+  if (isAuthenticated.value && props.cart_summary) {
+    return Number((props.cart_summary as any).selected_count ?? 0);
+  }
+  if (!isAuthenticated.value && guestSummary.value) {
+    return Number(guestSummary.value.selected_count ?? 0);
+  }
+  return displayItems.value.filter((item: any) => item.isSelected).length;
+});
+
+// Summary
+const orderSummary = computed(() => {
+  const sourceSummary: any = isAuthenticated.value
+    ? props.cart_summary
+    : guestSummary.value;
+
+  if (sourceSummary) {
+    return {
+      subtotalBeforeDiscount: Number(sourceSummary.subtotal_before_discount ?? 0),
+      productDiscountTotal: Number(sourceSummary.product_discount_total ?? 0),
+      subtotalAfterProductDiscount: Number(sourceSummary.subtotal_after_product_discount ?? 0),
+      voucherDiscountTotal: Number(sourceSummary.voucher_discount_total ?? 0),
+      totalDiscount: Number(sourceSummary.total_discount ?? 0),
+      grandTotal: Number(sourceSummary.grand_total ?? 0),
+    };
+  }
+
+  const subtotal = displayItems.value
+    .filter((item: any) => item.isSelected)
+    .reduce((sum: number, item: any) => sum + item.lineSubtotal, 0);
+
+  return {
+    subtotalBeforeDiscount: subtotal,
+    productDiscountTotal: 0,
+    subtotalAfterProductDiscount: subtotal,
+    voucherDiscountTotal: 0,
+    totalDiscount: 0,
+    grandTotal: subtotal,
+  };
+});
+
+// Actions
+function incrementQty(item: any) {
+  updateQty(item, item.qty + 1);
+}
+
+function decrementQty(item: any) {
+  if (item.qty > 1) {
+    updateQty(item, item.qty - 1);
+  }
+}
+
+function toggleSelect(item: any) {
+  handleToggleSelect(item);
+}
+
+function toggleSelectAll() {
+  const nextState = !isAllSelected.value;
+  setAllSelected(displayItems.value, nextState);
+}
+
+function removeItem(item: any) {
+  handleRemoveItem(item);
 }
 
 function clearCart() {
-  cartItems.value = [];
+  handleClearCart();
+  if (!isAuthenticated.value) {
+    guestPreviewItems.value = [];
+    guestAppliedVouchers.value = [];
+    guestSummary.value = null;
+  }
+}
+
+function applyVoucherByCode(code: string) {
+  const trimmedCode = String(code || "").trim();
+  if (!trimmedCode) {
+    localVoucherError.value = "Kode voucher tidak boleh kosong.";
+    return;
+  }
+
+  localVoucherError.value = "";
+  isApplyingVoucher.value = true;
+
+  if (!isAuthenticated.value) {
+    skipNextPreviewWatch.value = true;
+  }
+
+  handleApplyVoucher(trimmedCode, {
+    onSuccess: (previewData: any) => {
+      voucherCode.value = "";
+      if (!isAuthenticated.value && previewData) {
+        guestPreviewItems.value = previewData.items ?? [];
+        guestAppliedVouchers.value = previewData.applied_vouchers ?? [];
+        guestSummary.value = previewData.summary ?? null;
+      }
+    },
+    onError: (errorMessage: any) => {
+      skipNextPreviewWatch.value = false;
+      if (typeof errorMessage === "string") {
+        localVoucherError.value = errorMessage;
+      } else if (errorMessage?.code) {
+        localVoucherError.value = errorMessage.code;
+      }
+    },
+    onFinish: () => {
+      isApplyingVoucher.value = false;
+    },
+  });
+}
+
+function submitVoucher() {
+  applyVoucherByCode(voucherCode.value);
+}
+
+function removeAppliedVoucher(voucher: any) {
+  localVoucherError.value = "";
+  handleRemoveVoucher(voucher);
 }
 </script>
