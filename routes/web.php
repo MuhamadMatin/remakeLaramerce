@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dashboard\BrandController;
 use App\Http\Controllers\Dashboard\CategoryController;
@@ -22,17 +23,19 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/oauth/google', [AuthController::class, 'redirectToProvider'])->name('oauth.google');
 Route::get('/oauth/google/callback', [AuthController::class, 'handleGoogleAuth'])->name('oauth.google.callback');
 
-Route::get('/cart', [DashboardController::class, 'carts'])->name('cart');
-Route::post('/cart/preview', [DashboardController::class, 'previewCart'])->name('cart.preview');
+Route::prefix('cart')->group(function () {
+  Route::get('/', [CartController::class, 'index'])->name('cart');
+  Route::post('/preview', [CartController::class, 'preview'])->name('cart.preview');
 
-Route::middleware('auth')->group(function () {
-  Route::post('/cart/add', [DashboardController::class, 'addToCart'])->name('cart.add');
-  Route::put('/cart/update', [DashboardController::class, 'updateCart'])->name('cart.update');
-  Route::delete('/cart/remove', [DashboardController::class, 'removeFromCart'])->name('cart.remove');
-  Route::delete('/cart/clear', [DashboardController::class, 'clearCart'])->name('cart.clear');
-  Route::post('/cart/sync', [DashboardController::class, 'syncCart'])->name('cart.sync');
-  Route::post('/cart/vouchers/apply', [DashboardController::class, 'applyVoucher'])->name('cart.vouchers.apply');
-  Route::delete('/cart/vouchers/remove', [DashboardController::class, 'removeVoucher'])->name('cart.vouchers.remove');
+  Route::middleware('auth')->group(function () {
+    Route::post('/add', [CartController::class, 'add'])->name('cart.add');
+    Route::put('/update', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/remove', [CartController::class, 'remove'])->name('cart.remove');
+    Route::delete('/clear', [CartController::class, 'clear'])->name('cart.clear');
+    Route::post('/sync', [CartController::class, 'sync'])->name('cart.sync');
+    Route::post('/vouchers/apply', [CartController::class, 'applyVoucher'])->name('cart.vouchers.apply');
+    Route::delete('/vouchers/remove', [CartController::class, 'removeVoucher'])->name('cart.vouchers.remove');
+  });
 });
 
 Route::prefix('products')->name('products.')->group(function () {
