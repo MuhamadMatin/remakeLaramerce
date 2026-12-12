@@ -22,10 +22,18 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/oauth/google', [AuthController::class, 'redirectToProvider'])->name('oauth.google');
 Route::get('/oauth/google/callback', [AuthController::class, 'handleGoogleAuth'])->name('oauth.google.callback');
 
-Route::get('/cart', function () {
-  return Inertia('cart');
+Route::get('/cart', [DashboardController::class, 'carts'])->name('cart');
+Route::post('/cart/preview', [DashboardController::class, 'previewCart'])->name('cart.preview');
+
+Route::middleware('auth')->group(function () {
+  Route::post('/cart/add', [DashboardController::class, 'addToCart'])->name('cart.add');
+  Route::put('/cart/update', [DashboardController::class, 'updateCart'])->name('cart.update');
+  Route::delete('/cart/remove', [DashboardController::class, 'removeFromCart'])->name('cart.remove');
+  Route::delete('/cart/clear', [DashboardController::class, 'clearCart'])->name('cart.clear');
+  Route::post('/cart/sync', [DashboardController::class, 'syncCart'])->name('cart.sync');
+  Route::post('/cart/vouchers/apply', [DashboardController::class, 'applyVoucher'])->name('cart.vouchers.apply');
+  Route::delete('/cart/vouchers/remove', [DashboardController::class, 'removeVoucher'])->name('cart.vouchers.remove');
 });
-// Route::get('/cart', [DashboardController::class, 'carts'])->name('cart');
 
 Route::prefix('products')->name('products.')->group(function () {
   Route::get('/', [DashboardController::class, 'products'])->name('index');
@@ -57,6 +65,8 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::get('/edit/{user:username}', [UserController::class, 'edit'])->name('edit');
     Route::put('/update/{user:username}', [UserController::class, 'update'])->name('update');
     Route::delete('/delete', [UserController::class, 'destroy'])->name('delete');
+    Route::put('/reset-password/{user:username}', [UserController::class, 'resetPassword'])->name('resetPassword');
+    Route::put('/bulk-reset-password', [UserController::class, 'bulkResetPassword'])->name('bulkResetPassword');
   });
   Route::prefix('brands')->name('brands.')->group(function () {
     Route::get('/', [BrandController::class, 'index'])->name('index');
