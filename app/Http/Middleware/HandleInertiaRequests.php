@@ -2,6 +2,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\CartItem;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -33,17 +34,43 @@ class HandleInertiaRequests extends Middleware
    *
    * @return array<string, mixed>
    */
-
   public function share(Request $request)
   {
+    /** @var User|null $user */
+    $user        = $request->user();
+    $permissions = [];
+    $role_slug   = null;
+
+    if ($user && $user->role_id) {
+      $user->loadMissing('role.role_permissions.permission');
+      $role_slug = $user->role?->slug;
+
+      if ($user->role) {
+        foreach ($user->role->role_permissions as $role_permission) {
+          if ($role_permission->permission) {
+            $permissions[] = $role_permission->permission->slug;
+          }
+        }
+      }
+    }
+
+    $shared_user = $user ? array_merge($user->toArray(), [
+      'is_admin'    => $user->hasRole('admin'),
+      'role'        => $role_slug,
+      'role_name'   => $user->role?->name,
+      'roles'       => $role_slug ? [$role_slug] : [],
+      'permissions' => $permissions,
+    ]) : null;
+
     return array_merge(parent::share($request), [
       'auth'       => [
-        'user' => $request->user(),
+        'user'        => $shared_user,
+        'permissions' => $permissions,
       ],
       'search'     => $request->search,
-      'cart_count' => $request->user()
-        ? CartItem::whereHas('cart', function ($query) use ($request) {
-          $query->where('user_id', $request->user()->id_user);
+      'cart_count' => $user
+        ? CartItem::whereHas('cart', function ($query) use ($user) {
+          $query->where('user_id', $user->id_user);
         })->sum('qty') : 0,
       'flash'      => [
         'success' => $request->session()->get('success'),
