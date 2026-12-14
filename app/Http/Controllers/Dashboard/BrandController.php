@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +18,8 @@ class BrandController extends Controller
    */
   public function index(Request $request)
   {
-    $query = Brand::query();
+    $query = Brand::select(['id_brand', 'name', 'slug', 'description', 'image_path', 'created_at', 'deleted_at', 'deleted_by',
+    ]);
 
     if ($request->search) {
       $query->where(function ($q) use ($request) {
@@ -27,11 +29,11 @@ class BrandController extends Controller
     }
 
     if ($request->date_from) {
-      $query->whereDate('created_at', '>=', $request->date_from);
+      $query->where('created_at', '>=', Carbon::parse($request->date_from)->startOfDay());
     }
 
     if ($request->date_to) {
-      $query->whereDate('created_at', '<=', $request->date_to);
+      $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
     }
 
     $query->orderBy($request->sort ?? 'name', $request->direction ?? 'asc');
@@ -130,7 +132,7 @@ class BrandController extends Controller
     try {
       $image_path = $brand->image_path;
       if ($request->image && Storage::disk('public')->exists($image_path)) {
-          Storage::disk('public')->delete($image_path);
+        Storage::disk('public')->delete($image_path);
 
         $image_path = $request->file('image')->store('brands', 'public');
       }
