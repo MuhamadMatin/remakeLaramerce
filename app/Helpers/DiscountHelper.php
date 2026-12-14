@@ -229,9 +229,9 @@ class DiscountHelper
   }
 
   /**
-   * Calculate read-only cart preview for a guest's localStorage items and voucher codes.
+   * Calculate read-only cart summary for guest localStorage items and voucher codes.
    */
-  public static function calculate_guest_cart_preview(
+  public static function calculate_guest_cart_summary(
     array $guest_items,
     array $voucher_codes = [],
     ?Carbon $now = null

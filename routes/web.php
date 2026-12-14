@@ -24,7 +24,7 @@ Route::get('/oauth/google/callback', [AuthController::class, 'handleGoogleAuth']
 
 Route::prefix('cart')->group(function () {
   Route::get('/', [CartController::class, 'index'])->name('cart');
-  Route::post('/preview', [CartController::class, 'show'])->name('cart.preview');
+  Route::post('/apply', [CartController::class, 'apply'])->name('cart.apply');
 
   Route::middleware('auth')->group(function () {
     Route::post('/add', [CartController::class, 'create'])->name('cart.add');

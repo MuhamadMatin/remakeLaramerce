@@ -54,9 +54,9 @@ class CartController extends Controller
   }
 
   /**
-   * Preview product discounts and multi-voucher simulations for guest carts without DB writes.
+   * Calculate product discounts and apply voucher codes for guest carts without DB writes.
    */
-  public function show(Request $request)
+  public function apply(Request $request)
   {
     $validator = Validator::make($request->all(), [
       'items'                      => 'nullable|array',
@@ -77,14 +77,14 @@ class CartController extends Controller
 
     $guest_items   = $request->input('items', []);
     $voucher_codes = array_values(array_unique(array_filter(array_map(
-      fn($code) => strtoupper(trim($code)),
+      fn($code) => strtoupper(trim((string) $code)),
       $request->input('voucher_codes', [])
     ))));
 
     $candidate_code = $request->input('candidate_code');
 
-    if ($candidate_code !== null && trim($candidate_code) !== '') {
-      $validation = DiscountHelper::validate_voucher_for_guest($guest_items, $voucher_codes, $candidate_code);
+    if ($candidate_code !== null && trim((string) $candidate_code) !== '') {
+      $validation = DiscountHelper::validate_voucher_for_guest($guest_items, $voucher_codes, (string) $candidate_code);
 
       if (! $validation['valid']) {
         return response()->json([
@@ -97,15 +97,15 @@ class CartController extends Controller
       $voucher_codes   = array_values(array_unique($voucher_codes));
     }
 
-    $preview = DiscountHelper::calculate_guest_cart_preview($guest_items, $voucher_codes);
+    $calculated = DiscountHelper::calculate_guest_cart_summary($guest_items, $voucher_codes);
 
     return response()->json([
-      'items'            => $preview['items'],
-      'applied_vouchers' => $preview['applied_vouchers'],
-      'summary'          => $preview['summary'],
-      'applied_codes '   => array_values(array_map(
+      'items'            => $calculated['items'],
+      'applied_vouchers' => $calculated['applied_vouchers'],
+      'summary'          => $calculated['summary'],
+      'applied_codes'    => array_values(array_map(
         fn($voucher) => $voucher['code'],
-        $preview['applied_vouchers']
+        $calculated['applied_vouchers']
       )),
     ]);
   }
