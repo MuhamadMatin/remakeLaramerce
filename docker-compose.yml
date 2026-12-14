@@ -1,0 +1,89 @@
+networks:
+  application:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  vendor_data:
+  node_modules:
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    container_name: laramerce_app
+    restart: unless-stopped
+    ports:
+      - "8000:8080"
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - PHP_OPCACHE_ENABLE=0
+      - AUTORUN_ENABLED=true
+      - AUTORUN_LARAVEL_MIGRATION=true
+      - AUTORUN_LARAVEL_MIGRATION_SEED=true
+      - AUTORUN_LARAVEL_MIGRATION_ISOLATION=false
+      - AUTORUN_LARAVEL_OPTIMIZE=false
+      - AUTORUN_LARAVEL_CONFIG_CACHE=false
+      - AUTORUN_LARAVEL_ROUTE_CACHE=false
+      - AUTORUN_LARAVEL_VIEW_CACHE=false
+      - AUTORUN_LARAVEL_EVENT_CACHE=false
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=${DB_PORT}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+    networks:
+      - application
+
+  node:
+    image: node:22-alpine
+    container_name: laramerce_vite
+    restart: unless-stopped
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    command: sh -c "if [ ! -d node_modules/.bin ]; then yarn install; fi && yarn dev --host 0.0.0.0 --port 5173"
+    networks:
+      - application
+
+  db:
+    image: mysql:8.0
+    container_name: mymysqldb
+    restart: unless-stopped
+    ports:
+      # use port 3307 different from laragon
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    environment:
+      - MYSQL_DATABASE=${DB_DATABASE}
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ALLOW_EMPTY_PASSWORD=yes
+    networks:
+      - application
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -u root $${MYSQL_ROOT_PASSWORD:+-p$$MYSQL_ROOT_PASSWORD}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
