@@ -13,23 +13,27 @@ return new class extends Migration
   {
     Schema::create('product_variants', function (Blueprint $table) {
       $table->string('id_product_variant', 50)->primary();
-      $table->string('name')->index();
+      $table->string('name');
       $table->string('slug')->unique();
       $table->text('description')->nullable();
       $table->boolean('is_variant_active')->default(1);
-      $table->string('sku')->index()->unique();
+      $table->string('sku')->unique();
       $table->integer('weight');
-      $table->integer('stock')->index();
-      $table->integer('price')->index();
+      $table->integer('stock');
+      $table->integer('price');
       $table->string('color')->nullable();
       $table->string('size')->nullable();
-      $table->string('product_id')->index();
-      $table->foreign('product_id')->references('id_product')->on('products')->cascadeOnDelete();
+      $table->string('product_id');
       $table->timestamps();
       $table->string('created_by')->nullable();
       $table->string('updated_by')->nullable();
       $table->softDeletes();
       $table->string('deleted_by')->nullable();
+
+      // index
+      $table->index(['product_id', 'deleted_at', 'price', 'stock']);
+
+      $table->foreign('product_id')->references('id_product')->on('products')->cascadeOnDelete();
     });
   }
 
