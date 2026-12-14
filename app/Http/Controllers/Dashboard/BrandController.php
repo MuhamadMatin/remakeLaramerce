@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -18,6 +19,8 @@ class BrandController extends Controller
    */
   public function index(Request $request)
   {
+    Gate::authorize('viewAny', Brand::class);
+
     $query = Brand::select(['id_brand', 'name', 'slug', 'description', 'image_path', 'created_at', 'deleted_at', 'deleted_by',
     ]);
 
@@ -52,7 +55,7 @@ class BrandController extends Controller
    */
   public function show(Brand $brand)
   {
-    //
+    Gate::authorize('show', $brand);
   }
 
   /**
@@ -60,6 +63,8 @@ class BrandController extends Controller
    */
   public function create()
   {
+    Gate::authorize('create', Brand::class);
+
     return Inertia('Dashboard/Brands/add');
   }
 
@@ -68,6 +73,7 @@ class BrandController extends Controller
  */
   public function store(Request $request)
   {
+    Gate::authorize('store', Brand::class);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:brands,slug',
@@ -109,6 +115,8 @@ class BrandController extends Controller
  */
   public function edit(Brand $brand)
   {
+    Gate::authorize('edit', $brand);
+
     return Inertia('Dashboard/Brands/edit', compact('brand'));
   }
 
@@ -117,6 +125,7 @@ class BrandController extends Controller
  */
   public function update(Request $request, Brand $brand)
   {
+    Gate::authorize('update', $brand);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:brands,slug,' . $brand->id_brand . ',id_brand',
@@ -159,6 +168,8 @@ class BrandController extends Controller
  */
   public function destroy(Brand $brand)
   {
+    Gate::authorize('delete', $brand);
+
     DB::beginTransaction();
     try {
       $brand->deleted_at = now();
@@ -176,6 +187,8 @@ class BrandController extends Controller
 
   public function bulkDestroy(Request $request)
   {
+    Gate::authorize('deleteAny', Brand::class);
+
     $validate = Validator::make($request->all(), ['ids' => 'required|array']);
 
     if ($validate->fails()) {
