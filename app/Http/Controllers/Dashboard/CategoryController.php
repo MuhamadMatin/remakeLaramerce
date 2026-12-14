@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -16,7 +17,10 @@ class CategoryController extends Controller
    */
   public function index(Request $request)
   {
-    $query = Category::query();
+    $query = Category::select([
+      'id_category', 'name', 'slug',
+      'description', 'created_at', 'deleted_at', 'deleted_by',
+    ]);
 
     if ($request->search) {
       $query->where(function ($q) use ($request) {
@@ -26,11 +30,11 @@ class CategoryController extends Controller
     }
 
     if ($request->date_from) {
-      $query->whereDate('created_at', '>=', $request->date_from);
+      $query->where('created_at', '>=', Carbon::parse($request->date_from)->startOfDay());
     }
 
     if ($request->date_to) {
-      $query->whereDate('created_at', '<=', $request->date_to);
+      $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
     }
 
     $query->orderBy($request->sort ?? 'name', $request->direction ?? 'asc');
