@@ -13,7 +13,7 @@ return new class extends Migration
   {
     Schema::create('categories', function (Blueprint $table) {
       $table->string('id_category', 50)->primary();
-      $table->string('name')->index();
+      $table->string('name');
       $table->string('slug')->unique();
       $table->text('description')->nullable();
       $table->timestamps();
@@ -21,6 +21,9 @@ return new class extends Migration
       $table->string('updated_by')->nullable();
       $table->softDeletes();
       $table->string('deleted_by')->nullable();
+
+      // index
+      $table->index(['deleted_at', 'name', 'slug']);
     });
   }
 

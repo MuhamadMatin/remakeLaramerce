@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite';
-import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
-import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from "vite";
+import laravel from "laravel-vite-plugin";
+import { bunny } from "laravel-vite-plugin/fonts";
+import tailwindcss from "@tailwindcss/vite";
 import inertia from "@inertiajs/vite";
 import vue from "@vitejs/plugin-vue";
 
@@ -21,8 +21,22 @@ export default defineConfig({
     inertia(),
   ],
   server: {
+    host: "0.0.0.0",
+    port: 5173,
+    hmr: {
+      host: "localhost",
+    },
     watch: {
-      ignored: ["**/storage/framework/views/**"],
+      usePolling: process.env.VITE_USE_POLLING === "true",
+      interval: 500,
+      ignored: [
+        "**/.git/**",
+        "**/node_modules/**",
+        "**/vendor/**",
+        "**/storage/**",
+        "**/database/**",
+        "**/public/build/**",
+      ],
     },
   },
 });
