@@ -14,26 +14,6 @@ use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
-  /**
-   * Redirect authenticated users based on dashboard access permission.
-   */
-  private function redirect_after_login(User $user)
-  {
-    if ($user->hasPermission('dashboard.view')) {
-      return redirect()->route('dashboard.index');
-    }
-
-    return redirect()->route('index');
-  }
-
-  /**
-   * Resolve default customer role ID for self-registration.
-   */
-  private function default_customer_role_id(): ?string
-  {
-    return Role::where('slug', 'customer')->value('id_role');
-  }
-
   public function redirectToProvider()
   {
     return Socialite::driver('google')->redirect();
@@ -48,12 +28,12 @@ class AuthController extends Controller
       if (! $user) {
         $user = User::create([
           'id_user'       => strtotime(now()) . uniqid(),
-          'role_id'       => $this->default_customer_role_id(),
           'name'          => $google->name,
           'username'      => $google->user['nickname'] ?? Str::slug((string) $google->name) . '_' . uniqid(),
           'email'         => $google->email,
           'password'      => Hash::make(env('NEW_USER_PASSWORD', 'passworduser')),
           'id_auth_user'  => $google->id,
+          'role_id'       => Role::where('slug', 'customer')->value('id_role'),
           'provider_auth' => 'google',
           'created_at'    => now(),
           'created_by'    => 'controller',
@@ -63,7 +43,11 @@ class AuthController extends Controller
 
       Auth::login($user);
 
-      return $this->redirect_after_login($user);
+      if ($user->hasPermission('dashboard.view')) {
+        return redirect()->route('dashboard.index');
+      }
+
+      return redirect()->route('index');
     } catch (Exception $e) {
       return redirect()->route('login')->withErrors(['email' => 'Something wrong.']);
     }
@@ -107,7 +91,11 @@ class AuthController extends Controller
         /** @var User $authenticated_user */
         $authenticated_user = Auth::user();
 
-        return $this->redirect_after_login($authenticated_user);
+        if ($authenticated_user->hasPermission('dashboard.view')) {
+          return redirect()->route('dashboard.index');
+        }
+
+        return redirect()->route('index');
       }
 
       return redirect()->route('login')->withInput()->withErrors(['username' => 'Username or password incorrect.']);
@@ -139,12 +127,12 @@ class AuthController extends Controller
 
       User::create([
         'id_user'       => strtotime(now()) . uniqid(),
-        'role_id'       => $this->default_customer_role_id(),
         'name'          => $request->name,
         'username'      => $normalized_username,
         'email'         => $request->email,
         'password'      => Hash::make($request->password),
         'id_auth_user'  => null,
+        'role_id'       => Role::where('slug', 'customer')->value('id_role'),
         'provider_auth' => 'email',
         'created_at'    => now(),
         'created_by'    => 'register',

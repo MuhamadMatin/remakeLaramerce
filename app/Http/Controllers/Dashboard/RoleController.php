@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
-use App\Models\RolePermission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -16,82 +15,6 @@ use Illuminate\Support\Str;
 class RoleController extends Controller
 {
   /**
-   * Normalize submitted permission IDs from request payload.
-   *
-   * @return array<int, string>
-   */
-  private function extract_permission_ids(Request $request): array
-  {
-    $raw_permissions = $request->input('permissions', []);
-    if (! is_array($raw_permissions)) {
-      return [];
-    }
-
-    $permission_ids = [];
-    foreach ($raw_permissions as $item) {
-      $permission_id = is_array($item)
-        ? (string) ($item['permission_id'] ?? $item['id_permission'] ?? '')
-        : (string) $item;
-
-      if ($permission_id !== '' && ! in_array($permission_id, $permission_ids, true)) {
-        $permission_ids[] = $permission_id;
-      }
-    }
-
-    return $permission_ids;
-  }
-
-  /**
-   * Synchronize role_permissions pivot rows for a given role.
-   *
-   * @param array<int, string> $permission_ids
-   */
-  private function sync_role_permissions(Role $role, array $permission_ids): void
-  {
-    $valid_permission_ids = Permission::whereIn('id_permission', $permission_ids)
-      ->pluck('id_permission')
-      ->all();
-
-    // Protect core management permissions on the admin role
-    if ($role->slug === 'admin') {
-      $required_ids = Permission::whereIn('slug', [
-        'roles.view',
-        'roles.update',
-        'permissions.view',
-        'permissions.update',
-      ])->pluck('id_permission')->all();
-
-      foreach ($required_ids as $required_id) {
-        if (! in_array($required_id, $valid_permission_ids, true)) {
-          $valid_permission_ids[] = $required_id;
-        }
-      }
-    }
-
-    $actor_id = (string) (Auth::id() ?? 'system');
-
-    RolePermission::where('role_id', $role->id_role)
-      ->whereNotIn('permission_id', $valid_permission_ids)
-      ->delete();
-
-    foreach ($valid_permission_ids as $permission_id) {
-      $existing_pivot = RolePermission::where('role_id', $role->id_role)
-        ->where('permission_id', $permission_id)
-        ->first();
-
-      if (! $existing_pivot) {
-        RolePermission::create([
-          'id_role_permission' => strtotime(now()) . uniqid(),
-          'role_id'            => $role->id_role,
-          'permission_id'      => $permission_id,
-          'created_by'         => $actor_id,
-          'updated_by'         => $actor_id,
-        ]);
-      }
-    }
-  }
-
-  /**
    * Display a listing of roles.
    */
   public function index(Request $request)
@@ -99,18 +22,13 @@ class RoleController extends Controller
     Gate::authorize('viewAny', Role::class);
 
     $query = Role::select([
-      'id_role',
-      'name',
-      'slug',
-      'description',
-      'is_system',
-      'created_at',
-      'deleted_at',
-      'deleted_by',
+      'id_role', 'name', 'slug',
+      'description', 'is_system', 'created_at',
+      'deleted_at', 'deleted_by',
     ])->withCount(['users', 'role_permissions as permissions_count']);
 
     if ($request->filled('search')) {
-      $search_term = trim((string) $request->search);
+      $search_term = trim($request->search);
       $query->where(function ($sub_query) use ($search_term) {
         $sub_query->where('name', 'like', "%{$search_term}%")
           ->orWhere('slug', 'like', "%{$search_term}%")
@@ -126,8 +44,8 @@ class RoleController extends Controller
       $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
     }
 
-    $sort_key       = (string) ($request->sort ?? 'name');
-    $sort_direction = strtolower((string) ($request->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+    $sort_key       = $request->sort ?? 'name';
+    $sort_direction = strtolower(($request->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
     $allowed_sorts  = ['name', 'slug', 'is_system', 'users_count', 'permissions_count', 'created_at'];
 
     if (in_array($sort_key, $allowed_sorts, true)) {
@@ -158,12 +76,7 @@ class RoleController extends Controller
   {
     Gate::authorize('create', Role::class);
 
-    $permissions = Permission::select([
-      'id_permission',
-      'name',
-      'slug',
-      'module',
-      'description',
+    $permissions = Permission::select(['id_permission', 'name', 'slug', 'module', 'description',
     ])->orderBy('module', 'asc')->orderBy('slug', 'asc')->get();
 
     $payload = [
@@ -185,7 +98,7 @@ class RoleController extends Controller
   {
     Gate::authorize('store', Role::class);
 
-    $normalized_slug = Str::slug((string) ($request->slug ?: $request->name), '_');
+    $normalized_slug = Str::slug(($request->slug ?: $request->name), '_');
     $payload         = $request->all();
     $payload['slug'] = $normalized_slug;
 
@@ -203,10 +116,28 @@ class RoleController extends Controller
       return redirect()->route('dashboard.roles.create')->withErrors($validator)->withInput();
     }
 
-    $permission_ids = $this->extract_permission_ids($request);
+    $raw_permissions = $request->input('permissions', []);
+    $permission_ids  = [];
+    if (is_array($raw_permissions)) {
+      foreach ($raw_permissions as $item) {
+        $permission_id = is_array($item)
+          ? ($item['permission_id'] ?? $item['id_permission'] ?? '')
+          : $item;
+
+        if ($permission_id !== '' && ! in_array($permission_id, $permission_ids, true)) {
+          $permission_ids[] = $permission_id;
+        }
+      }
+    }
+
+    $valid_permission_ids = Permission::whereIn('id_permission', $permission_ids)
+      ->pluck('id_permission')
+      ->all();
 
     DB::beginTransaction();
     try {
+      $actor_id = Auth::id() ?? 'system';
+
       $role = Role::create([
         'id_role'     => strtotime(now()) . uniqid(),
         'name'        => $request->name,
@@ -217,7 +148,14 @@ class RoleController extends Controller
         'updated_by'  => Auth::id(),
       ]);
 
-      $this->sync_role_permissions($role, $permission_ids);
+      foreach ($valid_permission_ids as $permission_id) {
+        $role->role_permissions()->create([
+          'id_role_permission' => strtotime(now()) . uniqid(),
+          'permission_id'      => $permission_id,
+          'created_by'         => $actor_id,
+          'updated_by'         => $actor_id,
+        ]);
+      }
 
       DB::commit();
     } catch (\Throwable $e) {
@@ -251,11 +189,8 @@ class RoleController extends Controller
     $role->load('role_permissions.permission');
 
     $permissions = Permission::select([
-      'id_permission',
-      'name',
-      'slug',
-      'module',
-      'description',
+      'id_permission', 'name', 'slug',
+      'module', 'description',
     ])->orderBy('module', 'asc')->orderBy('slug', 'asc')->get();
 
     $selected_permission_ids = $role->role_permissions->pluck('permission_id')->values()->all();
@@ -281,9 +216,8 @@ class RoleController extends Controller
   {
     Gate::authorize('update', $role);
 
-    $normalized_slug = $role->is_system
-      ? $role->slug
-      : Str::slug((string) ($request->slug ?: $request->name), '_');
+    $normalized_slug = $role->is_system ? $role->slug
+      : Str::slug(($request->slug ?: $request->name), '_');
 
     $payload         = $request->all();
     $payload['slug'] = $normalized_slug;
@@ -302,7 +236,19 @@ class RoleController extends Controller
       return redirect()->route('dashboard.roles.edit', $role->slug)->withErrors($validator)->withInput();
     }
 
-    $permission_ids = $this->extract_permission_ids($request);
+    $raw_permissions = $request->input('permissions', []);
+    $permission_ids  = [];
+    if (is_array($raw_permissions)) {
+      foreach ($raw_permissions as $item) {
+        $permission_id = is_array($item)
+          ? ($item['permission_id'] ?? $item['id_permission'] ?? '')
+          : $item;
+
+        if ($permission_id !== '' && ! in_array($permission_id, $permission_ids, true)) {
+          $permission_ids[] = $permission_id;
+        }
+      }
+    }
 
     DB::beginTransaction();
     try {
@@ -314,7 +260,41 @@ class RoleController extends Controller
       ]);
 
       if ($request->has('permissions')) {
-        $this->sync_role_permissions($role, $permission_ids);
+        $valid_permission_ids = Permission::whereIn('id_permission', $permission_ids)
+          ->pluck('id_permission')
+          ->all();
+
+        if ($role->slug === 'admin') {
+          $required_ids = Permission::whereIn('slug', [
+            'roles.view',
+            'roles.update',
+            'permissions.view',
+            'permissions.update',
+          ])->pluck('id_permission')->all();
+
+          foreach ($required_ids as $required_id) {
+            if (! in_array($required_id, $valid_permission_ids, true)) {
+              $valid_permission_ids[] = $required_id;
+            }
+          }
+        }
+
+        $actor_id = Auth::id() ?? 'system';
+
+        $role->role_permissions()
+          ->whereNotIn('permission_id', $valid_permission_ids)
+          ->delete();
+
+        foreach ($valid_permission_ids as $permission_id) {
+          if (! $role->role_permissions()->where('permission_id', $permission_id)->exists()) {
+            $role->role_permissions()->create([
+              'id_role_permission' => strtotime(now()) . uniqid(),
+              'permission_id'      => $permission_id,
+              'created_by'         => $actor_id,
+              'updated_by'         => $actor_id,
+            ]);
+          }
+        }
       }
 
       DB::commit();
@@ -358,7 +338,7 @@ class RoleController extends Controller
 
     DB::beginTransaction();
     try {
-      RolePermission::where('role_id', $role->id_role)->delete();
+      $role->role_permissions()->delete();
       $role->deleted_by = Auth::id();
       $role->save();
       $role->delete();
