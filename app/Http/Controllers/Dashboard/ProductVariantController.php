@@ -18,38 +18,6 @@ use Illuminate\Support\Str;
 class ProductVariantController extends Controller
 {
   /**
-   * Ensure the variant belongs to the given parent product.
-   */
-  private function ensure_variant_belongs_to_product(Product $product, ProductVariant $variant): void
-  {
-    if ($variant->product_id !== $product->id_product) {
-      abort(404);
-    }
-  }
-
-  /**
-   * Delete a local image file from the public storage disk.
-   */
-  private function delete_local_image(?string $image_path): void
-  {
-    if (!$image_path) {
-      return;
-    }
-
-    if (
-      str_starts_with($image_path, 'http://') ||
-      str_starts_with($image_path, 'https://') ||
-      str_starts_with($image_path, '/')
-    ) {
-      return;
-    }
-
-    if (Storage::disk('public')->exists($image_path)) {
-      Storage::disk('public')->delete($image_path);
-    }
-  }
-
-  /**
    * Display a listing of variants for the given product.
    */
   public function index(Request $request, Product $product)
@@ -63,20 +31,11 @@ class ProductVariantController extends Controller
     ]);
 
     $query = ProductVariant::select([
-      'id_product_variant',
-      'name',
-      'slug',
-      'sku',
-      'price',
-      'stock',
-      'weight',
-      'color',
-      'size',
-      'is_variant_active',
-      'product_id',
-      'created_at',
-      'deleted_at',
-      'deleted_by',
+      'id_product_variant', 'name', 'slug',
+      'sku', 'price', 'stock',
+      'weight', 'color', 'size',
+      'is_variant_active', 'product_id', 'created_at',
+      'deleted_at', 'deleted_by',
     ])
       ->where('product_id', $product->id_product)
       ->with(['primary_image:id_product_image,product_variant_id,image_path,is_primary']);
@@ -84,7 +43,7 @@ class ProductVariantController extends Controller
     /** @var User $user */
     $user = Auth::user();
 
-    // Deleted records filter (audit permission required)
+    // Deleted records filter
     if ($user->hasPermission('records.view_deleted')) {
       if ($request->deleted_records === 'with') {
         $query->withTrashed();
@@ -95,7 +54,7 @@ class ProductVariantController extends Controller
 
     // Search filter
     if ($request->filled('search')) {
-      $search_term = trim((string) $request->search);
+      $search_term = trim($request->search);
       $query->where(function ($sub_query) use ($search_term) {
         $sub_query->where('name', 'like', "%{$search_term}%")
           ->orWhere('slug', 'like', "%{$search_term}%")
@@ -120,8 +79,8 @@ class ProductVariantController extends Controller
     }
 
     // Safe sorting
-    $sort_key       = (string) ($request->sort ?? 'created_at');
-    $sort_direction = strtolower((string) ($request->direction ?? 'desc')) === 'asc' ? 'asc' : 'desc';
+    $sort_key       = $request->sort ?? 'created_at';
+    $sort_direction = strtolower(($request->direction ?? 'desc')) === 'asc' ? 'asc' : 'desc';
     $allowed_sorts  = ['name', 'slug', 'sku', 'price', 'stock', 'weight', 'color', 'size', 'is_variant_active', 'created_at', 'deleted_at'];
 
     if (in_array($sort_key, $allowed_sorts, true)) {
@@ -170,8 +129,8 @@ class ProductVariantController extends Controller
   {
     Gate::authorize('store', [ProductVariant::class, $product]);
 
-    $normalized_slug = Str::slug((string) $request->slug);
-    $normalized_sku  = trim((string) $request->sku);
+    $normalized_slug = Str::slug($request->slug);
+    $normalized_sku  = trim($request->sku);
 
     $payload         = $request->all();
     $payload['slug'] = $normalized_slug;
@@ -195,8 +154,7 @@ class ProductVariantController extends Controller
 
     if ($validate->fails()) {
       return redirect()->route('dashboard.products.variants.create', $product->slug)
-        ->withErrors($validate)
-        ->withInput();
+        ->withErrors($validate)->withInput();
     }
 
     $stored_paths = [];
@@ -253,7 +211,11 @@ class ProductVariantController extends Controller
       DB::rollBack();
 
       foreach ($stored_paths as $stored_path) {
-        $this->delete_local_image($stored_path);
+        if ($stored_path &&
+          Storage::disk('public')->exists($stored_path)
+        ) {
+          Storage::disk('public')->delete($stored_path);
+        }
       }
 
       return redirect()->route('dashboard.products.variants.create', $product->slug)
@@ -267,7 +229,9 @@ class ProductVariantController extends Controller
   public function edit(Product $product, ProductVariant $variant)
   {
     Gate::authorize('edit', [$variant, $product]);
-    $this->ensure_variant_belongs_to_product($product, $variant);
+    if (! $product->variants()->where('id_product_variant', $variant->id_product_variant)->exists()) {
+      abort(404);
+    }
 
     $variant->load([
       'images' => function ($image_query) {
@@ -289,11 +253,13 @@ class ProductVariantController extends Controller
   public function update(Request $request, Product $product, ProductVariant $variant)
   {
     Gate::authorize('update', [$variant, $product]);
-    $this->ensure_variant_belongs_to_product($product, $variant);
+    if (! $product->variants()->where('id_product_variant', $variant->id_product_variant)->exists()) {
+      abort(404);
+    }
 
     $can_edit_sku    = Gate::allows('updateSku', ProductVariant::class);
-    $normalized_slug = Str::slug((string) $request->slug);
-    $normalized_sku  = $can_edit_sku ? trim((string) $request->sku) : $variant->sku;
+    $normalized_slug = Str::slug($request->slug);
+    $normalized_sku  = $can_edit_sku ? trim($request->sku) : $variant->sku;
 
     $payload         = $request->all();
     $payload['slug'] = $normalized_slug;
@@ -319,8 +285,7 @@ class ProductVariantController extends Controller
 
     if ($validate->fails()) {
       return redirect()->route('dashboard.products.variants.edit', [$product->slug, $variant->slug])
-        ->withErrors($validate)
-        ->withInput();
+        ->withErrors($validate)->withInput();
     }
 
     $stored_paths    = [];
@@ -382,7 +347,7 @@ class ProductVariantController extends Controller
         ->get();
 
       if ($remaining_images->isNotEmpty()) {
-        $primary_target    = (string) ($request->input('primary_image_target') ?? '');
+        $primary_target    = ($request->input('primary_image_target') ?? '');
         $primary_image_id  = null;
         $remaining_id_list = $remaining_images->pluck('id_product_image')->all();
 
@@ -398,7 +363,7 @@ class ProductVariantController extends Controller
           }
         }
 
-        if (!$primary_image_id) {
+        if (! $primary_image_id) {
           $primary_image_id = $remaining_images->first()->id_product_image;
         }
 
@@ -412,7 +377,15 @@ class ProductVariantController extends Controller
       DB::commit();
 
       foreach ($paths_to_delete as $old_path) {
-        $this->delete_local_image($old_path);
+        if (
+          $old_path &&
+          ! str_starts_with($old_path, 'http://') &&
+          ! str_starts_with($old_path, 'https://') &&
+          ! str_starts_with($old_path, '/') &&
+          Storage::disk('public')->exists($old_path)
+        ) {
+          Storage::disk('public')->delete($old_path);
+        }
       }
 
       return redirect()->route('dashboard.products.variants.index', $product->slug)
@@ -421,7 +394,11 @@ class ProductVariantController extends Controller
       DB::rollBack();
 
       foreach ($stored_paths as $stored_path) {
-        $this->delete_local_image($stored_path);
+        if ($stored_path &&
+          Storage::disk('public')->exists($stored_path)
+        ) {
+          Storage::disk('public')->delete($stored_path);
+        }
       }
 
       return redirect()->route('dashboard.products.variants.edit', [$product->slug, $variant->slug])
@@ -435,7 +412,9 @@ class ProductVariantController extends Controller
   public function destroy(Product $product, ProductVariant $variant)
   {
     Gate::authorize('delete', [$variant, $product]);
-    $this->ensure_variant_belongs_to_product($product, $variant);
+    if (! $product->variants()->where('id_product_variant', $variant->id_product_variant)->exists()) {
+      abort(404);
+    }
 
     DB::beginTransaction();
     try {
@@ -494,7 +473,9 @@ class ProductVariantController extends Controller
   public function hard_destroy(Product $product, ProductVariant $variant)
   {
     Gate::authorize('forceDelete', $variant);
-    $this->ensure_variant_belongs_to_product($product, $variant);
+    if (! $product->variants()->withTrashed()->where('id_product_variant', $variant->id_product_variant)->exists()) {
+      abort(404);
+    }
 
     DB::beginTransaction();
     try {
@@ -512,7 +493,11 @@ class ProductVariantController extends Controller
       DB::commit();
 
       foreach ($image_paths as $image_path) {
-        $this->delete_local_image($image_path);
+        if ($image_path &&
+          Storage::disk('public')->exists($image_path)
+        ) {
+          Storage::disk('public')->delete($image_path);
+        }
       }
 
       return redirect()->route('dashboard.products.variants.index', $product->slug)
@@ -545,15 +530,13 @@ class ProductVariantController extends Controller
       $variant_ids = ProductVariant::withTrashed()
         ->where('product_id', $product->id_product)
         ->whereIn('id_product_variant', $request->ids)
-        ->pluck('id_product_variant')
-        ->all();
+        ->pluck('id_product_variant')->all();
 
       $image_paths = [];
       if (count($variant_ids) > 0) {
         $image_paths = ProductImage::withTrashed()
           ->whereIn('product_variant_id', $variant_ids)
-          ->pluck('image_path')
-          ->all();
+          ->pluck('image_path')->all();
 
         ProductImage::withTrashed()->whereIn('product_variant_id', $variant_ids)->forceDelete();
         ProductVariant::withTrashed()->whereIn('id_product_variant', $variant_ids)->forceDelete();
@@ -562,7 +545,12 @@ class ProductVariantController extends Controller
       DB::commit();
 
       foreach ($image_paths as $image_path) {
-        $this->delete_local_image($image_path);
+        if (
+          $image_path &&
+          Storage::disk('public')->exists($image_path)
+        ) {
+          Storage::disk('public')->delete($image_path);
+        }
       }
 
       return redirect()->route('dashboard.products.variants.index', $product->slug)
