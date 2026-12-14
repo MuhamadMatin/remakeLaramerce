@@ -28,10 +28,8 @@ return new class extends Migration
       $table->string('deleted_by')->nullable();
 
       // index
-      $table->index(['category_id', 'deleted_at', 'created_at']);
-      $table->index(['brand_id', 'deleted_at', 'created_at']);
-      $table->index(['store_id', 'deleted_at', 'created_at']);
-      $table->index(['is_featured', 'deleted_at', 'created_at']);
+      $table->index(['name', 'slug']);
+      $table->index(['brand_id', 'store_id', 'category_id']);
       $table->index(['deleted_at', 'created_at']);
 
       $table->foreign('brand_id')->references('id_brand')->on('brands')->nullOnDelete();
