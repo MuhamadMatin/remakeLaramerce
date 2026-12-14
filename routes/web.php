@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dashboard\BrandController;
@@ -78,6 +78,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::put('/update/{brand:slug}', [BrandController::class, 'update'])->name('update');
     Route::delete('/delete/{brand:slug}', [BrandController::class, 'destroy'])->name('delete');
   });
+
   Route::prefix('categories')->name('categories.')->group(function () {
     Route::get('/', [CategoryController::class, 'index'])->name('index');
     Route::get('/add', [CategoryController::class, 'create'])->name('create');
@@ -87,6 +88,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::delete('/delete/{category:slug}', [CategoryController::class, 'destroy'])->name('delete');
     Route::delete('/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->name('bulkDestroy');
   });
+
   Route::prefix('settings')->name('settings.')->group(function () {
     Route::get('/', [SettingController::class, 'index'])->name('index');
     Route::get('/add', [SettingController::class, 'create'])->name('create');
