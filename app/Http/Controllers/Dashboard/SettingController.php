@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class SettingController extends Controller
 {
@@ -12,6 +13,8 @@ class SettingController extends Controller
    */
   public function index()
   {
+    Gate::authorize('viewAny', Setting::class);
+
     return Inertia('Dashboard/Settings/index');
   }
 
@@ -20,7 +23,7 @@ class SettingController extends Controller
    */
   public function show(Setting $setting)
   {
-    //
+    Gate::authorize('show', $setting);
   }
 
   /**
@@ -28,6 +31,8 @@ class SettingController extends Controller
    */
   public function create()
   {
+    Gate::authorize('create', Setting::class);
+
     return Inertia('Dashboard/Settings/add');
   }
 
@@ -36,7 +41,7 @@ class SettingController extends Controller
    */
   public function store(Request $request)
   {
-    //
+    Gate::authorize('store', Setting::class);
   }
 
   /**
@@ -44,6 +49,8 @@ class SettingController extends Controller
    */
   public function edit(Setting $setting)
   {
+    Gate::authorize('edit', $setting);
+
     return Inertia('Dashboard/Settings/edit');
   }
 
@@ -52,7 +59,7 @@ class SettingController extends Controller
    */
   public function update(Request $request, Setting $setting)
   {
-    //
+    Gate::authorize('update', $setting);
   }
 
   /**
@@ -60,6 +67,6 @@ class SettingController extends Controller
    */
   public function destroy(Setting $setting)
   {
-    //
+    Gate::authorize('delete', $setting);
   }
 }

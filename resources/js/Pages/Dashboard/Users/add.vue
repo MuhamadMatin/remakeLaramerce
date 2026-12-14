@@ -1,19 +1,19 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
       <!-- Main -->
       <main class="flex-1 w-full min-w-0 p-4 md:p-6 lg:p-8 flex flex-col gap-6">
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs md:text-sm text-gray-500">
+        <nav class="flex items-center gap-2 text-xs text-gray-500 md:text-sm">
           <Link
             href="/dashboard/users"
             class="hover:text-gray-900 transition-colors"
           >
-            Users
+            {{ isStaffMode ? "Staff" : "Users" }}
           </Link>
           <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
           <p class="text-gray-700 font-medium">Create</p>
@@ -24,21 +24,19 @@
           <h1
             class="text-2xl font-bold tracking-tight text-gray-950 md:text-3xl"
           >
-            Create User
+            {{ isStaffMode ? "Create Staff" : "Create User" }}
           </h1>
         </div>
 
         <!-- Form -->
-        <form @submit.prevent="submit">
+        <form @submit.prevent="submit(false)">
           <div
-            class="bg-white rounded-md border border-gray-200 shadow-xs p-4 md:p-6 lg:p-8 flex flex-col gap-6"
+            class="bg-white rounded-md border border-gray-200 shadow-xs p-4 flex flex-col gap-6 md:p-6 lg:p-8"
           >
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <!-- Name -->
               <div class="flex flex-col gap-1.5">
-                <label for="name" class="text-sm font-medium text-gray-800">
-                  Name
-                </label>
+                <label class="text-sm font-medium text-gray-800"> Name </label>
                 <div class="relative">
                   <input
                     name="name"
@@ -56,7 +54,7 @@
 
               <!-- Username -->
               <div class="flex flex-col gap-1.5">
-                <label for="username" class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-gray-800">
                   Username
                 </label>
                 <div class="relative">
@@ -79,38 +77,32 @@
 
               <!-- Email -->
               <div class="flex flex-col gap-1.5">
-                <label for="email" class="text-sm font-medium text-gray-800">
-                  Email
-                </label>
+                <label class="text-sm font-medium text-gray-800"> Email </label>
                 <div class="relative">
                   <input
                     name="email"
                     v-model="form.email"
-                    type="text"
+                    type="email"
                     required
                     class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.email }"
                   />
                 </div>
-                <p
-                  class="mt-1 text-xs text-red-500"
-                  v-if="form.errors.email"
-                >
+                <p class="mt-1 text-xs text-red-500" v-if="form.errors.email">
                   {{ form.errors.email }}
                 </p>
               </div>
 
               <!-- Phone -->
               <div class="flex flex-col gap-1.5">
-                <label for="telp" class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-gray-800">
                   Phone number
                 </label>
                 <div class="relative">
                   <input
-                    name="telp"
+                    name="number_phone"
                     v-model="form.number_phone"
                     type="text"
-                    required
                     class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.number_phone }"
                   />
@@ -123,34 +115,37 @@
                 </p>
               </div>
 
-              <!-- Image -->
+              <!-- Role -->
               <div class="flex flex-col gap-1.5 md:col-span-2">
-                <label for="image" class="text-sm font-medium text-gray-800">
-                  Photo user
-                </label>
-
-                <!-- Show Preview -->
-                <div v-if="previewUrl" class="mb-2">
-                  <img
-                    :src="previewUrl"
-                    alt="Image Preview"
-                    width="150"
-                    class="rounded-lg border border-gray-200 object-cover shadow-xs"
-                  />
-                </div>
-
+                <label class="text-sm font-medium text-gray-800"> Role </label>
                 <div class="relative">
-                  <input
-                    name="image"
-                    type="file"
-                    accept="image/*"
-                    @change="handleImageChange"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.photo }"
+                  <select
+                    name="role_id"
+                    v-model="form.role_id"
+                    :disabled="isStaffMode"
+                    required
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
+                    :class="{ 'border-red-500': form.errors.role_id }"
+                  >
+                    <option value="">Pilih role</option>
+                    <option
+                      v-for="roleItem in roles"
+                      :key="roleItem.id_role"
+                      :value="roleItem.id_role"
+                    >
+                      {{ roleItem.name }} ({{ roleItem.slug }})
+                    </option>
+                  </select>
+                  <Icon
+                    icon="lucide:chevron-down"
+                    class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.photo">
-                  {{ form.errors.photo }}
+                <p v-if="isStaffMode" class="text-xs text-gray-500">
+                  Owner hanya dapat menambahkan akun dengan role Staff.
+                </p>
+                <p class="mt-1 text-xs text-red-500" v-if="form.errors.role_id">
+                  {{ form.errors.role_id }}
                 </p>
               </div>
             </div>
@@ -171,15 +166,14 @@
               Create
             </Button>
 
-            <!-- Create & create another -->
+            <!-- Create another -->
             <Button
-              type="submit"
-              name="create_another"
-              value="1"
+              type="button"
               variant="third"
               size="md"
               :disabled="form.processing"
               class="w-auto"
+              @click="submit(true)"
             >
               Create & create another
             </Button>
@@ -201,33 +195,48 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { Link, useForm, router } from "@inertiajs/vue3";
+import { computed } from "vue";
+import { Link, useForm } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
 import DashboardLayout from "../../Layouts/Dashboard/dashboard.vue";
 import Button from "../../Components/button.vue";
-import Swal from "sweetalert2";
 
-const previewUrl = ref(null);
-
-const form = useForm({
-  name: null,
-  username: null,
-  email: null,
-  number_phone: null,
-  photo: null,
+// Props
+const props = defineProps({
+  roles: {
+    type: Array,
+    default: () => [],
+  },
+  is_staff_mode: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const handleImageChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (file) {
-    form.photo = file;
-    previewUrl.value = URL.createObjectURL(file); // Local preview
+// State
+const isStaffMode = computed(() => Boolean(props.is_staff_mode));
+const defaultRoleId = computed(() => {
+  if (isStaffMode.value && props.roles.length > 0) {
+    return props.roles[0].id_role;
   }
-};
+  const customerRole = props.roles.find(
+    (item: Record<string, string>) => item.slug === "customer",
+  );
+  return customerRole?.id_role ?? "";
+});
 
-function submit() {
-  form.post("/dashboard/users/store", { forceFormData: true });
+const form = useForm({
+  name: "",
+  username: "",
+  email: "",
+  number_phone: "",
+  role_id: defaultRoleId.value,
+  create_another: false,
+});
+
+// Submit
+function submit(createAnother: boolean) {
+  form.create_another = createAnother;
+  form.post("/dashboard/users/store");
 }
 </script>

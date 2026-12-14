@@ -21,6 +21,7 @@
             Orders
           </h1>
           <button
+            v-if="can('checkouts.create')"
             type="button"
             class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-gray-900 hover:bg-gray-700 active:bg-black text-white text-sm font-medium rounded-lg shadow-xs transition-colors cursor-pointer"
           >
@@ -138,6 +139,10 @@ import { ref, computed } from 'vue'
 import DashboardLayout from "../Layouts/Dashboard/dashboard.vue";
 import Datatables from "../Components/datatables.vue";
 import Badge from "../Components/badge.vue";
+import { usePermission } from "../../usePermission.js";
+
+// Permissions
+const { can } = usePermission();
 
 // Props
 const props = defineProps({

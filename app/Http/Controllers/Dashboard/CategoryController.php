@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,8 @@ class CategoryController extends Controller
    */
   public function index(Request $request)
   {
+    Gate::authorize('viewAny', Category::class);
+
     $query = Category::select([
       'id_category', 'name', 'slug',
       'description', 'created_at', 'deleted_at', 'deleted_by',
@@ -53,7 +56,7 @@ class CategoryController extends Controller
    */
   public function show(Category $category)
   {
-    //
+    Gate::authorize('show', $category);
   }
 
   /**
@@ -61,6 +64,8 @@ class CategoryController extends Controller
    */
   public function create()
   {
+    Gate::authorize('create', Category::class);
+
     return Inertia('Dashboard/Categories/add');
   }
 
@@ -69,6 +74,7 @@ class CategoryController extends Controller
    */
   public function store(Request $request)
   {
+    Gate::authorize('store', Category::class);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:categories,slug',
@@ -103,6 +109,8 @@ class CategoryController extends Controller
    */
   public function edit(Category $category)
   {
+    Gate::authorize('edit', $category);
+
     return Inertia('Dashboard/Categories/edit', compact('category'));
   }
 
@@ -111,6 +119,7 @@ class CategoryController extends Controller
    */
   public function update(Request $request, Category $category)
   {
+    Gate::authorize('update', $category);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:categories,slug,' . $category->id_category . ',id_category',
@@ -144,6 +153,8 @@ class CategoryController extends Controller
    */
   public function destroy(Category $category)
   {
+    Gate::authorize('delete', $category);
+
     DB::beginTransaction();
     try {
       $category->deleted_at = now();
@@ -164,6 +175,8 @@ class CategoryController extends Controller
    */
   public function bulkDestroy(Request $request)
   {
+    Gate::authorize('deleteAny', Category::class);
+
     $validate = Validator::make($request->all(), ['ids' => 'required|array']);
 
     if ($validate->fails()) {
