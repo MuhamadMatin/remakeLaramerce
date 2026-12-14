@@ -1,6 +1,7 @@
 <?php
 namespace Database\Factories;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -37,12 +38,14 @@ class UserFactory extends Factory
     $id_auth_user  = $is_google ? fake()->numerify('10#############') : null;
     $has_photo     = fake()->boolean(75);
     $photo         = $has_photo ? 'https://i.pravatar.cc/300?u=' . md5($username) : null;
+    $customer_role = Role::where('slug', 'customer')->value('id_role');
 
     return [
       'id_user'           => strtotime(now()) . uniqid(),
+      'role_id'           => $customer_role,
       'name'              => $name,
       'username'          => $username,
-      'email'             => 'user_' . uniqid() . '_' . rand(100, 999) . '@example.com',
+      'email'             => uniqid() . '_' . rand(100, 999) . '@example.com',
       'number_phone'      => '08' . fake()->numerify('##########'),
       'email_verified_at' => now(),
       'photo'             => $photo,
@@ -54,6 +57,48 @@ class UserFactory extends Factory
       'updated_by'        => 'factory',
       'deleted_by'        => null,
     ];
+  }
+
+  /**
+   * Assign a specific role by slug.
+   */
+  public function with_role(string $role_slug): static
+  {
+    return $this->state(fn(array $attributes) => [
+      'role_id' => Role::where('slug', $role_slug)->value('id_role'),
+    ]);
+  }
+
+  /**
+   * Assign the administrator role.
+   */
+  public function admin(): static
+  {
+    return $this->with_role('admin');
+  }
+
+  /**
+   * Assign the owner role.
+   */
+  public function owner(): static
+  {
+    return $this->with_role('owner');
+  }
+
+  /**
+   * Assign the staff role.
+   */
+  public function staff(): static
+  {
+    return $this->with_role('staff');
+  }
+
+  /**
+   * Assign the customer role.
+   */
+  public function customer(): static
+  {
+    return $this->with_role('customer');
   }
 
   /**
