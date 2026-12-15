@@ -32,12 +32,17 @@ class PermissionController extends Controller
     ])->withCount('role_permissions as roles_count');
 
     if ($request->filled('search')) {
-      $search_term = trim((string) $request->search);
-      $query->where(function ($sub_query) use ($search_term) {
-        $sub_query->where('name', 'like', "%{$search_term}%")
-          ->orWhere('slug', 'like', "%{$search_term}%")
-          ->orWhere('module', 'like', "%{$search_term}%");
-      });
+      $search_term = trim($request->search);
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'slug', 'module'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('slug', 'like', "{$search_term}%")
+            ->orWhere('module', 'like', "{$search_term}%");
+        });
+      }
     }
 
     if ($request->filled('module')) {
@@ -52,8 +57,8 @@ class PermissionController extends Controller
       $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
     }
 
-    $sort_key       = (string) ($request->sort ?? 'module');
-    $sort_direction = strtolower((string) ($request->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+    $sort_key       = $request->sort ?? 'module';
+    $sort_direction = strtolower($request->direction ?? 'asc') === 'desc' ? 'desc' : 'asc';
     $allowed_sorts  = ['name', 'slug', 'module', 'roles_count', 'created_at'];
 
     if (in_array($sort_key, $allowed_sorts, true)) {
@@ -123,8 +128,8 @@ class PermissionController extends Controller
       $permission = Permission::create([
         'id_permission' => strtotime(now()) . uniqid(),
         'name'          => $request->name,
-        'slug'          => trim((string) $request->slug),
-        'module'        => trim((string) $request->module),
+        'slug'          => trim($request->slug),
+        'module'        => trim($request->module),
         'description'   => $request->description,
         'created_by'    => Auth::id(),
         'updated_by'    => Auth::id(),
@@ -196,8 +201,8 @@ class PermissionController extends Controller
     try {
       $permission->update([
         'name'        => $request->name,
-        'slug'        => trim((string) $request->slug),
-        'module'      => trim((string) $request->module),
+        'slug'        => trim($request->slug),
+        'module'      => trim($request->module),
         'description' => $request->description,
         'updated_by'  => Auth::id(),
       ]);

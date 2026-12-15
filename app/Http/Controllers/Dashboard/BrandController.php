@@ -6,6 +6,7 @@ use App\Models\Brand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -24,11 +25,17 @@ class BrandController extends Controller
     $query = Brand::select(['id_brand', 'name', 'slug', 'description', 'image_path', 'created_at', 'deleted_at', 'deleted_by',
     ]);
 
-    if ($request->search) {
-      $query->where(function ($q) use ($request) {
-        $q->where('name', 'like', "%{$request->search}%")
-          ->orWhere('slug', 'like', "%{$request->search}%");
-      });
+    if ($request->filled('search')) {
+      $search_term = trim($request->search);
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'slug'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('slug', 'like', "{$search_term}%");
+        });
+      }
     }
 
     if ($request->date_from) {
@@ -103,6 +110,9 @@ class BrandController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -156,6 +166,9 @@ class BrandController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -178,6 +191,9 @@ class BrandController extends Controller
       $brand->delete();
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index')->withSuccess('Success delete brand')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();
@@ -202,6 +218,9 @@ class BrandController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index')->withSuccess('Success delete brand')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();

@@ -6,6 +6,7 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -25,11 +26,17 @@ class CategoryController extends Controller
       'description', 'created_at', 'deleted_at', 'deleted_by',
     ]);
 
-    if ($request->search) {
-      $query->where(function ($q) use ($request) {
-        $q->where('name', 'like', "%{$request->search}%")
-          ->orWhere('slug', 'like', "%{$request->search}%");
-      });
+    if ($request->filled('search')) {
+      $search_term = trim($request->search);
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'slug'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('slug', 'like', "{$search_term}%");
+        });
+      }
     }
 
     if ($request->date_from) {
@@ -97,6 +104,8 @@ class CategoryController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -141,6 +150,8 @@ class CategoryController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -163,6 +174,8 @@ class CategoryController extends Controller
       $category->delete();
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index')->withSuccess('Success delete category')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();
@@ -190,6 +203,8 @@ class CategoryController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index')->withSuccess('Success delete category')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();

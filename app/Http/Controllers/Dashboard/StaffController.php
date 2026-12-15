@@ -50,14 +50,24 @@ class StaffController extends Controller
 
     // Search filter
     if ($request->filled('search')) {
-      $search_term = trim((string) $request->search);
+      $search_term = trim($request->search);
+
       $query->where(function ($sub_query) use ($search_term) {
         $sub_query->whereHas('user', function ($user_query) use ($search_term) {
-          $user_query->where('name', 'like', "%{$search_term}%")
-            ->orWhere('username', 'like', "%{$search_term}%")
-            ->orWhere('email', 'like', "%{$search_term}%");
+          if (strlen($search_term) >= 3) {
+            $user_query->whereFullText(['name', 'username', 'email', 'number_phone'], $search_term);
+          } else {
+            $user_query->where('name', 'like', "{$search_term}%")
+              ->orWhere('username', 'like', "{$search_term}%")
+              ->orWhere('email', 'like', "{$search_term}%")
+              ->orWhere('number_phone', 'like', "{$search_term}%");
+          }
         })->orWhereHas('store', function ($store_query) use ($search_term) {
-          $store_query->where('name', 'like', "%{$search_term}%");
+          if (strlen($search_term) >= 3) {
+            $store_query->whereFullText('name', $search_term);
+          } else {
+            $store_query->where('name', 'like', "{$search_term}%");
+          }
         });
       });
     }
@@ -68,7 +78,7 @@ class StaffController extends Controller
     }
 
     if ($request->filled('is_active')) {
-      $query->where('is_active', (bool) ((int) $request->is_active));
+      $query->where('is_active', $request->boolean('is_active'));
     }
 
     if ($request->filled('date_from')) {
@@ -80,8 +90,8 @@ class StaffController extends Controller
     }
 
     // Safe sorting
-    $sort_key       = (string) ($request->sort ?? 'created_at');
-    $sort_direction = strtolower((string) ($request->direction ?? 'desc')) === 'asc' ? 'asc' : 'desc';
+    $sort_key       = $request->sort ?? 'created_at';
+    $sort_direction = strtolower($request->direction ?? 'desc') === 'asc' ? 'asc' : 'desc';
     $direct_sorts   = ['is_active', 'created_at', 'deleted_at'];
 
     if (in_array($sort_key, $direct_sorts, true)) {

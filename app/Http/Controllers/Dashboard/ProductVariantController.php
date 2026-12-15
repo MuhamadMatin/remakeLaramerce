@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -55,18 +56,23 @@ class ProductVariantController extends Controller
     // Search filter
     if ($request->filled('search')) {
       $search_term = trim($request->search);
-      $query->where(function ($sub_query) use ($search_term) {
-        $sub_query->where('name', 'like', "%{$search_term}%")
-          ->orWhere('slug', 'like', "%{$search_term}%")
-          ->orWhere('sku', 'like', "%{$search_term}%")
-          ->orWhere('color', 'like', "%{$search_term}%")
-          ->orWhere('size', 'like', "%{$search_term}%");
-      });
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'slug', 'sku', 'color', 'size'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('slug', 'like', "{$search_term}%")
+            ->orWhere('sku', 'like', "{$search_term}%")
+            ->orWhere('color', 'like', "{$search_term}%")
+            ->orWhere('size', 'like', "{$search_term}%");
+        });
+      }
     }
 
     // Status filter
     if ($request->filled('is_variant_active')) {
-      $query->where('is_variant_active', (bool) ((int) $request->is_variant_active));
+      $query->where('is_variant_active', $request->boolean('is_variant_active'));
     }
 
     // Date range filter
@@ -168,9 +174,9 @@ class ProductVariantController extends Controller
         'description'        => $request->description,
         'is_variant_active'  => $request->boolean('is_variant_active', true),
         'sku'                => $normalized_sku,
-        'weight'             => (int) $request->weight,
-        'stock'              => (int) $request->stock,
-        'price'              => (int) $request->price,
+        'weight'             => $request->weight,
+        'stock'              => $request->stock,
+        'price'              => $request->price,
         'color'              => $request->filled('color') ? $request->color : null,
         'size'               => $request->filled('size') ? $request->size : null,
         'product_id'         => $product->id_product,
@@ -199,6 +205,9 @@ class ProductVariantController extends Controller
       }
 
       DB::commit();
+
+      Cache::forget('storefront.home_featured');
+      Cache::forget('storefront.home_newest');
 
       if ($request->boolean('create_another')) {
         return redirect()->route('dashboard.products.variants.create', $product->slug)
@@ -299,9 +308,9 @@ class ProductVariantController extends Controller
         'description'       => $request->description,
         'is_variant_active' => $request->boolean('is_variant_active', true),
         'sku'               => $normalized_sku,
-        'weight'            => (int) $request->weight,
-        'stock'             => (int) $request->stock,
-        'price'             => (int) $request->price,
+        'weight'            => $request->weight,
+        'stock'             => $request->stock,
+        'price'             => $request->price,
         'color'             => $request->filled('color') ? $request->color : null,
         'size'              => $request->filled('size') ? $request->size : null,
         'updated_by'        => Auth::id(),
@@ -357,7 +366,7 @@ class ProductVariantController extends Controller
             $primary_image_id = $candidate_id;
           }
         } elseif (str_starts_with($primary_target, 'new:')) {
-          $candidate_index = (int) substr($primary_target, strlen('new:'));
+          $candidate_index = substr($primary_target, strlen('new:'));
           if (isset($new_image_ids[$candidate_index])) {
             $primary_image_id = $new_image_ids[$candidate_index];
           }
@@ -375,6 +384,9 @@ class ProductVariantController extends Controller
       }
 
       DB::commit();
+
+      Cache::forget('storefront.home_featured');
+      Cache::forget('storefront.home_newest');
 
       foreach ($paths_to_delete as $old_path) {
         if (
@@ -423,6 +435,10 @@ class ProductVariantController extends Controller
       $variant->delete();
 
       DB::commit();
+
+      Cache::forget('storefront.home_featured');
+      Cache::forget('storefront.home_newest');
+
       return redirect()->route('dashboard.products.variants.index', $product->slug)
         ->with('success', 'Variant berhasil dihapus.');
     } catch (\Throwable $e) {
@@ -458,6 +474,10 @@ class ProductVariantController extends Controller
         ]);
 
       DB::commit();
+
+      Cache::forget('storefront.home_featured');
+      Cache::forget('storefront.home_newest');
+
       return redirect()->route('dashboard.products.variants.index', $product->slug)
         ->with('success', 'Variant terpilih berhasil dihapus.');
     } catch (\Throwable $e) {
@@ -491,6 +511,9 @@ class ProductVariantController extends Controller
       $variant->forceDelete();
 
       DB::commit();
+
+      Cache::forget('storefront.home_featured');
+      Cache::forget('storefront.home_newest');
 
       foreach ($image_paths as $image_path) {
         if ($image_path &&
@@ -543,6 +566,9 @@ class ProductVariantController extends Controller
       }
 
       DB::commit();
+
+      Cache::forget('storefront.home_featured');
+      Cache::forget('storefront.home_newest');
 
       foreach ($image_paths as $image_path) {
         if (

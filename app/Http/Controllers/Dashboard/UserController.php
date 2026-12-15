@@ -52,12 +52,17 @@ class UserController extends Controller
 
     if ($request->filled('search')) {
       $search_term = trim($request->search);
-      $query->where(function ($sub_query) use ($search_term) {
-        $sub_query->where('name', 'like', "%{$search_term}%")
-          ->orWhere('username', 'like', "%{$search_term}%")
-          ->orWhere('email', 'like', "%{$search_term}%")
-          ->orWhere('number_phone', 'like', "%{$search_term}%");
-      });
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'username', 'email', 'number_phone'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('username', 'like', "{$search_term}%")
+            ->orWhere('email', 'like', "{$search_term}%")
+            ->orWhere('number_phone', 'like', "{$search_term}%");
+        });
+      }
     }
 
     if ($request->filled('date_from')) {

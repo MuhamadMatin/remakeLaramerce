@@ -29,11 +29,16 @@ class RoleController extends Controller
 
     if ($request->filled('search')) {
       $search_term = trim($request->search);
-      $query->where(function ($sub_query) use ($search_term) {
-        $sub_query->where('name', 'like', "%{$search_term}%")
-          ->orWhere('slug', 'like', "%{$search_term}%")
-          ->orWhere('description', 'like', "%{$search_term}%");
-      });
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'slug', 'description'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('slug', 'like', "{$search_term}%")
+            ->orWhere('description', 'like', "{$search_term}%");
+        });
+      }
     }
 
     if ($request->filled('date_from')) {
