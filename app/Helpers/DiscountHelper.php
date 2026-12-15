@@ -8,6 +8,7 @@ use App\Models\Voucher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class DiscountHelper
 {
@@ -121,46 +122,61 @@ class DiscountHelper
    */
   public static function get_available_vouchers(?Carbon $now = null): array
   {
-    $current_time = $now ?? now();
-
-    $vouchers = self::active_vouchers_query($current_time)
-      ->with(['store', 'voucher_categories.category'])
-      ->where(function ($query) {
-        $query->whereNull('max_apply')
-          ->orWhereColumn('used_count', '<', 'max_apply');
-      })
-      ->orderByRaw('CASE WHEN store_id IS NULL THEN 0 ELSE 1 END ASC')
-      ->orderBy('end_date', 'asc')
-      ->get();
-
-    return $vouchers->map(function (Voucher $voucher) {
-      $categories = $voucher->voucher_categories
-        ->map(fn($voucher_category) => $voucher_category->category)
-        ->filter()
-        ->map(fn($category) => [
-          'id_category' => $category->id_category,
-          'name'        => $category->name,
+    $fetch_vouchers = function (Carbon $current_time): array {
+      $vouchers = self::active_vouchers_query($current_time)
+        ->select([
+          'id_voucher', 'store_id', 'code', 'name', 'description',
+          'discount_type', 'discount_value', 'min_purchase', 'max_discount',
+          'max_apply', 'used_count', 'is_stackable', 'end_date',
         ])
-        ->values()
-        ->all();
+        ->with([
+          'store:id_store,name',
+          'voucher_categories:id_voucher_category,voucher_id,category_id',
+          'voucher_categories.category:id_category,name',
+        ])
+        ->where(function ($query) {
+          $query->whereNull('max_apply')
+            ->orWhereColumn('used_count', '<', 'max_apply');
+        })
+        ->orderByRaw('CASE WHEN store_id IS NULL THEN 0 ELSE 1 END ASC')
+        ->orderBy('end_date', 'asc')
+        ->get();
 
-      return [
-        'id_voucher'     => $voucher->id_voucher,
-        'code'           => $voucher->code,
-        'name'           => $voucher->name,
-        'description'    => $voucher->description,
-        'scope'          => $voucher->store_id === null ? 'platform' : 'store',
-        'store_id'       => $voucher->store_id,
-        'store_name'     => $voucher->store?->name,
-        'categories'     => $categories,
-        'discount_type'  => $voucher->discount_type,
-        'discount_value' => $voucher->discount_value,
-        'min_purchase'   => $voucher->min_purchase,
-        'max_discount'   => $voucher->max_discount !== null ? $voucher->max_discount : null,
-        'is_stackable'   => $voucher->is_stackable,
-        'end_date'       => $voucher->end_date?->toIso8601String(),
-      ];
-    })->values()->all();
+      return $vouchers->map(function (Voucher $voucher) {
+        $categories = $voucher->voucher_categories
+          ->map(fn ($voucher_category) => $voucher_category->category)
+          ->filter()
+          ->map(fn ($category) => [
+            'id_category' => $category->id_category,
+            'name'        => $category->name,
+          ])
+          ->values()
+          ->all();
+
+        return [
+          'id_voucher'     => $voucher->id_voucher,
+          'code'           => $voucher->code,
+          'name'           => $voucher->name,
+          'description'    => $voucher->description,
+          'scope'          => $voucher->store_id === null ? 'platform' : 'store',
+          'store_id'       => $voucher->store_id,
+          'store_name'     => $voucher->store?->name,
+          'categories'     => $categories,
+          'discount_type'  => $voucher->discount_type,
+          'discount_value' => $voucher->discount_value,
+          'min_purchase'   => $voucher->min_purchase,
+          'max_discount'   => $voucher->max_discount !== null ? $voucher->max_discount : null,
+          'is_stackable'   => $voucher->is_stackable,
+          'end_date'       => $voucher->end_date?->toIso8601String(),
+        ];
+      })->values()->all();
+    };
+
+    if ($now === null) {
+      return Cache::remember('storefront.available_vouchers', 300, fn () => $fetch_vouchers(now()));
+    }
+
+    return $fetch_vouchers($now);
   }
 
   /**
@@ -266,8 +282,13 @@ class DiscountHelper
       ];
     }
 
-    $voucher = Voucher::with(['voucher_categories.category', 'store'])
-      ->whereRaw('UPPER(code) = ?', [$normalized_code])
+    // Pakai where biasa agar unique index vouchers.code langsung terpakai
+    $voucher = Voucher::with([
+      'voucher_categories:id_voucher_category,voucher_id,category_id',
+      'voucher_categories.category:id_category,name',
+      'store:id_store,name',
+    ])
+      ->where('code', $normalized_code)
       ->first();
 
     if (! $voucher) {
@@ -563,11 +584,19 @@ class DiscountHelper
       return [];
     }
 
-    $variants_by_id = ProductVariant::with([
-      'images',
-      'product.category',
-      'product.store',
-      'discount_product_variants.product_discount',
+    $variants_by_id = ProductVariant::select([
+      'id_product_variant', 'product_id', 'name', 'slug', 'price', 'stock',
+    ])->with([
+      'images' => function ($query) {
+        $query->select(['id_product_image', 'product_variant_id', 'image_path', 'is_primary'])
+          ->orderByDesc('is_primary')
+          ->limit(1);
+      },
+      'product:id_product,name,slug,store_id,category_id',
+      'product.category:id_category,name',
+      'product.store:id_store,name',
+      'discount_product_variants:id_discount_product_variant,product_discount_id,product_variant_id',
+      'discount_product_variants.product_discount:id_product_discount,store_id,name,discount_type,discount_value,is_active,start_date,end_date,deleted_at',
     ])->whereIn('id_product_variant', $variant_ids)->get()->keyBy('id_product_variant');
 
     $raw_entries = [];
@@ -620,6 +649,8 @@ class DiscountHelper
         'qty'                         => $qty,
         'name'                        => $product?->name ?? $variant->name ?? 'Product',
         'variant_name'                => $variant->name ?? '',
+        'color'                       => $variant->color ?? null,
+        'size'                        => $variant->size ?? null,
         'slug'                        => $product?->slug ?? $variant->slug ?? '',
         'image'                       => $primary_image,
         'stock'                       => ($variant->stock ?? 0),
@@ -654,14 +685,14 @@ class DiscountHelper
       return collect();
     }
 
-    $vouchers = Voucher::with(['voucher_categories.category', 'store'])
-      ->where(function ($query) use ($normalized_codes) {
-        foreach ($normalized_codes as $code) {
-          $query->orWhereRaw('UPPER(code) = ?', [$code]);
-        }
-      })
+    $vouchers = Voucher::with([
+      'voucher_categories:id_voucher_category,voucher_id,category_id',
+      'voucher_categories.category:id_category,name',
+      'store:id_store,name',
+    ])
+      ->whereIn('code', $normalized_codes)
       ->get()
-      ->keyBy(fn(Voucher $voucher) => strtoupper($voucher->code));
+      ->keyBy(fn (Voucher $voucher) => strtoupper($voucher->code));
 
     $ordered = collect();
     foreach ($normalized_codes as $code) {
