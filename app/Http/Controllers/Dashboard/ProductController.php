@@ -30,8 +30,13 @@ class ProductController extends Controller
     /** @var User $user */
     $user             = Auth::user();
     $is_admin         = $user->hasRole('admin');
-    $has_global_scope = $user->hasRole(['admin', 'staff']);
-    $owned_store_ids  = $has_global_scope ? [] : $user->owners()->pluck('store_id')->all();
+    $has_global_scope = $user->hasRole('admin');
+    $owned_store_ids  = [];
+    if (! $has_global_scope) {
+      $owned_store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->all()
+        : $user->owners()->pluck('store_id')->all();
+    }
 
     $query = Product::select([
       'id_product', 'name', 'slug',
@@ -174,8 +179,11 @@ class ProductController extends Controller
     $user = Auth::user();
 
     $store_query = Store::select(['id_store', 'name'])->orderBy('name', 'asc');
-    if (! $user->hasRole(['admin', 'staff'])) {
-      $store_query->whereIn('id_store', $user->owners()->pluck('store_id')->all());
+    if (! $user->hasRole('admin')) {
+      $allowed_store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->all()
+        : $user->owners()->pluck('store_id')->all();
+      $store_query->whereIn('id_store', $allowed_store_ids);
     }
 
     return Inertia('Dashboard/Products/add', [
@@ -195,9 +203,14 @@ class ProductController extends Controller
 
     /** @var User $user */
     $user             = Auth::user();
-    $has_global_scope = $user->hasRole(['admin', 'staff']);
-    $owned_store_ids  = $has_global_scope ? [] : $user->owners()->pluck('store_id')->all();
-    $normalized_slug  = Str::slug((string) $request->slug);
+    $has_global_scope = $user->hasRole('admin');
+    $owned_store_ids  = [];
+    if (! $has_global_scope) {
+      $owned_store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->all()
+        : $user->owners()->pluck('store_id')->all();
+    }
+    $normalized_slug = Str::slug((string) $request->slug);
 
     $payload         = $request->all();
     $payload['slug'] = $normalized_slug;
@@ -271,8 +284,11 @@ class ProductController extends Controller
     $product->loadCount('variants');
 
     $store_query = Store::select(['id_store', 'name'])->orderBy('name', 'asc');
-    if (! $user->hasRole(['admin', 'staff'])) {
-      $store_query->whereIn('id_store', $user->owners()->pluck('store_id')->all());
+    if (! $user->hasRole('admin')) {
+      $allowed_store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->all()
+        : $user->owners()->pluck('store_id')->all();
+      $store_query->whereIn('id_store', $allowed_store_ids);
     }
 
     return Inertia('Dashboard/Products/edit', [
@@ -293,9 +309,14 @@ class ProductController extends Controller
 
     /** @var User $user */
     $user             = Auth::user();
-    $has_global_scope = $user->hasRole(['admin', 'staff']);
-    $owned_store_ids  = $has_global_scope ? [] : $user->owners()->pluck('store_id')->all();
-    $normalized_slug  = Str::slug((string) $request->slug);
+    $has_global_scope = $user->hasRole('admin');
+    $owned_store_ids  = [];
+    if (! $has_global_scope) {
+      $owned_store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->all()
+        : $user->owners()->pluck('store_id')->all();
+    }
+    $normalized_slug = Str::slug((string) $request->slug);
 
     $payload         = $request->all();
     $payload['slug'] = $normalized_slug;
@@ -390,8 +411,11 @@ class ProductController extends Controller
     try {
       $query = Product::whereIn('id_product', $request->ids);
 
-      if (! $user->hasRole(['admin', 'staff'])) {
-        $query->whereIn('store_id', $user->owners()->pluck('store_id')->all());
+      if (! $user->hasRole('admin')) {
+        $allowed_store_ids = $user->hasRole('staff')
+          ? $user->staffs()->where('is_active', true)->pluck('store_id')->all()
+          : $user->owners()->pluck('store_id')->all();
+        $query->whereIn('store_id', $allowed_store_ids);
       }
 
       $query->update([
@@ -497,11 +521,7 @@ class ProductController extends Controller
       DB::commit();
 
       foreach ($image_paths as $image_path) {
-        if (
-          $image_path &&
-          ! str_starts_with($image_path, 'http://') &&
-          ! str_starts_with($image_path, 'https://') &&
-          ! str_starts_with($image_path, '/') &&
+        if ($image_path &&
           Storage::disk('public')->exists($image_path)
         ) {
           Storage::disk('public')->delete($image_path);

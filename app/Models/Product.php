@@ -36,7 +36,10 @@ class Product extends Model
     'deleted_by',
   ];
 
-  protected $casts = [];
+  protected $casts = [
+    'is_active'   => 'boolean',
+    'is_featured' => 'boolean',
+  ];
 
   public function category(): BelongsTo
   {
