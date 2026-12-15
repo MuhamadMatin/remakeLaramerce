@@ -490,9 +490,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { Icon } from "@iconify/vue";
 import { Link, usePage } from "@inertiajs/vue3";
+import Swal from "sweetalert2";
 import Navbar from "./Components/navbar.vue";
 import Footer from "./Components/footer.vue";
 import Breadcrumb from "./Components/breadcrumb.vue";
@@ -528,6 +529,7 @@ const guestCalculatedItems = ref<any[]>([]);
 const guestAppliedVouchers = ref<any[]>([]);
 const guestSummary = ref<any>(null);
 const failedItemImages = ref<Record<string, boolean>>({});
+let lastFlashSuccess = "";
 
 const {
   localCart,
@@ -542,12 +544,34 @@ const {
   removeVoucher: handleRemoveVoucher,
 } = useCart();
 
+// Flash message
+function showFlashSuccess(message: any) {
+  if (!message || message === lastFlashSuccess) {
+    return;
+  }
+  lastFlashSuccess = message;
+  Swal.fire({
+    icon: "success",
+    title: String(message).includes("Pesanan") ? "Pesanan Berhasil" : "Berhasil",
+    text: String(message),
+    confirmButtonColor: "#111827",
+  });
+}
+
 // Mount
 onMounted(() => {
   if (isAuthenticated.value) {
     syncCart();
   }
+  showFlashSuccess((page.props as any)?.flash?.success);
 });
+
+watch(
+  () => (page.props as any)?.flash?.success,
+  (message) => {
+    showFlashSuccess(message);
+  },
+);
 
 // Reset guest calculation
 function resetGuestCalculation() {

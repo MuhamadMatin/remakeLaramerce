@@ -179,12 +179,12 @@
             <div class="mb-6 flex flex-col gap-2 md:flex-row">
               <button
                 type="button"
-                @click="addToCart"
-                :disabled="!inStock"
+                @click="buyNow"
+                :disabled="!inStock || isBuyingNow"
                 class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-gray-800 px-6 py-3.5 font-semibold text-gray-800 shadow-sm transition-all duration-150 hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
               >
-                <Icon icon="lucide:shopping-cart" class="h-5 w-5" />
-                <p>{{ inStock ? "Buy Now" : "Out of Stock" }}</p>
+                <Icon icon="lucide:zap" class="h-5 w-5" />
+                <p>{{ isBuyingNow ? "Processing..." : inStock ? "Buy Now" : "Out of Stock" }}</p>
               </button>
               <button
                 type="button"
@@ -322,6 +322,8 @@
 import { Icon } from "@iconify/vue";
 import { ZoomImg } from "vue3-zoomer";
 import { ref, computed, watch } from "vue";
+import { router } from "@inertiajs/vue3";
+import Swal from "sweetalert2";
 import Navbar from "../Components/navbar.vue";
 import Footer from "../Components/footer.vue";
 import Breadcrumb from "../Components/breadcrumb.vue";
@@ -357,6 +359,7 @@ const primaryImage = (variant: any) => {
 
 const selectedImage = ref(primaryImage(selectedVariant.value));
 const quantity = ref(1);
+const isBuyingNow = ref(false);
 const activeTab = ref<"description" | "reviews">("description");
 
 // Watch
@@ -434,6 +437,40 @@ function decrementQty() {
 
 function addToCart() {
   handleAddToCart(props.product, selectedVariant.value, quantity.value);
+}
+
+function buyNow() {
+  if (!selectedVariant.value?.id_product_variant || !inStock.value || isBuyingNow.value) {
+    return;
+  }
+
+  isBuyingNow.value = true;
+  router.post(
+    "/checkout/buy-now",
+    {
+      product_variant_id: selectedVariant.value.id_product_variant,
+      qty: quantity.value,
+    },
+    {
+      onError: (errors: any) => {
+        const firstError =
+          errors?.product_variant_id ||
+          errors?.qty ||
+          Object.values(errors || {})[0] ||
+          "Gagal memproses Buy Now.";
+
+        Swal.fire({
+          icon: "error",
+          title: "Gagal Buy Now",
+          text: String(firstError),
+          confirmButtonColor: "#111827",
+        });
+      },
+      onFinish: () => {
+        isBuyingNow.value = false;
+      },
+    },
+  );
 }
 
 function addRelatedToCart(relProduct: any) {
