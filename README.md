@@ -1,58 +1,168 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laramerce (`remakeLaramerce`)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi e-commerce multi-store berbasis **Laravel 13 + Inertia.js + Vue 3 + Tailwind CSS v4 + ApexCharts + MySQL 8.0** yang dirancang untuk menangani dataset berskala besar (500.000+ produk, 1.500.000+ varian produk, 3.750.000+ gambar produk, dan 1.000.000+ item transaksi checkout).
 
-## About Laravel
+- **Repositori**: [https://github.com/MuhamadMatin/remakeLaramerce](https://github.com/MuhamadMatin/remakeLaramerce)
+- **Skema DDL SQL (Tahap 1)**: [database/schema.sql](database/schema.sql)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Arsitektur Sistem
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Diagram berikut menggambarkan alur arsitektur antara **Frontend**, **Backend**, **MySQL 8.0**, dan **Tempat Backup**:
 
-## Learning Laravel
+```mermaid
+flowchart LR
+    USR["Pengguna (Admin / Owner / Staff / Customer)"] -->|"HTTP :8000"| FE["Frontend: Vue 3 + Inertia.js + Tailwind CSS v4 + ApexCharts"]
+    VITE["Vite Dev Server (node:22-alpine :5173)"] -.->|"HMR / Build Assets"| FE
+    FE -->|"Inertia Requests / Forms"| BE["Backend: Laravel 13 + PHP 8.3 FPM + Nginx (:8080)"]
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+    subgraph BE_MOD["Modul Backend (MySQL Read/Write)"]
+        AUTH["Auth & RBAC (Role + Permission)"]
+        CRUD["CRUD Master & Katalog (9 Modul)"]
+        SEARCH["Search FULLTEXT + Pagination"]
+        TX["Checkout Transaction (DB::transaction + lockForUpdate)"]
+        REPORT["Monthly Report Aggregation + Cache"]
+    end
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+    BE --- BE_MOD
+    BE_MOD -->|"PDO MySQL :3306 (Host :3307)"| DB["MySQL 8.0 (mymysqldb / remakelaramerce)"]
+    DB <-->|"Persistent Storage"| VOL["Docker Volume (mysql_data)"]
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+    DB -->|"mysqldump Terjadwal (.sql.gz)"| BKP_LOCAL["Tempat Backup Lokal (databases/backups/)"]
+    BKP_LOCAL -->|"Volume Terpisah"| BKP_VOL["Docker Backup Volume"]
+    BKP_LOCAL -.->|"Sinkronisasi Off-site (Opsional)"| BKP_CLOUD["Cloud Backup (Google Drive / S3)"]
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Fitur Utama (Tahap 3)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Seluruh fitur utama membaca dan menulis langsung ke **MySQL 8.0**:
 
-## Code of Conduct
+| Kriteria Tahap 3                                   | Implementasi di Aplikasi                                                                                                                                                                                                                                    | Route & Controller                                                                                                                                                                                                      | Tabel MySQL Terlibat                                                                                              |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Login pengguna dengan role berbeda**             | Autentikasi email/Google OAuth + sistem RBAC 4 role (`admin`, `owner`, `staff`, `customer`) berbasis middleware `permission:...` dan Policy                                                                                                                 | `/login`, `/oauth/google` ([AuthController.php](app/Http/Controllers/Auth/AuthController.php))                                                                                                                          | `users`, `roles`, `permissions`, `role_permissions`                                                               |
+| **CRUD pada minimal 2 tabel**                      | Tersedia 9 modul CRUD lengkap (Create, Read, Update, Soft Delete, Bulk Delete, dan Hard Delete untuk admin)                                                                                                                                                 | `/dashboard/products`, `/dashboard/products/{slug}/variants`, `/dashboard/brands`, `/dashboard/categories`, `/dashboard/users`, `/dashboard/staff`, `/dashboard/roles`, `/dashboard/permissions`, `/dashboard/settings` | `products`, `product_variants`, `brands`, `categories`, `users`, `staffs`, `roles`, `permissions`, `settings`     |
+| **Pencarian & filter tabel besar dengan paginasi** | Pencarian `FULLTEXT` (`whereFullText`) + filter kategori, brand, stok, rentang tanggal, dan sorting dengan `simplePaginate(24)` / paginasi dashboard (tidak pernah memuat 1 juta baris sekaligus)                                                           | `/products` ([DashboardController.php](app/Http/Controllers/DashboardController.php)), `/dashboard/products` ([ProductController.php](app/Http/Controllers/Dashboard/ProductController.php))                            | `products`, `product_variants`, `categories`, `brands`, `stores`                                                  |
+| **Satu fitur transaksi mengubah > 1 tabel**        | Proses checkout atomik dalam `DB::transaction()` + `lockForUpdate()` memvalidasi stok & voucher, membuat order, mengurangi stok varian, mencatat penggunaan voucher, dan membersihkan item keranjang                                                        | `POST /checkout/store` ([CheckoutController.php](app/Http/Controllers/CheckoutController.php))                                                                                                                          | `checkouts`, `checkout_items`, `checkout_vouchers`, `product_variants`, `vouchers`, `cart_items`, `cart_vouchers` |
+| **Satu halaman laporan / agregasi**                | Laporan Bulanan Jan–Des berbasis **ApexCharts** (4 KPI card, Combo Revenue & Orders, Donut Order Status, Bar Payment Methods, Tabel Rekap 12 Bulan + Total), terindeks, di-cache 5 menit, dan ter-scope per role (`admin` global; `owner`/`staff` per toko) | `GET /dashboard` ([HomeController.php](app/Http/Controllers/Dashboard/HomeController.php), [index.vue](resources/js/Pages/Dashboard/index.vue))                                                                         | `checkouts`, `checkout_items`, `stores`, `owners`, `staffs`                                                       |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Akun Demo Default (RBAC)
 
-## Security Vulnerabilities
+Dibuat oleh `UserSeeder::seed_default_accounts()` & `StaffSeeder::seed_default_staff()`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Role         | Email                | Username   | Password           | Cakupan Akses                                                                      |
+| ------------ | -------------------- | ---------- | ------------------ | ---------------------------------------------------------------------------------- |
+| **Admin**    | `admin@gmail.com`    | `admin`    | `passwordadmin`    | Akses penuh sistem, hard delete, RBAC, laporan bulanan seluruh toko (`All Stores`) |
+| **Owner**    | `owner@gmail.com`    | `owner`    | `passwordowner`    | Manajemen produk, varian, staff, dan laporan bulanan khusus toko milik sendiri     |
+| **Staff**    | `staff@gmail.com`    | `staff`    | `passwordstaff`    | Operasional produk/varian dan laporan bulanan khusus toko tempat ditugaskan        |
+| **Customer** | `customer@gmail.com` | `customer` | `passwordcustomer` | Katalog produk, keranjang (`cart`), transaksi `checkout`, dan riwayat pesanan      |
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Cara Menjalankan Aplikasi
+
+### Opsi 1 Docker Compose (Satu Alur Perintah)
+
+Prasyarat: **Docker** dan **Docker Compose** sudah terpasang.
+
+1. **Clone repositori dan siapkan `.env`:**
+
+   ```bash
+   git clone https://github.com/MuhamadMatin/remakeLaramerce.git
+   cd remakeLaramerce
+   cp .env.example .env
+   ```
+
+   Pastikan variabel MySQL pada `.env` terisi agar dibaca oleh [docker-compose.yml](docker-compose.yml):
+
+   ```dotenv
+   APP_URL=http://localhost:8000
+   DB_CONNECTION=mysql
+   DB_HOST=db
+   DB_PORT=3306
+   DB_DATABASE=remakelaramerce
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+   _(Isi `APP_KEY` bila belum ada, atau jalankan `docker-compose exec app php artisan key:generate` setelah container berjalan.)_
+
+2. **Jalankan seluruh service (App + Vite + MySQL 8.0) dengan satu perintah:**
+
+   ```bash
+   docker-compose up -d --build
+   ```
+
+   Konfigurasi `docker-compose.yml` otomatis mengaktifkan `AUTORUN_LARAVEL_MIGRATION=true` dan `AUTORUN_LARAVEL_MIGRATION_SEED=true` saat container `app` pertama kali menyala setelah `db` berstatus `healthy`.
+
+3. **Akses layanan:**
+   - **Aplikasi Web (Laravel + Inertia)**: [http://localhost:8000](http://localhost:8000)
+   - **Dashboard Laporan Bulanan**: [http://localhost:8000/dashboard](http://localhost:8000/dashboard)
+   - **Vite Dev Server**: [http://localhost:5173](http://localhost:5173)
+   - **MySQL 8.0 (dari host)**: `127.0.0.1` port `3307`, database `remakelaramerce`
+
+---
+
+### Opsi 2 Menjalankan Secara Lokal (Tanpa Docker)
+
+Prasyarat: **PHP >= 8.3**, **Composer**, **Node.js >= 20**, dan **MySQL 8.0** (mis. Laragon).
+
+```bash
+git clone https://github.com/MuhamadMatin/remakeLaramerce.git
+cd remakeLaramerce
+cp .env.example .env
+composer install
+npm install
+php artisan key:generate
+```
+
+Sesuaikan koneksi MySQL pada `.env` (`DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=remakelaramerce`, `DB_USERNAME=root`, `DB_PASSWORD=`), lalu jalankan migrasi, build aset, dan server:
+
+```bash
+php artisan migrate
+php artisan db:seed
+npm run build
+php artisan serve
+```
+
+Jika database sudah memiliki data katalog dan ingin melengkapi tabel seeder secara incremental tanpa reset:
+
+```bash
+php artisan db:seed --class=CategorySeeder
+php artisan db:seed --class=BrandSeeder
+php artisan db:seed --class=StaffSeeder
+php artisan db:seed --class=ProductDiscountSeeder
+php artisan db:seed --class=DiscountProductVariantSeeder
+php artisan db:seed --class=VoucherSeeder
+php artisan db:seed --class=VoucherCategorySeeder
+php artisan db:seed --class=CartSeeder
+php artisan db:seed --class=CheckoutSeeder
+```
+
+---
+
+## Strategi & Perintah Backup MySQL
+
+Backup database disimpan secara lokal pada folder `databases/backups/` dalam format terkompresi (`.sql.gz`), terpisah dari volume data aktif MySQL (`mysql_data`), serta dapat disinkronkan ke penyimpanan off-site (Google Drive / Amazon S3).
+
+### Membuat Backup Manual / Terjadwal (Docker)
+
+```bash
+mkdir -p databases/backups
+docker exec mymysqldb mysqldump -u root --single-transaction --routines --triggers remakelaramerce | gzip > databases/backups/remakelaramerce_$(date +%Y%m%d_%H%M%S).sql.gz
+```
+
+### Membuat Backup Lokal (PowerShell / Laragon)
+
+```powershell
+New-Item -ItemType Directory -Force -Path databases\backups | Out-Null
+mysqldump -h 127.0.0.1 -P 3306 -u root --single-transaction --routines --triggers remakelaramerce > "databases\backups\remakelaramerce_$(Get-Date -Format 'yyyyMMdd_HHmmss').sql"
+```
+
+### Restore dari Backup
+
+```bash
+gunzip -c databases/backups/remakelaramerce_YYYYMMDD_HHMMSS.sql.gz | docker exec -i mymysqldb mysql -u root remakelaramerce
+```
