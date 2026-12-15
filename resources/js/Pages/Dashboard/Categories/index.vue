@@ -40,7 +40,9 @@
           :delete-route="can('categories.delete') ? '/dashboard/categories/delete/:slug' : null"
           :bulk-delete-route="can('categories.delete') ? '/dashboard/categories/bulk-destroy' : ''"
           :deletable="can('categories.delete')"
+          :checkable="can('categories.delete')"
           :hard-deletable="can('categories.hard_delete')"
+          :show-actions="canAny(['categories.update', 'categories.delete', 'categories.hard_delete'])"
           date-filter-label="Created at"
         />
       </main>
@@ -67,7 +69,7 @@ defineProps({
 });
 
 // Permissions
-const { can } = usePermission();
+const { can, canAny } = usePermission();
 
 // Columns
 const columns = [

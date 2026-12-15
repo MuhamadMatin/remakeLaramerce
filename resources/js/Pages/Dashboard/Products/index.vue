@@ -280,7 +280,7 @@ const { can, hasRole } = usePermission();
 const canFilterStore = computed(() =>
   typeof props.can_filter_store === "boolean"
     ? props.can_filter_store
-    : Boolean(props.is_admin) || hasRole(["admin", "staff"]),
+    : hasRole("admin"),
 );
 
 // Columns
