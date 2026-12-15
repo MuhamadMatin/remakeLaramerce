@@ -3,6 +3,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -27,16 +28,27 @@ class Store extends Model
     'phone_number',
     'description',
     'logo_path',
-    'user_id',
+    'owner_id',
     'created_by',
     'updated_by',
     'deleted_by',
   ];
 
+  public function owner(): BelongsTo
+  {
+    return $this->belongsTo(Owner::class, 'owner_id', 'id_owner');
+  }
+
   public function owners(): HasMany
   {
     return $this->hasMany(Owner::class, 'store_id', 'id_store');
   }
+
+  public function store_addresses(): HasMany
+  {
+    return $this->hasMany(StoreAddress::class, 'store_id', 'id_store');
+  }
+
   public function staffs(): HasMany
   {
     return $this->hasMany(Staff::class, 'store_id', 'id_store');
@@ -55,5 +67,10 @@ class Store extends Model
   public function vouchers(): HasMany
   {
     return $this->hasMany(Voucher::class, 'store_id', 'id_store');
+  }
+
+  public function checkout_items(): HasMany
+  {
+    return $this->hasMany(CheckoutItem::class, 'store_id', 'id_store');
   }
 }

@@ -60,8 +60,9 @@ class ProductVariant extends Model
   public function primary_image(): HasOne
   {
     return $this->hasOne(ProductImage::class, 'product_variant_id', 'id_product_variant')
-      ->orderByDesc('is_primary')
-      ->orderBy('created_at', 'asc');
+      ->where('is_primary', true)
+      ->orderBy('created_at', 'asc')
+      ->limit(1);
   }
 
   public function cart_items(): HasMany

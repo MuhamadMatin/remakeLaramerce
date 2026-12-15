@@ -70,6 +70,16 @@ class User extends Authenticatable
     return $this->hasMany(Cart::class, 'user_id', 'id_user');
   }
 
+  public function checkouts(): HasMany
+  {
+    return $this->hasMany(Checkout::class, 'user_id', 'id_user');
+  }
+
+  public function user_addresses(): HasMany
+  {
+    return $this->hasMany(UserAddress::class, 'user_id', 'id_user');
+  }
+
   public function owners(): HasMany
   {
     return $this->hasMany(Owner::class, 'user_id', 'id_user');
