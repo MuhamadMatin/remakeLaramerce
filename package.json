@@ -21,6 +21,7 @@
         "@inertiajs/vite": "^3.7.0",
         "@inertiajs/vue3": "^3.7.0",
         "@vitejs/plugin-vue": "^6.0.8",
+        "apexcharts": "^8.10.1",
         "sweetalert2": "^11.26.25",
         "vue": "^3.5.41",
         "vue3-zoomer": "^1.0.11"
