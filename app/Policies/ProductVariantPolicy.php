@@ -12,8 +12,13 @@ class ProductVariantPolicy
    */
   private function can_access(User $user, Product $product): bool
   {
-    if ($user->hasRole(['admin', 'staff'])) {
+    if ($user->hasRole('admin')) {
       return true;
+    }
+
+    if ($user->hasRole('staff')) {
+      return in_array($product->store_id, $user->staffs()->where('is_active', true)->pluck('store_id')->all(), true
+      );
     }
 
     return in_array($product->store_id, $user->owners()->pluck('store_id')->all(), true);
@@ -65,7 +70,7 @@ class ProductVariantPolicy
   public function edit(User $user, ProductVariant $variant, Product $product): bool
   {
     return $user->hasPermission(['product_variants.update', 'product_variants.update_operational'])
-      && $this->can_access($user, $product);
+    && $this->can_access($user, $product);
   }
 
   /**

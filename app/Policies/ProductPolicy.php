@@ -11,8 +11,12 @@ class ProductPolicy
    */
   private function can_access(User $user, Product $product): bool
   {
-    if ($user->hasRole(['admin', 'staff'])) {
+    if ($user->hasRole('admin')) {
       return true;
+    }
+
+    if ($user->hasRole('staff')) {
+      return in_array($product->store_id, $user->staffs()->where('is_active', true)->pluck('store_id')->all(), true);
     }
 
     return in_array($product->store_id, $user->owners()->pluck('store_id')->all(), true);

@@ -11,7 +11,7 @@ class CategoryPolicy
    */
   public function viewAny(User $user): bool
   {
-    return $user->hasPermission('categories.manage');
+    return $user->hasPermission(['categories.manage', 'categories.view']);
   }
 
   /**

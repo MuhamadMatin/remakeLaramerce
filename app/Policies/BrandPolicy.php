@@ -11,7 +11,7 @@ class BrandPolicy
    */
   public function viewAny(User $user): bool
   {
-    return $user->hasPermission('brands.manage');
+    return $user->hasPermission(['brands.manage', 'brands.view']);
   }
 
   /**
