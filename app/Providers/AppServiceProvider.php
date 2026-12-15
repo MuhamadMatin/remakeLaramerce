@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\Role;
 use App\Models\Setting;
+use App\Models\Staff;
 use App\Models\User;
 use App\Policies\BrandPolicy;
 use App\Policies\CategoryPolicy;
@@ -16,6 +17,7 @@ use App\Policies\ProductPolicy;
 use App\Policies\ProductVariantPolicy;
 use App\Policies\RolePolicy;
 use App\Policies\SettingPolicy;
+use App\Policies\StaffPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
@@ -54,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
     Gate::policy(Role::class, RolePolicy::class);
     Gate::policy(Permission::class, PermissionPolicy::class);
     Gate::policy(Setting::class, SettingPolicy::class);
+    Gate::policy(Staff::class, StaffPolicy::class);
   }
 
   /**
