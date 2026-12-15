@@ -76,6 +76,14 @@ class User extends Authenticatable
   }
 
   /**
+   * Get staff store assignments belonging to this user.
+   */
+  public function staffs(): HasMany
+  {
+    return $this->hasMany(Staff::class, 'user_id', 'id_user');
+  }
+
+  /**
    * Check whether the user holds the given role slug(s).
    *
    * @param string|array<int, string> $roles

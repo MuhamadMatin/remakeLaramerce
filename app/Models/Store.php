@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,6 +36,10 @@ class Store extends Model
   public function owners(): HasMany
   {
     return $this->hasMany(Owner::class, 'store_id', 'id_store');
+  }
+  public function staffs(): HasMany
+  {
+    return $this->hasMany(Staff::class, 'store_id', 'id_store');
   }
 
   public function products(): HasMany
