@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\Role;
@@ -57,15 +56,15 @@ class UserFactory extends Factory
     $tag           = getmypid() . '_' . $seq . '_' . strtolower(Str::random(3));
     $is_google     = ($seq % 10) < 3;
     $provider_auth = $is_google ? 'google' : 'email';
-    $id_auth_user  = $is_google ? ('10' . str_pad((string) ((getmypid() * 100000) + $seq), 13, '0', STR_PAD_LEFT)) : null;
+    $id_auth_user  = $is_google ? ('10' . str_pad((getmypid() * 100000) + $seq, 13, '0', STR_PAD_LEFT)) : null;
 
     return [
-      'id_user'           => Str::orderedUuid()->toString(),
-      'role_id'           => fn () => Role::where('slug', 'customer')->value('id_role'),
-      'name'              => "{$first} {$last}",
+      'id_user' => Str::orderedUuid()->toString(),
+      'role_id' => fn() => Role::where('slug', 'customer')->value('id_role'),
+      'name'    => "{$first} {$last}",
       'username'          => strtolower($first) . '_' . strtolower($last) . '_' . $tag,
       'email'             => 'user_' . $tag . '@laramerce.test',
-      'number_phone'      => '08' . str_pad((string) rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
+      'number_phone'      => '08' . str_pad(rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
       'email_verified_at' => $now,
       'photo'             => null,
       'password'          => static::$password ??= Hash::make('password'),
@@ -84,7 +83,7 @@ class UserFactory extends Factory
    */
   public function with_role(string $role_slug): static
   {
-    return $this->state(fn (array $attributes) => [
+    return $this->state(fn(array $attributes) => [
       'role_id' => Role::where('slug', $role_slug)->value('id_role'),
     ]);
   }
@@ -126,7 +125,7 @@ class UserFactory extends Factory
    */
   public function unverified(): static
   {
-    return $this->state(fn (array $attributes) => [
+    return $this->state(fn(array $attributes) => [
       'email_verified_at' => null,
     ]);
   }
@@ -136,9 +135,9 @@ class UserFactory extends Factory
    */
   public function google(): static
   {
-    return $this->state(fn (array $attributes) => [
+    return $this->state(fn(array $attributes) => [
       'provider_auth' => 'google',
-      'id_auth_user'  => '10' . str_pad((string) rand(1000000000, 9999999999), 13, '0', STR_PAD_LEFT),
+      'id_auth_user'  => '10' . str_pad(rand(1000000000, 9999999999), 13, '0', STR_PAD_LEFT),
     ]);
   }
 
@@ -147,7 +146,7 @@ class UserFactory extends Factory
    */
   public function email(): static
   {
-    return $this->state(fn (array $attributes) => [
+    return $this->state(fn(array $attributes) => [
       'provider_auth' => 'email',
       'id_auth_user'  => null,
     ]);

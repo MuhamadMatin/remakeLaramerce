@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\Brand;
@@ -40,10 +39,10 @@ class BrandFactory extends Factory
       'slug'        => Str::slug($name) . '-' . $tag,
       'image_path'  => $logos[array_rand($logos)],
       'description' => "Official merchant brand {$name} offering curated quality products.",
-      'created_at'  => $now,
-      'updated_at'  => $now,
-      'created_by'  => 'seeder',
-      'updated_by'  => 'seeder',
+      'created_at' => $now,
+      'updated_at' => $now,
+      'created_by' => 'seeder',
+      'updated_by' => 'seeder',
     ];
   }
 }

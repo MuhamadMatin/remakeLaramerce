@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\Category;
@@ -26,8 +25,8 @@ class VoucherCategoryFactory extends Factory
 
     return [
       'id_voucher_category' => Str::orderedUuid()->toString(),
-      'voucher_id'          => fn () => Voucher::inRandomOrder()->value('id_voucher') ?? Voucher::factory(),
-      'category_id'         => fn () => Category::inRandomOrder()->value('id_category') ?? Category::factory(),
+      'voucher_id'          => fn()          => Voucher::inRandomOrder()->value('id_voucher') ?? Voucher::factory(),
+      'category_id'         => fn()         => Category::inRandomOrder()->value('id_category') ?? Category::factory(),
       'created_at'          => $now,
       'updated_at'          => $now,
       'created_by'          => 'seeder',

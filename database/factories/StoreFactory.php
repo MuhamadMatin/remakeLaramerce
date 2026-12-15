@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\Store;
@@ -41,18 +40,17 @@ class StoreFactory extends Factory
     $tag       = getmypid() . '_' . $seq . '_' . strtolower(Str::random(3));
 
     return [
-      'id_store'     => Str::orderedUuid()->toString(),
-      'name'         => "{$base_name} {$suffix} #{$seq}",
-      'email'        => 'store_' . $tag . '@laramerce.test',
-      'phone_number' => '08' . str_pad((string) rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
-      'description'  => "Verified Laramerce merchant store #{$seq} providing curated items and fast dispatch.",
-      'logo_path'    => $images[array_rand($images)],
-      // Default UUID mencegah circular recursion dengan OwnerFactory
-      'owner_id'     => Str::orderedUuid()->toString(),
-      'created_at'   => $now,
-      'updated_at'   => $now,
-      'created_by'   => 'seeder',
-      'updated_by'   => 'seeder',
+      'id_store' => Str::orderedUuid()->toString(),
+      'name'     => "{$base_name} {$suffix} #{$seq}",
+      'email' => 'store_' . $tag . '@laramerce.test',
+      'phone_number' => '08' . str_pad(rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
+      'description' => "Verified Laramerce merchant store #{$seq} providing curated items and fast dispatch.",
+      'logo_path' => $images[array_rand($images)],
+      'owner_id' => Str::orderedUuid()->toString(),
+      'created_at' => $now,
+      'updated_at' => $now,
+      'created_by' => 'seeder',
+      'updated_by' => 'seeder',
     ];
   }
 }

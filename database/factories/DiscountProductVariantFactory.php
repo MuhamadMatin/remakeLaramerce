@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\DiscountProductVariant;
@@ -26,8 +25,8 @@ class DiscountProductVariantFactory extends Factory
 
     return [
       'id_discount_product_variant' => Str::orderedUuid()->toString(),
-      'product_discount_id'         => fn () => ProductDiscount::inRandomOrder()->value('id_product_discount') ?? ProductDiscount::factory(),
-      'product_variant_id'          => fn () => ProductVariant::inRandomOrder()->value('id_product_variant') ?? ProductVariant::factory(),
+      'product_discount_id'         => fn()         => ProductDiscount::inRandomOrder()->value('id_product_discount') ?? ProductDiscount::factory(),
+      'product_variant_id'          => fn()          => ProductVariant::inRandomOrder()->value('id_product_variant') ?? ProductVariant::factory(),
       'created_at'                  => $now,
       'updated_at'                  => $now,
       'created_by'                  => 'seeder',

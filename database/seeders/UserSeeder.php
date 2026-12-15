@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 class UserSeeder extends Seeder
 {
   public const TOTAL   = 50000;
-  public const WORKERS = 8;
+  public const WORKERS = 4;
   public const CHUNK   = 1000;
 
   /**
@@ -24,9 +24,6 @@ class UserSeeder extends Seeder
     if (! Role::exists()) {
       (new RolePermissionSeeder())->run();
     }
-    $total  = 50000;
-    $worker = 8;
-    $chunk  = 1000;
 
     $role_ids = Role::pluck('id_role', 'slug')->all();
 

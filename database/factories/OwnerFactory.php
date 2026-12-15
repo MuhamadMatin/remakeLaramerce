@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\Owner;
@@ -26,8 +25,8 @@ class OwnerFactory extends Factory
 
     return [
       'id_owner'   => Str::orderedUuid()->toString(),
-      'user_id'    => fn () => User::inRandomOrder()->value('id_user') ?? User::factory(),
-      'store_id'   => fn () => Store::inRandomOrder()->value('id_store') ?? Store::factory(),
+      'user_id'    => fn()    => User::inRandomOrder()->value('id_user') ?? User::factory(),
+      'store_id'   => fn()   => Store::inRandomOrder()->value('id_store') ?? Store::factory(),
       'created_at' => $now,
       'updated_at' => $now,
       'created_by' => 'seeder',

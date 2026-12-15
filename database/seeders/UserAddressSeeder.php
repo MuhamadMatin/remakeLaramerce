@@ -56,7 +56,7 @@ class UserAddressSeeder extends Seeder
       $this->call(UserSeeder::class);
     }
 
-    $workers     = 8;
+    $workers     = 4;
     $total_users = User::count();
     $base        = intdiv($total_users, $workers);
     $remainder   = $total_users % $workers;

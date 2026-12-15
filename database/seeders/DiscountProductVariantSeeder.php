@@ -2,6 +2,7 @@
 namespace Database\Seeders;
 
 use App\Models\DiscountProductVariant;
+use App\Models\Product;
 use App\Models\ProductDiscount;
 use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
@@ -23,15 +24,22 @@ class DiscountProductVariantSeeder extends Seeder
     }
 
     DB::disableQueryLog();
+
     $chunk     = 1000;
+    $factory   = DiscountProductVariant::factory();
     $discounts = ProductDiscount::select('id_product_discount', 'store_id')->get();
     $store_ids = $discounts->pluck('store_id')->filter()->unique()->values()->all();
 
-    $variants_by_store = ProductVariant::join('products', 'products.id_product', '=', 'product_variants.product_id')
-      ->whereIn('products.store_id', $store_ids)
-      ->select('product_variants.id_product_variant', 'products.store_id')
-      ->get()
-      ->groupBy('store_id');
+    $variants_by_store = [];
+    foreach ($store_ids as $store_id) {
+      $store_product_ids = Product::where('store_id', $store_id)
+        ->limit(5)->pluck('id_product')->all();
+
+      if (! empty($store_product_ids)) {
+        $variants_by_store[$store_id] = ProductVariant::whereIn('product_id', $store_product_ids)
+          ->limit(5)->pluck('id_product_variant')->all();
+      }
+    }
 
     $platform_variants = ProductVariant::limit(500)->pluck('id_product_variant')->all();
     $platform_count    = count($platform_variants);
@@ -46,12 +54,11 @@ class DiscountProductVariantSeeder extends Seeder
           $platform_cursor++;
         }
       } else {
-        $store_variants = $variants_by_store->get($discount->store_id, collect());
-        $selected       = $store_variants->take(5)->pluck('id_product_variant')->all();
+        $selected = $variants_by_store[$discount->store_id] ?? [];
       }
 
       foreach (array_unique($selected) as $variant_id) {
-        $rows[] = DiscountProductVariant::factory()->raw([
+        $rows[] = $factory->raw([
           'product_discount_id' => $discount->id_product_discount,
           'product_variant_id'  => $variant_id,
         ]);

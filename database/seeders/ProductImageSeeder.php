@@ -10,44 +10,38 @@ use Illuminate\Support\Facades\Schema;
 
 class ProductImageSeeder extends Seeder
 {
-
   /**
-   * Jalankan 1 worker paralel untuk menyisipkan 3-5 gambar per varian sampai target tercapai.
+   * Jalankan 1 worker paralel untuk menyisipkan 2-3 gambar per varian pada irisan offset.
    */
-  public static function seed_worker(int $offset, int $limit, int $target_images): void
+  public static function seed_worker(int $offset, int $limit): void
   {
     DB::disableQueryLog();
     Schema::disableForeignKeyConstraints();
 
+    $is_mysql    = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
     $chunk       = 2000;
+    $factory     = ProductImage::factory();
     $variant_ids = ProductVariant::orderBy('id_product_variant')
       ->skip($offset)->take($limit)
       ->pluck('id_product_variant')->all();
 
-    $inserted = 0;
+    if ($is_mysql) {
+      DB::statement('SET UNIQUE_CHECKS = 0');
+    }
 
     try {
       foreach (array_chunk($variant_ids, 6000) as $tx_group) {
-        if ($inserted >= $target_images) {
-          break;
-        }
-
-        DB::transaction(function () use ($chunk, $tx_group, $target_images, &$inserted) {
+        DB::transaction(function () use ($factory, $chunk, $tx_group) {
           $rows = [];
 
           foreach ($tx_group as $idx => $variant_id) {
-            if ($inserted >= $target_images) {
-              break;
-            }
-
-            $jumlah_gambar = min(3 + ($idx % 3), $target_images - $inserted);
+            $jumlah_gambar = 2 + ($idx % 2);
 
             for ($slot = 1; $slot <= $jumlah_gambar; $slot++) {
-              $rows[] = ProductImage::factory()->raw([
+              $rows[] = $factory->raw([
                 'product_variant_id' => $variant_id,
                 'is_primary'         => $slot === 1 ? 1 : 0,
               ]);
-              $inserted++;
 
               if (count($rows) >= $chunk) {
                 DB::table('product_images')->insert($rows);
@@ -62,6 +56,9 @@ class ProductImageSeeder extends Seeder
         });
       }
     } finally {
+      if ($is_mysql) {
+        DB::statement('SET UNIQUE_CHECKS = 1');
+      }
       Schema::enableForeignKeyConstraints();
     }
   }
@@ -76,22 +73,18 @@ class ProductImageSeeder extends Seeder
     }
 
     $workers        = 8;
-    $total          = 2000000;
     $total_variants = ProductVariant::count();
-    $base_images    = intdiv($total, $workers);
-    $rem_images     = $total % $workers;
+    $base           = intdiv($total_variants, $workers);
+    $remainder      = $total_variants % $workers;
     $offset         = 0;
     $tasks          = [];
 
     for ($w = 0; $w < $workers; $w++) {
-      $worker_images   = $base_images + ($w < $rem_images ? 1 : 0);
-      $needed_variants = (int) ceil($worker_images / 4) + 6;
-      $worker_variants = max(0, min($needed_variants, $total_variants - $offset));
-
-      if ($worker_images > 0 && $worker_variants > 0) {
+      $limit = $base + ($w < $remainder ? 1 : 0);
+      if ($limit > 0) {
         $worker_offset  = $offset;
-        $tasks[]        = static fn() => ProductImageSeeder::seed_worker($worker_offset, $worker_variants, $worker_images);
-        $offset        += $worker_variants;
+        $tasks[]        = static fn () => ProductImageSeeder::seed_worker($worker_offset, $limit);
+        $offset        += $limit;
       }
     }
 

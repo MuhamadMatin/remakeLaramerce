@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Factories;
 
 use App\Models\Category;
@@ -32,10 +31,10 @@ class CategoryFactory extends Factory
       'name'        => $name,
       'slug'        => Str::slug($name) . '-' . $tag,
       'description' => "Curated catalog items in {$name}.",
-      'created_at'  => $now,
-      'updated_at'  => $now,
-      'created_by'  => 'seeder',
-      'updated_by'  => 'seeder',
+      'created_at' => $now,
+      'updated_at' => $now,
+      'created_by' => 'seeder',
+      'updated_by' => 'seeder',
     ];
   }
 }
