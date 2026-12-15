@@ -1,0 +1,28 @@
+setup:
+  addons:
+    - plan: jawsdb:kitefin
+      as: JAWSDB
+  config:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    DB_CONNECTION: mysql
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    LOG_CHANNEL: stderr
+
+build:
+  docker:
+    web:
+      dockerfile: Dockerfile
+      target: production
+  config:
+    VITE_APP_NAME: Laramerce
+
+release:
+  image: web
+  command:
+    - php artisan migrate --force
+
+run:
+  web: /usr/local/bin/heroku-start

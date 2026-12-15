@@ -143,6 +143,70 @@ php artisan db:seed --class=CheckoutSeeder
 
 ---
 
+### Opsi 3 Deploy ke Heroku (Docker Container + Add-on MySQL)
+
+Deployment ke Heroku menggunakan manifest [heroku.yml](heroku.yml) (nama file wajib `.yml` sesuai standar Heroku) dengan stack `container`. Manifest ini membangun stage `production` pada [Dockerfile](Dockerfile) (PHP 8.3 FPM + Nginx + build aset Vite), menjalankan `php artisan migrate --force` pada fase `release`, serta mendefinisikan add-on MySQL `jawsdb:kitefin` (`JAWSDB_URL`) di blok `setup`.
+
+Prasyarat: **Heroku CLI** sudah terpasang dan akun Heroku sudah login (`heroku login`).
+
+1. **Buat aplikasi Heroku dan ubah stack ke `container`:**
+
+   ```bash
+   heroku create nama-app-anda
+   heroku stack:set container
+   ```
+
+2. **Pasang add-on database MySQL (`jawsdb:kitefin`):**
+
+   ```bash
+   heroku addons:create jawsdb:kitefin
+   ```
+
+   Add-on ini otomatis mengisi config var `JAWSDB_URL` yang dibaca oleh [config/database.php](config/database.php). Plan `jawsdb:kitefin` gratis dengan kuota penyimpanan sekitar 5 MB untuk demo. Jika ingin mengisi dataset penuh (500.000+ produk dan 1.000.000+ item transaksi), gunakan plan JawsDB berbayar atau hubungkan database MySQL 8.0 eksternal melalui config var `DB_URL`.
+
+3. **Atur Config Vars produksi:**
+
+   ```bash
+   heroku config:set \
+     APP_NAME="Laramerce" \
+     APP_ENV=production \
+     APP_DEBUG=false \
+     APP_KEY="base64:$(openssl rand -base64 32)" \
+     APP_URL="https://nama-app-anda.herokuapp.com" \
+     DB_CONNECTION=mysql \
+     SESSION_DRIVER=database \
+     CACHE_STORE=database \
+     QUEUE_CONNECTION=database \
+     LOG_CHANNEL=stderr
+   ```
+
+   Jika menggunakan login Google OAuth, tambahkan `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URL="https://nama-app-anda.herokuapp.com/oauth/google/callback"`.
+
+4. **Deploy ke Heroku lewat Git:**
+
+   ```bash
+   git push heroku hk-deploy:main
+   ```
+
+   Jika deploy langsung dari branch `main`, jalankan `git push heroku main`. Heroku akan membangun image Docker sesuai `heroku.yml` lalu menjalankan migrasi database sebelum trafik dialihkan ke release baru.
+
+5. **Seed role & permission dasar (opsional):**
+
+   ```bash
+   heroku run php artisan db:seed --class=RolePermissionSeeder
+   ```
+
+   Jangan jalankan `php artisan db:seed` penuh pada plan gratis `jawsdb:kitefin` karena total data seeder penuh jauh melebihi kuota 5 MB.
+
+6. **Buka aplikasi dan pantau log:**
+
+   ```bash
+   heroku open
+   heroku logs --tail
+   ```
+
+---
+
 ## Strategi & Perintah Backup MySQL
 
 Backup database disimpan secara lokal pada folder `databases/backups/` dalam format terkompresi (`.sql.gz`), terpisah dari volume data aktif MySQL (`mysql_data`), serta dapat disinkronkan ke penyimpanan off-site (Google Drive / Amazon S3).
