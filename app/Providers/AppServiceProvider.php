@@ -3,6 +3,7 @@ namespace App\Providers;
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Checkout;
 use App\Models\Permission;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -12,6 +13,7 @@ use App\Models\Staff;
 use App\Models\User;
 use App\Policies\BrandPolicy;
 use App\Policies\CategoryPolicy;
+use App\Policies\CheckoutPolicy;
 use App\Policies\PermissionPolicy;
 use App\Policies\ProductPolicy;
 use App\Policies\ProductVariantPolicy;
@@ -57,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
     Gate::policy(Permission::class, PermissionPolicy::class);
     Gate::policy(Setting::class, SettingPolicy::class);
     Gate::policy(Staff::class, StaffPolicy::class);
+    Gate::policy(Checkout::class, CheckoutPolicy::class);
   }
 
   /**
