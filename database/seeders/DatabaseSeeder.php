@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\User;
@@ -14,21 +15,35 @@ class DatabaseSeeder extends Seeder
    */
   public function run(): void
   {
-    // User::factory(10)->create();
+    $has_existing_users = User::exists();
 
-    User::factory()->create([
-      'name'  => 'Test User',
-      'email' => 'test@example.com',
-    ]);
+    $this->call(RolePermissionSeeder::class);
 
-    $this->call([
-      UserSeeder::class,
-      UserAddressSeeder::class,
-      StoreSeeder::class,
-      StoreAddressSeeder::class,
-      CategorySeeder::class,
-      BrandSeeder::class,
-      ProductSeeder::class,
-    ]);
+    if ($has_existing_users) {
+      UserSeeder::seed_default_accounts();
+      StaffSeeder::seed_default_staff();
+      return;
+    }
+
+    echo "Seeder & Factory berjalan \n";
+
+    $this->call(CategorySeeder::class);
+    $this->call(BrandSeeder::class);
+    $this->call(UserSeeder::class);
+    $this->call(UserAddressSeeder::class);
+    $this->call(OwnerSeeder::class);
+    $this->call(StoreSeeder::class);
+    $this->call(StoreAddressSeeder::class);
+    $this->call(StaffSeeder::class);
+    $this->call(ProductSeeder::class);
+    $this->call(ProductVariantSeeder::class);
+    $this->call(ProductImageSeeder::class);
+    $this->call(ProductDiscountSeeder::class);
+    $this->call(DiscountProductVariantSeeder::class);
+    $this->call(VoucherSeeder::class);
+    $this->call(VoucherCategorySeeder::class);
+    $this->call(CheckoutSeeder::class);
+
+    echo "Seeder & Factory selesai \n";
   }
 }

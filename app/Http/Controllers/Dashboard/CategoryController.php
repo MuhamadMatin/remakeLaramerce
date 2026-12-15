@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -16,21 +19,32 @@ class CategoryController extends Controller
    */
   public function index(Request $request)
   {
-    $query = Category::query();
+    Gate::authorize('viewAny', Category::class);
 
-    if ($request->search) {
-      $query->where(function ($q) use ($request) {
-        $q->where('name', 'like', "%{$request->search}%")
-          ->orWhere('slug', 'like', "%{$request->search}%");
-      });
+    $query = Category::select([
+      'id_category', 'name', 'slug',
+      'description', 'created_at', 'deleted_at', 'deleted_by',
+    ]);
+
+    if ($request->filled('search')) {
+      $search_term = trim($request->search);
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'slug'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('slug', 'like', "{$search_term}%");
+        });
+      }
     }
 
     if ($request->date_from) {
-      $query->whereDate('created_at', '>=', $request->date_from);
+      $query->where('created_at', '>=', Carbon::parse($request->date_from)->startOfDay());
     }
 
     if ($request->date_to) {
-      $query->whereDate('created_at', '<=', $request->date_to);
+      $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
     }
 
     $query->orderBy($request->sort ?? 'name', $request->direction ?? 'asc');
@@ -45,10 +59,20 @@ class CategoryController extends Controller
   }
 
   /**
+   * Display the specified resource.
+   */
+  public function show(Category $category)
+  {
+    Gate::authorize('show', $category);
+  }
+
+  /**
    * Show the form for creating a new resource.
    */
   public function create()
   {
+    Gate::authorize('create', Category::class);
+
     return Inertia('Dashboard/Categories/add');
   }
 
@@ -57,6 +81,7 @@ class CategoryController extends Controller
    */
   public function store(Request $request)
   {
+    Gate::authorize('store', Category::class);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:categories,slug',
@@ -79,6 +104,8 @@ class CategoryController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -91,6 +118,8 @@ class CategoryController extends Controller
    */
   public function edit(Category $category)
   {
+    Gate::authorize('edit', $category);
+
     return Inertia('Dashboard/Categories/edit', compact('category'));
   }
 
@@ -99,6 +128,7 @@ class CategoryController extends Controller
    */
   public function update(Request $request, Category $category)
   {
+    Gate::authorize('update', $category);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:categories,slug,' . $category->id_category . ',id_category',
@@ -120,6 +150,8 @@ class CategoryController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -132,6 +164,8 @@ class CategoryController extends Controller
    */
   public function destroy(Category $category)
   {
+    Gate::authorize('delete', $category);
+
     DB::beginTransaction();
     try {
       $category->deleted_at = now();
@@ -140,6 +174,8 @@ class CategoryController extends Controller
       $category->delete();
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index')->withSuccess('Success delete category')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();
@@ -152,6 +188,8 @@ class CategoryController extends Controller
    */
   public function bulkDestroy(Request $request)
   {
+    Gate::authorize('deleteAny', Category::class);
+
     $validate = Validator::make($request->all(), ['ids' => 'required|array']);
 
     if ($validate->fails()) {
@@ -165,6 +203,8 @@ class CategoryController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.categories_with_count');
+      Cache::forget('dashboard.categories_list');
       return redirect()->route('dashboard.categories.index')->withSuccess('Success delete category')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();

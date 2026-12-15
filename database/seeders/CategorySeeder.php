@@ -1,9 +1,9 @@
 <?php
+
 namespace Database\Seeders;
 
 use App\Models\Category;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class CategorySeeder extends Seeder
 {
@@ -13,75 +13,18 @@ class CategorySeeder extends Seeder
   public function run(): void
   {
     $categories = [
-      [
-        'name'        => 'Electronics',
-        'description' => 'Devices, gadgets, and tech accessories.',
-      ],
-      [
-        'name'        => 'Fashion & Apparel',
-        'description' => 'Clothing, footwear, and fashion accessories.',
-      ],
-      [
-        'name'        => 'Home & Garden',
-        'description' => 'Furniture, decor, tools, and gardening supplies.',
-      ],
-      [
-        'name'        => 'Sports & Outdoors',
-        'description' => 'Sporting goods, fitness equipment, and outdoor gear.',
-      ],
-      [
-        'name'        => 'Books & Media',
-        'description' => 'Books, magazines, audiobooks, and multimedia.',
-      ],
-      [
-        'name'        => 'Beauty & Personal Care',
-        'description' => 'Cosmetics, skincare, hair care, and fragrances.',
-      ],
-      [
-        'name'        => 'Toys & Games',
-        'description' => 'Toys, board games, puzzles, and video games.',
-      ],
-      [
-        'name'        => 'Automotive',
-        'description' => 'Car parts, tools, accessories, and maintenance items.',
-      ],
-      [
-        'name'        => 'Health & Wellness',
-        'description' => 'Vitamins, supplements, and health monitoring devices.',
-      ],
-      [
-        'name'        => 'Pet Supplies',
-        'description' => 'Food, toys, and care products for pets.',
-      ],
+      ['name' => 'Smartphones', 'slug' => 'smartphones', 'description' => 'Flagship, mid-range, gaming, and 5G smartphones.'],
+      ['name' => 'Foldable Smartphones', 'slug' => 'foldable-smartphones', 'description' => 'Flip and book-style foldable smartphones.'],
+      ['name' => 'Laptops & Ultrabooks', 'slug' => 'laptops-ultrabooks', 'description' => 'Ultrabooks, business laptops, student notebooks, and 2-in-1 convertibles.'],
+      ['name' => 'Gaming Laptops', 'slug' => 'gaming-laptops', 'description' => 'High-refresh gaming laptops and mobile creator workstations.'],
+      ['name' => 'Tablets', 'slug' => 'tablets', 'description' => 'Productivity tablets, stylus tablets, and entertainment slates.'],
+      ['name' => 'Chargers & Cables', 'slug' => 'chargers-cables', 'description' => 'GaN fast chargers, USB-C cables, power banks, and wireless chargers.'],
+      ['name' => 'Audio & Earbuds', 'slug' => 'audio-earbuds', 'description' => 'True wireless earbuds, ANC headphones, and mobile audio gear.'],
+      ['name' => 'Laptop & Phone Accessories', 'slug' => 'laptop-phone-accessories', 'description' => 'Laptop sleeves, USB-C hubs, phone cases, cooling pads, and stands.'],
     ];
 
-    if ($this->command) {
-      $this->command->info('Creating categories...');
-      $bar = $this->command->getOutput()->createProgressBar(count($categories));
-      $bar->start();
-    }
-
     foreach ($categories as $category) {
-      Category::updateOrCreate(
-        ['slug' => Str::slug($category['name'])],
-        [
-          'id_category' => strtotime(now()) . uniqid(),
-          'name'        => $category['name'],
-          'description' => $category['description'],
-          'created_by'  => 'system',
-          'updated_by'  => 'system',
-        ]
-      );
-
-      if (isset($bar)) {
-        $bar->advance();
-      }
-    }
-
-    if (isset($bar)) {
-      $bar->finish();
-      $this->command->newLine();
-      $this->command->info('Categories created successfully!');
+      Category::factory()->create($category);
     }
   }
 }

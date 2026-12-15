@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -17,21 +20,30 @@ class BrandController extends Controller
    */
   public function index(Request $request)
   {
-    $query = Brand::query();
+    Gate::authorize('viewAny', Brand::class);
 
-    if ($request->search) {
-      $query->where(function ($q) use ($request) {
-        $q->where('name', 'like', "%{$request->search}%")
-          ->orWhere('slug', 'like', "%{$request->search}%");
-      });
+    $query = Brand::select(['id_brand', 'name', 'slug', 'description', 'image_path', 'created_at', 'deleted_at', 'deleted_by',
+    ]);
+
+    if ($request->filled('search')) {
+      $search_term = trim($request->search);
+
+      if (strlen($search_term) >= 3) {
+        $query->whereFullText(['name', 'slug'], $search_term);
+      } else {
+        $query->where(function ($sub_query) use ($search_term) {
+          $sub_query->where('name', 'like', "{$search_term}%")
+            ->orWhere('slug', 'like', "{$search_term}%");
+        });
+      }
     }
 
     if ($request->date_from) {
-      $query->whereDate('created_at', '>=', $request->date_from);
+      $query->where('created_at', '>=', Carbon::parse($request->date_from)->startOfDay());
     }
 
     if ($request->date_to) {
-      $query->whereDate('created_at', '<=', $request->date_to);
+      $query->where('created_at', '<=', Carbon::parse($request->date_to)->endOfDay());
     }
 
     $query->orderBy($request->sort ?? 'name', $request->direction ?? 'asc');
@@ -45,11 +57,21 @@ class BrandController extends Controller
     ]);
   }
 
-/**
- * Show the form for creating a new resource.
- */
+  /**
+   * Display the specified resource.
+   */
+  public function show(Brand $brand)
+  {
+    Gate::authorize('show', $brand);
+  }
+
+  /**
+   * Show the form for creating a new resource.
+   */
   public function create()
   {
+    Gate::authorize('create', Brand::class);
+
     return Inertia('Dashboard/Brands/add');
   }
 
@@ -58,6 +80,7 @@ class BrandController extends Controller
  */
   public function store(Request $request)
   {
+    Gate::authorize('store', Brand::class);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:brands,slug',
@@ -87,6 +110,9 @@ class BrandController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -99,6 +125,8 @@ class BrandController extends Controller
  */
   public function edit(Brand $brand)
   {
+    Gate::authorize('edit', $brand);
+
     return Inertia('Dashboard/Brands/edit', compact('brand'));
   }
 
@@ -107,6 +135,7 @@ class BrandController extends Controller
  */
   public function update(Request $request, Brand $brand)
   {
+    Gate::authorize('update', $brand);
     $validate = Validator::make($request->all(), [
       'name'        => 'required',
       'slug'        => 'required|unique:brands,slug,' . $brand->id_brand . ',id_brand',
@@ -122,7 +151,7 @@ class BrandController extends Controller
     try {
       $image_path = $brand->image_path;
       if ($request->image && Storage::disk('public')->exists($image_path)) {
-          Storage::disk('public')->delete($image_path);
+        Storage::disk('public')->delete($image_path);
 
         $image_path = $request->file('image')->store('brands', 'public');
       }
@@ -137,6 +166,9 @@ class BrandController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index');
     } catch (\Exception $e) {
       DB::rollBack();
@@ -149,6 +181,8 @@ class BrandController extends Controller
  */
   public function destroy(Brand $brand)
   {
+    Gate::authorize('delete', $brand);
+
     DB::beginTransaction();
     try {
       $brand->deleted_at = now();
@@ -157,6 +191,9 @@ class BrandController extends Controller
       $brand->delete();
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index')->withSuccess('Success delete brand')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();
@@ -166,6 +203,8 @@ class BrandController extends Controller
 
   public function bulkDestroy(Request $request)
   {
+    Gate::authorize('deleteAny', Brand::class);
+
     $validate = Validator::make($request->all(), ['ids' => 'required|array']);
 
     if ($validate->fails()) {
@@ -179,6 +218,9 @@ class BrandController extends Controller
       ]);
 
       DB::commit();
+      Cache::forget('storefront.home_brands');
+      Cache::forget('storefront.all_brands');
+      Cache::forget('dashboard.brands_list');
       return redirect()->route('dashboard.brands.index')->withSuccess('Success delete brand')->withInput();
     } catch (\Throwable $e) {
       DB::rollback();

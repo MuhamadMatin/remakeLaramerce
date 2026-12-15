@@ -10,12 +10,9 @@ use Illuminate\Support\Str;
  */
 class BrandFactory extends Factory
 {
-  /**
-   * The name of the factory's corresponding model.
-   *
-   * @var string
-   */
   protected $model = Brand::class;
+
+  protected static int $sequence = 0;
 
   /**
    * Define the model's default state.
@@ -24,23 +21,28 @@ class BrandFactory extends Factory
    */
   public function definition(): array
   {
-    $brand_name = ucwords(fake()->unique()->words(rand(1, 2), true));
+    static::$sequence++;
+    $now   = date('Y-m-d H:i:s');
+    $name  = 'Brand ' . static::$sequence;
+    $tag   = getmypid() . '-' . static::$sequence . '-' . strtolower(Str::random(3));
     $logos = [
-      'https://images.unsplash.com/photo-1599305445671-ac291c95aaa9?w=300&q=80',
-      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&q=80',
-      'https://images.unsplash.com/photo-1516876437184-593fda40c7ce?w=300&q=80',
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&q=80',
-      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&q=80',
+      'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=400&q=80',
+      'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&q=80',
+      'https://images.unsplash.com/photo-1584992236310-6edddc08acff?w=400&q=80',
+      'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&q=80',
+      'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80',
     ];
 
     return [
-      'id_brand'    => strtotime(now()) . uniqid(),
-      'name'        => $brand_name,
-      'slug'        => Str::slug($brand_name) . '-' . uniqid(),
-      'image_path'  => fake()->randomElement($logos),
-      'description' => fake()->paragraph(),
-      'created_by'  => 'factory',
-      'updated_by'  => 'factory',
+      'id_brand'    => Str::orderedUuid()->toString(),
+      'name'        => $name,
+      'slug'        => Str::slug($name) . '-' . $tag,
+      'image_path'  => $logos[array_rand($logos)],
+      'description' => "Official merchant brand {$name} offering curated quality products.",
+      'created_at' => $now,
+      'updated_at' => $now,
+      'created_by' => 'seeder',
+      'updated_by' => 'seeder',
     ];
   }
 }

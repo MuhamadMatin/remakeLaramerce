@@ -15,13 +15,16 @@ return new class extends Migration
       $table->string('id_product_image', 50)->primary();
       $table->string('image_path');
       $table->boolean('is_primary');
-      $table->string('product_variant_id')->index();
-      $table->foreign('product_variant_id')->references('id_product_variant')->on('product_variants')->cascadeOnDelete();
+      $table->string('product_variant_id');
       $table->timestamps();
       $table->string('created_by')->nullable();
       $table->string('updated_by')->nullable();
       $table->softDeletes();
       $table->string('deleted_by')->nullable();
+
+      // index
+      $table->index(['product_variant_id', 'deleted_at', 'is_primary', 'created_at'], 'product_images_primary_index');
+      $table->foreign('product_variant_id')->references('id_product_variant')->on('product_variants')->cascadeOnDelete();
     });
   }
 

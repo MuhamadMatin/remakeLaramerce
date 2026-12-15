@@ -5,17 +5,13 @@ use App\Models\Owner;
 use App\Models\Store;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Owner>
  */
 class OwnerFactory extends Factory
 {
-  /**
-   * The name of the factory's corresponding model.
-   *
-   * @var string
-   */
   protected $model = Owner::class;
 
   /**
@@ -25,12 +21,16 @@ class OwnerFactory extends Factory
    */
   public function definition(): array
   {
+    $now = date('Y-m-d H:i:s');
+
     return [
-      'id_owner'   => strtotime(now()) . uniqid(),
-      'user_id'    => User::inRandomOrder()->first()?->id_user ?? User::factory(),
-      'store_id'   => Store::inRandomOrder()->first()?->id_store ?? Store::factory(),
-      'created_by' => 'factory',
-      'updated_by' => 'factory',
+      'id_owner'   => Str::orderedUuid()->toString(),
+      'user_id'    => fn () => User::inRandomOrder()->value('id_user') ?? User::factory(),
+      'store_id'   => fn () => Store::inRandomOrder()->value('id_store'),
+      'created_at' => $now,
+      'updated_at' => $now,
+      'created_by' => 'seeder',
+      'updated_by' => 'seeder',
     ];
   }
 }

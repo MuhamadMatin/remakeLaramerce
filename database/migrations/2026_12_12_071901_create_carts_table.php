@@ -20,6 +20,9 @@ return new class extends Migration
       $table->string('updated_by')->nullable();
       $table->softDeletes();
       $table->string('deleted_by')->nullable();
+
+      // index
+      $table->index(['user_id', 'deleted_at']);
     });
   }
 

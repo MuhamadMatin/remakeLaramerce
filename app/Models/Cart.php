@@ -44,4 +44,9 @@ class Cart extends Model
   {
     return $this->hasMany(CartVoucher::class, 'cart_id', 'id_cart');
   }
+
+  public function checkouts(): HasMany
+  {
+    return $this->hasMany(Checkout::class, 'cart_id', 'id_cart');
+  }
 }

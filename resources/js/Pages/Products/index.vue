@@ -54,12 +54,17 @@
             </button>
             <ul v-show="isCategoryOpen" class="py-2">
               <li>
-                <Link
-                  href="/products"
+                <span
+                  @click="categoryFilter('')"
                   class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between text-gray-600 hover:text-gray-900"
+                  :class="
+                    selectedCategory === ''
+                      ? 'bg-gray-100 text-gray-900 font-semibold'
+                      : 'text-gray-600'
+                  "
                 >
                   <p>All Categories</p>
-                </Link>
+                </span>
               </li>
               <li v-for="category in categories" :key="category.id_category">
                 <span
@@ -83,7 +88,7 @@
           <!-- Brand -->
           <div
             class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden mt-6"
-            :class="showBrandFilter ? 'block' : 'hidden lg:block'"
+            :class="showCategoryFilter ? 'block' : 'hidden lg:block'"
           >
             <button
               type="button"
@@ -102,19 +107,24 @@
 
             <ul v-show="isBrandOpen" class="py-2">
               <li>
-                <Link
-                  href="/products"
+                <span
+                  @click="brandFilter('')"
                   class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between text-gray-600 hover:text-gray-900"
+                  :class="
+                    selectedBrand === ''
+                      ? 'bg-gray-100 text-gray-900 font-semibold'
+                      : 'text-gray-600'
+                  "
                 >
                   <p>All Brands</p>
-                </Link>
+                </span>
               </li>
               <li v-for="brand in brands" :key="brand.id_brand">
                 <span
-                  @click="sortFilter(brand.slug)"
+                  @click="brandFilter(brand.slug)"
                   class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between hover:text-gray-900"
                   :class="
-                    selectedSort === brand.slug
+                    selectedBrand === brand.slug
                       ? 'bg-gray-100 text-gray-900 font-semibold'
                       : 'text-gray-600'
                   "
@@ -237,6 +247,9 @@ import { searchProducts } from "../../useSearch.js";
 import DashboardLayout from "../Layouts/dashboard.vue";
 import Breadcrumb from "../Components/breadcrumb.vue";
 import Card from "../Components/card.vue";
+import { useCart } from "../../useCart.js";
+
+const { addToCart: handleAddToCart } = useCart();
 
 // Props
 const props = defineProps({
@@ -318,6 +331,6 @@ const applyFilter = debounce(() => {
 }, 500);
 
 function addToCart(product: any) {
-  console.log("Added to cart:", product.name);
+  handleAddToCart(product);
 }
 </script>

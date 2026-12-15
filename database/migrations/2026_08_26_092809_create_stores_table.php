@@ -23,6 +23,11 @@ return new class extends Migration
       $table->string('updated_by')->nullable();
       $table->softDeletes();
       $table->string('deleted_by')->nullable();
+
+      // index
+      $table->index(['deleted_at', 'name']);
+      // fulltext index for search
+      $table->fullText('name');
     });
   }
 

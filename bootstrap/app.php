@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsurePermission;
+use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,11 +20,24 @@ return Application::configure(basePath: dirname(__DIR__))
     $middleware->web(append: [
       HandleInertiaRequests::class,
     ]);
+
+    $middleware->alias([
+      'permission' => EnsurePermission::class,
+      'role'       => EnsureRole::class,
+    ]);
+
+    $middleware->redirectUsersTo(function (Request $request) {
+      $user = $request->user();
+      if ($user && $user->hasPermission('dashboard.view')) {
+        return route('dashboard.index');
+      }
+
+      return route('index');
+    });
   })
   ->withExceptions(function (Exceptions $exceptions): void {
     $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
-      // if (!app()->environment(['local', 'testing']) && in_array($response->getStatusCode(), [401, 402, 403, 404, 419, 429, 500, 503])) {
-      if (!app()->environment(['local', 'testing']) && in_array($response->getStatusCode(), [401, 402, 403, 404, 419, 429, 500, 503])) {
+      if (! app()->environment(['local', 'testing']) && in_array($response->getStatusCode(), [401, 402, 403, 404, 419, 429, 500, 503])) {
         return Inertia::render('error', ['status' => $response->getStatusCode()])
           ->toResponse($request)
           ->setStatusCode($response->getStatusCode());

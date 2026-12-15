@@ -5,6 +5,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductVariant extends Model
@@ -27,8 +28,8 @@ class ProductVariant extends Model
     'slug',
     'description',
     'is_variant_active',
-    'image_path',
     'sku',
+    'weight',
     'stock',
     'price',
     'color',
@@ -40,9 +41,10 @@ class ProductVariant extends Model
   ];
 
   protected $casts = [
-    'is_active' => 'boolean',
-    'stock'     => 'integer',
-    'price'     => 'integer',
+    'is_variant_active' => 'boolean',
+    'weight'            => 'integer',
+    'stock'             => 'integer',
+    'price'             => 'integer',
   ];
 
   public function product(): BelongsTo
@@ -53,6 +55,14 @@ class ProductVariant extends Model
   public function images(): HasMany
   {
     return $this->hasMany(ProductImage::class, 'product_variant_id', 'id_product_variant');
+  }
+
+  public function primary_image(): HasOne
+  {
+    return $this->hasOne(ProductImage::class, 'product_variant_id', 'id_product_variant')
+      ->where('is_primary', true)
+      ->orderBy('created_at', 'asc')
+      ->limit(1);
   }
 
   public function cart_items(): HasMany

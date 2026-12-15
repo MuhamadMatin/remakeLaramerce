@@ -46,10 +46,11 @@
               class="w-full aspect-square rounded-md overflow-auto h-28 w-28 md:h-32 md:w-32 lg:h-40 lg:w-40 mb-2 sm:mb-3 transition-transform duration-200 shadow-sm bg-gray-900 flex items-center justify-center"
             >
               <img
-                v-if="category.image_path"
-                :src="category.image_path"
+                v-if="category.image_path && !failedCategoryIds[category.id_category]"
+                :src="resolveImageUrl(category.image_path)"
                 :alt="category.name"
                 class="w-full h-full object-cover"
+                @error="markCategoryImageFailed(category.id_category)"
               />
               <p v-else class="text-white font-bold text-3xl sm:text-4xl">
                 {{ category.name.charAt(0).toUpperCase() }}
@@ -112,10 +113,11 @@
               class="mb-2 flex h-32 w-32 items-center justify-center overflow-hidden rounded-md bg-gray-900 shadow-sm transition-transform duration-200 "
             >
               <img
-                v-if="brand.image_path"
-                :src="brand.image_path"
+                v-if="brand.image_path && !failedBrandIds[brand.id_brand]"
+                :src="resolveImageUrl(brand.image_path)"
                 :alt="brand.name"
                 class="h-full w-full object-cover"
+                @error="markBrandImageFailed(brand.id_brand)"
               />
               <p v-else class="text-3xl font-bold text-white md:text-4xl">
                 {{ brand.name.charAt(0).toUpperCase() }}
@@ -237,13 +239,19 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from "vue";
 import { Link } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
 import Card from "./Components/card.vue";
 import DashboardLayout from "./Layouts/dashboard.vue";
 import { useCart } from "../useCart.js";
+import { resolveImageUrl } from "../resolveImageUrl.js";
 
 const { addToCart: handleAddToCart } = useCart();
+
+// State
+const failedBrandIds = ref<Record<string, boolean>>({});
+const failedCategoryIds = ref<Record<string, boolean>>({});
 
 // Props
 defineProps({
@@ -264,6 +272,14 @@ defineProps({
     default: () => [],
   },
 });
+
+function markBrandImageFailed(brandId: string) {
+  failedBrandIds.value = { ...failedBrandIds.value, [brandId]: true };
+}
+
+function markCategoryImageFailed(categoryId: string) {
+  failedCategoryIds.value = { ...failedCategoryIds.value, [categoryId]: true };
+}
 
 function addToCart(product: any) {
   handleAddToCart(product);

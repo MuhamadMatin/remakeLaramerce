@@ -72,11 +72,8 @@ export function useCart() {
     return localCart.value.reduce((total, item) => total + (Number(item.qty) || 1), 0);
   });
 
-  // Preview guest
-  const previewGuestCart = async (candidateCode = null) => {
-    loadLocalCart();
-    loadLocalVouchers();
-
+  // Apply guest
+  const applyGuestCart = async (candidateCode = null) => {
     const items = localCart.value.map((item) => ({
       product_variant_id: item.product_variant_id,
       qty: Number(item.qty || 1),
@@ -105,7 +102,7 @@ export function useCart() {
     }
 
     try {
-      const response = await fetch("/cart/preview", {
+      const response = await fetch("/cart/apply", {
         method: "POST",
         credentials: "same-origin",
         headers: {
@@ -127,7 +124,7 @@ export function useCart() {
         const message =
           payload?.errors?.code ||
           payload?.message ||
-          "Gagal memproses preview diskon dan voucher.";
+          "Gagal memproses diskon dan voucher.";
         return { ok: false, data: null, error: String(message) };
       }
 
@@ -145,7 +142,7 @@ export function useCart() {
 
       return { ok: true, data: payload, error: "" };
     } catch (error) {
-      return { ok: false, data: null, error: "Gagal memuat preview keranjang." };
+      return { ok: false, data: null, error: "Gagal menghitung harga dan diskon." };
     }
   };
 
@@ -375,7 +372,8 @@ export function useCart() {
   // Apply voucher
   const applyVoucher = async (code, callbacks = {}) => {
     if (!isAuthenticated.value) {
-      const result = await previewGuestCart(code);
+      const normalizedCode = code && String(code).trim() !== "" ? String(code).trim() : null;
+      const result = await applyGuestCart(normalizedCode);
       if (result.ok) {
         callbacks.onSuccess?.(result.data);
       } else {
@@ -397,18 +395,23 @@ export function useCart() {
   };
 
   // Remove voucher
-  const removeVoucher = (voucherRef, callbacks = {}) => {
+  const removeVoucher = async (voucherRef, callbacks = {}) => {
     if (!isAuthenticated.value) {
       const targetCode = String(
         typeof voucherRef === "object" ? voucherRef?.code ?? "" : voucherRef ?? ""
       ).toUpperCase();
 
-      loadLocalVouchers();
       localVouchers.value = localVouchers.value.filter(
         (code) => String(code).toUpperCase() !== targetCode
       );
       saveLocalVouchers();
-      callbacks.onSuccess?.();
+
+      const result = await applyGuestCart(null);
+      if (result.ok) {
+        callbacks.onSuccess?.(result.data);
+      } else {
+        callbacks.onError?.(result.error);
+      }
       callbacks.onFinish?.();
       return;
     }
@@ -431,7 +434,7 @@ export function useCart() {
     isAuthenticated,
     loadLocalCart,
     loadLocalVouchers,
-    previewGuestCart,
+    applyGuestCart,
     syncCart,
     addToCart,
     updateQty,

@@ -63,10 +63,11 @@
                 <Link :href="`/products/${item.slug}`" class="shrink-0">
                   <div class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden border border-gray-100 flex items-center justify-center md:w-20 md:h-20">
                     <img
-                      v-if="item.image"
-                      :src="item.image"
+                      v-if="item.image && !failedItemImages[item.id]"
+                      :src="resolveImageUrl(item.image)"
                       :alt="item.name"
                       class="w-full h-full object-cover"
+                      @error="markItemImageFailed(item.id)"
                     />
                     <Icon v-else icon="lucide:package" class="w-8 h-8 text-gray-400" />
                   </div>
@@ -186,17 +187,9 @@
 
             <!-- Voucher -->
             <div class="mb-6 pb-6 border-b border-gray-100">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                  Promo / Voucher Code
-                </p>
-                <span
-                  v-if="!isAuthenticated"
-                  class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"
-                >
-                  Preview
-                </span>
-              </div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                Promo / Voucher Code
+              </p>
 
               <form @submit.prevent="submitVoucher" class="flex gap-2">
                 <input
@@ -209,7 +202,7 @@
                 />
                 <button
                   type="submit"
-                  :disabled="isApplyingVoucher || !voucherCode.trim()"
+                  :disabled="isApplyingVoucher || (isAuthenticated && !voucherCode.trim()) || (!isAuthenticated && selectedItemsCount === 0)"
                   class="bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                 >
                   {{ isApplyingVoucher ? "..." : "Apply" }}
@@ -379,7 +372,7 @@
                 Login to Checkout
               </Link>
               <p class="text-center mt-2 text-xs text-gray-400">
-                Keranjang dan simulasi voucher akan tersimpan otomatis setelah login.
+                Keranjang dan voucher yang dipilih akan tersimpan otomatis setelah login.
               </p>
               <p class="text-center mt-3 text-sm text-gray-500">
                 Or
@@ -392,10 +385,18 @@
               </p>
             </div>
             <div v-else>
+              <Link
+                v-if="selectedItemsCount > 0"
+                href="/checkout"
+                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center md:text-base"
+              >
+                Proceed to Checkout
+              </Link>
               <button
+                v-else
                 type="button"
-                :disabled="selectedItemsCount === 0"
-                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer md:text-base"
+                disabled
+                class="w-full mt-6 bg-gray-900 text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 text-center opacity-50 cursor-not-allowed md:text-base"
               >
                 Proceed to Checkout
               </button>
@@ -492,10 +493,13 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { Icon } from "@iconify/vue";
 import { Link, usePage } from "@inertiajs/vue3";
+import Swal from "sweetalert2";
 import Navbar from "./Components/navbar.vue";
 import Footer from "./Components/footer.vue";
 import Breadcrumb from "./Components/breadcrumb.vue";
 import { useCart } from "../useCart.js";
+import { formatCurrency } from "../formatCurrency.js";
+import { resolveImageUrl } from "../resolveImageUrl.js";
 
 // Props
 const props = defineProps({
@@ -521,16 +525,15 @@ const page = usePage();
 const voucherCode = ref("");
 const isApplyingVoucher = ref(false);
 const localVoucherError = ref("");
-const guestPreviewItems = ref<any[]>([]);
+const guestCalculatedItems = ref<any[]>([]);
 const guestAppliedVouchers = ref<any[]>([]);
 const guestSummary = ref<any>(null);
-const skipNextPreviewWatch = ref(false);
+const failedItemImages = ref<Record<string, boolean>>({});
+let lastFlashSuccess = "";
 
 const {
   localCart,
-  localVouchers,
   isAuthenticated,
-  previewGuestCart,
   syncCart,
   updateQty,
   toggleSelect: handleToggleSelect,
@@ -541,59 +544,46 @@ const {
   removeVoucher: handleRemoveVoucher,
 } = useCart();
 
-// Preview
-async function refreshGuestPreview() {
-  if (isAuthenticated.value) return;
-
-  if (localCart.value.length === 0) {
-    guestPreviewItems.value = [];
-    guestAppliedVouchers.value = [];
-    guestSummary.value = null;
+// Flash message
+function showFlashSuccess(message: any) {
+  if (!message || message === lastFlashSuccess) {
     return;
   }
-
-  const result = await previewGuestCart();
-  if (result.ok && result.data) {
-    guestPreviewItems.value = result.data.items ?? [];
-    guestAppliedVouchers.value = result.data.applied_vouchers ?? [];
-    guestSummary.value = result.data.summary ?? null;
-  }
+  lastFlashSuccess = message;
+  Swal.fire({
+    icon: "success",
+    title: String(message).includes("Pesanan") ? "Pesanan Berhasil" : "Berhasil",
+    text: String(message),
+    confirmButtonColor: "#111827",
+  });
 }
 
 // Mount
 onMounted(() => {
   if (isAuthenticated.value) {
     syncCart();
-  } else {
-    refreshGuestPreview();
   }
+  showFlashSuccess((page.props as any)?.flash?.success);
 });
 
-// Watch guest cart
 watch(
-  [localCart, localVouchers],
-  () => {
-    if (skipNextPreviewWatch.value) {
-      skipNextPreviewWatch.value = false;
-      return;
-    }
-    if (!isAuthenticated.value) {
-      refreshGuestPreview();
-    }
+  () => (page.props as any)?.flash?.success,
+  (message) => {
+    showFlashSuccess(message);
   },
-  { deep: true }
 );
 
-// Currency
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+// Reset guest calculation
+function resetGuestCalculation() {
+  if (!isAuthenticated.value) {
+    guestCalculatedItems.value = [];
+    guestSummary.value = null;
+  }
+}
 
-function formatCurrency(value: number) {
-  return currencyFormatter.format(Number(value) || 0);
+// Image fallback
+function markItemImageFailed(itemId: string) {
+  failedItemImages.value = { ...failedItemImages.value, [itemId]: true };
 }
 
 function formatDiscountBadge(discount: any, unitAmount: number) {
@@ -649,8 +639,8 @@ const displayItems = computed(() => {
     return (props.cart_items as any[]).map(normalizeServerItem);
   }
 
-  if (guestPreviewItems.value.length > 0) {
-    return guestPreviewItems.value.map(normalizeServerItem);
+  if (guestCalculatedItems.value.length > 0) {
+    return guestCalculatedItems.value.map(normalizeServerItem);
   }
 
   return localCart.value.map((item: any) => {
@@ -752,32 +742,40 @@ const orderSummary = computed(() => {
 
 // Actions
 function incrementQty(item: any) {
+  resetGuestCalculation();
   updateQty(item, item.qty + 1);
 }
 
 function decrementQty(item: any) {
   if (item.qty > 1) {
+    resetGuestCalculation();
     updateQty(item, item.qty - 1);
   }
 }
 
 function toggleSelect(item: any) {
+  resetGuestCalculation();
   handleToggleSelect(item);
 }
 
 function toggleSelectAll() {
+  resetGuestCalculation();
   const nextState = !isAllSelected.value;
   setAllSelected(displayItems.value, nextState);
 }
 
 function removeItem(item: any) {
+  resetGuestCalculation();
   handleRemoveItem(item);
+  if (!isAuthenticated.value && localCart.value.length === 0) {
+    guestAppliedVouchers.value = [];
+  }
 }
 
 function clearCart() {
   handleClearCart();
   if (!isAuthenticated.value) {
-    guestPreviewItems.value = [];
+    guestCalculatedItems.value = [];
     guestAppliedVouchers.value = [];
     guestSummary.value = null;
   }
@@ -785,7 +783,7 @@ function clearCart() {
 
 function applyVoucherByCode(code: string) {
   const trimmedCode = String(code || "").trim();
-  if (!trimmedCode) {
+  if (isAuthenticated.value && !trimmedCode) {
     localVoucherError.value = "Kode voucher tidak boleh kosong.";
     return;
   }
@@ -793,21 +791,16 @@ function applyVoucherByCode(code: string) {
   localVoucherError.value = "";
   isApplyingVoucher.value = true;
 
-  if (!isAuthenticated.value) {
-    skipNextPreviewWatch.value = true;
-  }
-
   handleApplyVoucher(trimmedCode, {
-    onSuccess: (previewData: any) => {
+    onSuccess: (calculatedData: any) => {
       voucherCode.value = "";
-      if (!isAuthenticated.value && previewData) {
-        guestPreviewItems.value = previewData.items ?? [];
-        guestAppliedVouchers.value = previewData.applied_vouchers ?? [];
-        guestSummary.value = previewData.summary ?? null;
+      if (!isAuthenticated.value && calculatedData) {
+        guestCalculatedItems.value = calculatedData.items ?? [];
+        guestAppliedVouchers.value = calculatedData.applied_vouchers ?? [];
+        guestSummary.value = calculatedData.summary ?? null;
       }
     },
     onError: (errorMessage: any) => {
-      skipNextPreviewWatch.value = false;
       if (typeof errorMessage === "string") {
         localVoucherError.value = errorMessage;
       } else if (errorMessage?.code) {
@@ -826,6 +819,14 @@ function submitVoucher() {
 
 function removeAppliedVoucher(voucher: any) {
   localVoucherError.value = "";
-  handleRemoveVoucher(voucher);
+  handleRemoveVoucher(voucher, {
+    onSuccess: (calculatedData: any) => {
+      if (!isAuthenticated.value && calculatedData) {
+        guestCalculatedItems.value = calculatedData.items ?? [];
+        guestAppliedVouchers.value = calculatedData.applied_vouchers ?? [];
+        guestSummary.value = calculatedData.summary ?? null;
+      }
+    },
+  });
 }
 </script>

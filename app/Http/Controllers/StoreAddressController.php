@@ -16,6 +16,14 @@ class StoreAddressController extends Controller
     }
 
     /**
+     * Display the specified resource.
+     */
+    public function show(StoreAddress $storeAddress)
+    {
+        //
+    }
+
+    /**
      * Show the form for creating a new resource.
      */
     public function create()
@@ -27,14 +35,6 @@ class StoreAddressController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(StoreAddress $storeAddress)
     {
         //
     }

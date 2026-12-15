@@ -27,6 +27,9 @@ return new class extends Migration
       $table->string('updated_by')->nullable();
       $table->softDeletes();
       $table->string('deleted_by')->nullable();
+
+      // index
+      $table->index(['deleted_at', 'is_active', 'start_date', 'end_date'], 'product_discounts_active_index');
     });
   }
 

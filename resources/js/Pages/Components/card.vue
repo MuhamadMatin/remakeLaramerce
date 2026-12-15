@@ -1,55 +1,67 @@
 <template>
   <div
-    class="bg-white rounded-lg overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200 flex flex-col"
+    class="flex flex-col overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
   >
-    <!-- Product Image -->
-    <div class="relative overflow-hidden bg-gray-100 w-full h-48">
+    <!-- Image -->
+    <div
+      class="relative flex h-48 w-full items-center justify-center overflow-hidden bg-gray-100"
+    >
       <img
-        :src="product.variants[0]?.images?.[0]?.image_path"
+        v-if="primaryImage && !imageError"
+        :src="primaryImage"
         :alt="product.name"
-        class="w-full h-full object-cover transition-transform duration-300"
+        class="h-full w-full object-cover transition-transform duration-300"
+        @error="imageError = true"
       />
+      <div
+        v-else
+        class="flex flex-col items-center justify-center gap-1 text-gray-400"
+      >
+        <Icon icon="lucide:package" class="h-10 w-10 text-gray-300" />
+        <p class="text-xs">No Image</p>
+      </div>
+
       <!-- Badges -->
       <div class="absolute top-2 left-2 flex flex-col gap-1">
         <p
           v-if="product.is_featured ?? product.featured"
-          class="bg-yellow-500 text-white text-xs font-bold px-1.5 py-0.5 rounded"
+          class="rounded bg-yellow-500 px-1.5 py-0.5 text-xs font-bold text-white"
         >
           Featured
         </p>
         <p
           v-if="product.discount"
-          class="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded"
+          class="rounded bg-red-500 px-1.5 py-0.5 text-xs font-bold text-white"
         >
           -{{ product.discount }}%
         </p>
       </div>
 
-      <!-- Out of Stock Badge -->
-      <div v-if="product.variants.length <= 0" class="absolute top-2 right-2">
+      <!-- Stock -->
+      <div v-if="!inStock" class="absolute top-2 right-2">
         <p
-          class="bg-gray-800 text-white text-xs font-semibold px-2 py-1 rounded"
+          class="rounded bg-gray-800 px-2 py-1 text-xs font-semibold text-white"
         >
           Out of Stock
         </p>
       </div>
     </div>
 
-    <!-- Product Info -->
-    <div class="p-3 sm:p-4 flex flex-col flex-1">
-      <p class="text-xs text-gray-500 mb-1">
-        {{ product.category.name }}
+    <!-- Info -->
+    <div class="flex flex-1 flex-col p-3 md:p-4">
+      <p class="mb-1 text-xs text-gray-500">
+        {{ product.category?.name ?? "Uncategorized" }}
       </p>
 
       <Link
         :href="`/products/${product.slug}`"
-        class="text-sm sm:text-base font-semibold text-gray-900 hover:text-gray-700 transition-colors leading-snug mb-2"
+        class="mb-2 text-sm leading-snug font-semibold text-gray-900 transition-colors hover:text-gray-700 md:text-base"
       >
         {{ product.name }}
       </Link>
 
-      <!-- Star Rating -->
-      <div v-if="product.rating" class="flex items-center gap-1 mb-2">
+      <!-- Rating -->
+      <div v-if="product.rating" class="mb-2 flex items-center gap-1">
         <div class="flex">
           <span
             v-for="star in 5"
@@ -68,24 +80,30 @@
       </div>
 
       <!-- Price -->
-      <div class="flex items-center gap-2 mb-3 mt-auto">
-        <p class="text-base sm:text-lg font-bold text-gray-900">
-          ${{ product.variants[0].price }}
+      <div class="mt-auto mb-3 flex items-center gap-2">
+        <p
+          v-if="hasPrice"
+          class="text-base font-bold text-gray-900 md:text-lg"
+        >
+          {{ formatCurrency(activeVariant.price) }}
+        </p>
+        <p v-else class="text-sm font-medium text-gray-400">
+          Price unavailable
         </p>
       </div>
 
-      <!-- Add to Cart / Out of Stock -->
+      <!-- Action -->
       <button
-        v-if="product.variants.length > 0"
+        v-if="inStock"
         @click="$emit('addToCart', product)"
-        class="w-full bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-2 sm:py-2.5 rounded text-sm transition-colors duration-150 cursor-pointer"
+        class="w-full cursor-pointer rounded bg-gray-900 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-gray-700 active:bg-black md:py-2.5"
       >
         Add to Cart
       </button>
       <button
         v-else
         disabled
-        class="w-full bg-gray-200 text-gray-500 font-semibold py-2 sm:py-2.5 rounded text-sm cursor-not-allowed"
+        class="w-full cursor-not-allowed rounded bg-gray-200 py-2 text-sm font-semibold text-gray-500 md:py-2.5"
       >
         Out of Stock
       </button>
@@ -94,9 +112,14 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { Icon } from "@iconify/vue";
 import { Link } from "@inertiajs/vue3";
+import { formatCurrency } from "../../formatCurrency.js";
+import { resolveImageUrl } from "../../resolveImageUrl.js";
 
-defineProps({
+// Props
+const props = defineProps({
   product: {
     type: Object,
     required: true,
@@ -105,5 +128,35 @@ defineProps({
 
 defineEmits({
   addToCart: null,
+});
+
+// State
+const imageError = ref(false);
+
+// Computed
+const activeVariant = computed(() => {
+  return props.product?.variants?.[0] ?? null;
+});
+
+const primaryImage = computed(() => {
+  const images = activeVariant.value?.images ?? [];
+  const primaryRecord = images.find((image: any) => Boolean(image?.is_primary));
+  return resolveImageUrl(primaryRecord?.image_path ?? "");
+});
+
+const hasPrice = computed(() => {
+  return (
+    activeVariant.value?.price !== null &&
+    activeVariant.value?.price !== undefined
+  );
+});
+
+const inStock = computed(() => {
+  return Boolean(activeVariant.value) && Number(activeVariant.value.stock ?? 0) > 0;
+});
+
+// Watch
+watch(primaryImage, () => {
+  imageError.value = false;
 });
 </script>

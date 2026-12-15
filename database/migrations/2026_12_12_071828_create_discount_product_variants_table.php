@@ -17,7 +17,11 @@ return new class extends Migration
       $table->foreign('product_discount_id')->references('id_product_discount')->on('product_discounts')->cascadeOnDelete();
       $table->string('product_variant_id', 50)->index();
       $table->foreign('product_variant_id')->references('id_product_variant')->on('product_variants')->cascadeOnDelete();
-      $table->index(['product_discount_id', 'product_variant_id'], 'dpv_discount_variant_idx');
+
+      // index
+      $table->index(['product_discount_id', 'product_variant_id'], 'discount_product_variants_index');
+      $table->index(['product_variant_id', 'deleted_at', 'product_discount_id'], 'discount_product_variants_variant_index');
+
       $table->timestamps();
       $table->string('created_by')->nullable();
       $table->string('updated_by')->nullable();

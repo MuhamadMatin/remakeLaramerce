@@ -34,12 +34,22 @@ class CartController extends Controller
 
     if ($user) {
       $cart = Cart::with([
-        'items.product_variant.images',
-        'items.product_variant.product.category',
-        'items.product_variant.product.store',
-        'items.product_variant.discount_product_variants.product_discount',
-        'cart_vouchers.voucher.voucher_categories.category',
-        'cart_vouchers.voucher.store',
+        'items:id_cart_item,cart_id,product_variant_id,is_selected,qty,price_unit',
+        'items.product_variant:id_product_variant,product_id,name,slug,price,stock',
+        'items.product_variant.images' => function ($query) {
+          $query->select(['id_product_image', 'product_variant_id', 'image_path', 'is_primary'])
+            ->orderByDesc('is_primary')
+            ->limit(1);
+        },
+        'items.product_variant.product:id_product,name,slug,store_id,category_id',
+        'items.product_variant.product.category:id_category,name',
+        'items.product_variant.product.store:id_store,name',
+        'items.product_variant.discount_product_variants:id_discount_product_variant,product_discount_id,product_variant_id',
+        'items.product_variant.discount_product_variants.product_discount:id_product_discount,store_id,name,discount_type,discount_value,is_active,start_date,end_date,deleted_at',
+        'cart_vouchers:id_cart_voucher,cart_id,voucher_id',
+        'cart_vouchers.voucher.voucher_categories:id_voucher_category,voucher_id,category_id',
+        'cart_vouchers.voucher.voucher_categories.category:id_category,name',
+        'cart_vouchers.voucher.store:id_store,name',
       ])->where('user_id', $user->id_user)->first();
 
       if ($cart) {
@@ -54,9 +64,9 @@ class CartController extends Controller
   }
 
   /**
-   * Preview product discounts and multi-voucher simulations for guest carts without DB writes.
+   * Calculate product discounts and apply voucher codes for guest carts without DB writes.
    */
-  public function show(Request $request)
+  public function apply(Request $request)
   {
     $validator = Validator::make($request->all(), [
       'items'                      => 'nullable|array',
@@ -77,7 +87,7 @@ class CartController extends Controller
 
     $guest_items   = $request->input('items', []);
     $voucher_codes = array_values(array_unique(array_filter(array_map(
-      fn($code) => strtoupper(trim($code)),
+      fn($code) => strtoupper(trim($code ?? '')),
       $request->input('voucher_codes', [])
     ))));
 
@@ -97,15 +107,15 @@ class CartController extends Controller
       $voucher_codes   = array_values(array_unique($voucher_codes));
     }
 
-    $preview = DiscountHelper::calculate_guest_cart_preview($guest_items, $voucher_codes);
+    $calculated = DiscountHelper::calculate_guest_cart_summary($guest_items, $voucher_codes);
 
     return response()->json([
-      'items'            => $preview['items'],
-      'applied_vouchers' => $preview['applied_vouchers'],
-      'summary'          => $preview['summary'],
-      'applied_codes '   => array_values(array_map(
+      'items'            => $calculated['items'],
+      'applied_vouchers' => $calculated['applied_vouchers'],
+      'summary'          => $calculated['summary'],
+      'applied_codes'    => array_values(array_map(
         fn($voucher) => $voucher['code'],
-        $preview['applied_vouchers']
+        $calculated['applied_vouchers']
       )),
     ]);
   }
@@ -194,10 +204,9 @@ class CartController extends Controller
       return redirect()->route('login');
     }
 
+    $cart_id   = Cart::where('user_id', $user->id_user)->value('id_cart');
     $cart_item = CartItem::where('id_cart_item', $request->id_cart_item)
-      ->whereHas('cart', function ($query) use ($user) {
-        $query->where('user_id', $user->id_user);
-      })
+      ->where('cart_id', $cart_id)
       ->firstOrFail();
 
     if ($request->has('qty')) {
@@ -232,10 +241,9 @@ class CartController extends Controller
       return redirect()->route('login');
     }
 
+    $cart_id   = Cart::where('user_id', $user->id_user)->value('id_cart');
     $cart_item = CartItem::where('id_cart_item', $request->id_cart_item)
-      ->whereHas('cart', function ($query) use ($user) {
-        $query->where('user_id', $user->id_user);
-      })
+      ->where('cart_id', $cart_id)
       ->firstOrFail();
 
     $cart_item->deleted_by = $user->id_user;
@@ -255,22 +263,21 @@ class CartController extends Controller
       return redirect()->route('login');
     }
 
-    $cart = Cart::with(['items', 'cart_vouchers'])
-      ->where('user_id', $user->id_user)
-      ->first();
+    $cart_id = Cart::where('user_id', $user->id_user)->value('id_cart');
 
-    if ($cart) {
-      foreach ($cart->items as $cart_item) {
-        $cart_item->deleted_by = $user->id_user;
-        $cart_item->save();
-        $cart_item->delete();
-      }
+    if ($cart_id) {
+      // Soft-delete massal dalam 2 query tanpa loop N+1
+      $now = now();
 
-      foreach ($cart->cart_vouchers as $cart_voucher) {
-        $cart_voucher->deleted_by = $user->id_user;
-        $cart_voucher->save();
-        $cart_voucher->delete();
-      }
+      CartItem::where('cart_id', $cart_id)->update([
+        'deleted_by' => $user->id_user,
+        'deleted_at' => $now,
+      ]);
+
+      CartVoucher::where('cart_id', $cart_id)->update([
+        'deleted_by' => $user->id_user,
+        'deleted_at' => $now,
+      ]);
     }
 
     return back()->with('success', 'Cart cleared!');
@@ -302,8 +309,20 @@ class CartController extends Controller
     $cart        = $this->get_or_create_user_cart($user);
     $guest_items = $request->input('items', []);
 
+    // Ambil seluruh varian & cart item eksisting dalam 2 query sebelum loop
+    $requested_variant_ids = array_values(array_unique(array_filter(array_column($guest_items, 'product_variant_id'))));
+    $variants_by_id        = ProductVariant::select(['id_product_variant', 'price'])
+      ->whereIn('id_product_variant', $requested_variant_ids)
+      ->get()
+      ->keyBy('id_product_variant');
+
+    $existing_items = CartItem::where('cart_id', $cart->id_cart)
+      ->whereIn('product_variant_id', $requested_variant_ids)
+      ->get()
+      ->keyBy('product_variant_id');
+
     foreach ($guest_items as $item) {
-      $product_variant = ProductVariant::find($item['product_variant_id']);
+      $product_variant = $variants_by_id->get($item['product_variant_id']);
       if (! $product_variant) {
         continue;
       }
@@ -311,10 +330,7 @@ class CartController extends Controller
       $qty         = $item['qty'];
       $price_unit  = $product_variant->price;
       $is_selected = isset($item['is_selected']) ? $item['is_selected'] : true;
-
-      $cart_item = CartItem::where('cart_id', $cart->id_cart)
-        ->where('product_variant_id', $product_variant->id_product_variant)
-        ->first();
+      $cart_item   = $existing_items->get($product_variant->id_product_variant);
 
       if ($cart_item) {
         $cart_item->qty        += $qty;
@@ -322,7 +338,7 @@ class CartController extends Controller
         $cart_item->updated_by  = $user->id_user;
         $cart_item->save();
       } else {
-        CartItem::create([
+        $created_item = CartItem::create([
           'id_cart_item'       => strtotime(now()) . uniqid(),
           'cart_id'            => $cart->id_cart,
           'product_variant_id' => $product_variant->id_product_variant,
@@ -331,6 +347,7 @@ class CartController extends Controller
           'price_unit'         => $price_unit,
           'created_by'         => $user->id_user,
         ]);
+        $existing_items->put($product_variant->id_product_variant, $created_item);
       }
     }
 

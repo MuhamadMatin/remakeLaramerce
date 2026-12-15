@@ -1,6 +1,8 @@
 <?php
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Auth;
 
+use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
@@ -8,12 +10,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Inertia\Inertia;
 use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
-
   public function redirectToProvider()
   {
     return Socialite::driver('google')->redirect();
@@ -29,20 +29,25 @@ class AuthController extends Controller
         $user = User::create([
           'id_user'       => strtotime(now()) . uniqid(),
           'name'          => $google->name,
-          'username'      => $google->user->nickname ?? $google->name . uniqid(),
+          'username'      => $google->user['nickname'] ?? Str::slug((string) $google->name) . '_' . uniqid(),
           'email'         => $google->email,
-          'password'      => Hash::make(env('NEW_USER_PASSWORD')),
+          'password'      => Hash::make(env('NEW_USER_PASSWORD', 'passworduser')),
           'id_auth_user'  => $google->id,
+          'role_id'       => Role::where('slug', 'customer')->value('id_role'),
           'provider_auth' => 'google',
           'created_at'    => now(),
           'created_by'    => 'controller',
-          'updated_at'    => NULL,
+          'updated_at'    => null,
         ]);
       }
 
       Auth::login($user);
 
-      return redirect()->route('dashboard.index');
+      if ($user->hasPermission('dashboard.view')) {
+        return redirect()->route('dashboard.index');
+      }
+
+      return redirect()->route('index');
     } catch (Exception $e) {
       return redirect()->route('login')->withErrors(['email' => 'Something wrong.']);
     }
@@ -50,7 +55,7 @@ class AuthController extends Controller
 
   public function profile()
   {
-    $user = User::where('id_user', Auth::id())->first();
+    $user = User::with('role:id_role,name,slug')->where('id_user', Auth::id())->first();
 
     return Inertia('Dashboard/profile', compact('user'));
   }
@@ -71,9 +76,10 @@ class AuthController extends Controller
     if ($validators->fails()) {
       return redirect()->route('login')->withInput()->withErrors($validators);
     }
+
     try {
-      $user = User::where('username', $request->username)->first();
-      if (!$user) {
+      $user = User::with('role')->where('username', $request->username)->first();
+      if (! $user) {
         return redirect()->route('login')->withErrors(['username' => 'Your username or account is not found.']);
       }
 
@@ -82,7 +88,14 @@ class AuthController extends Controller
 
       if (Auth::attempt($credentials, $remember)) {
         $request->session()->regenerate();
-        return redirect()->route('dashboard.index');
+        /** @var User $authenticated_user */
+        $authenticated_user = Auth::user();
+
+        if ($authenticated_user->hasPermission('dashboard.view')) {
+          return redirect()->route('dashboard.index');
+        }
+
+        return redirect()->route('index');
       }
 
       return redirect()->route('login')->withInput()->withErrors(['username' => 'Username or password incorrect.']);
@@ -101,7 +114,7 @@ class AuthController extends Controller
     $validators = Validator::make($request->all(), [
       'name'     => 'required',
       'username' => 'required|unique:users,username',
-      'email'    => 'required|unique:users,email',
+      'email'    => 'required|email|unique:users,email',
       'password' => 'required|confirmed',
     ]);
 
@@ -110,22 +123,25 @@ class AuthController extends Controller
     }
 
     try {
-      $user = User::create([
+      $normalized_username = Str::slug((string) ($request->username ?: $request->name), '_');
+
+      User::create([
         'id_user'       => strtotime(now()) . uniqid(),
         'name'          => $request->name,
-        'username'      => Str::slug($request->name),
+        'username'      => $normalized_username,
         'email'         => $request->email,
         'password'      => Hash::make($request->password),
         'id_auth_user'  => null,
+        'role_id'       => Role::where('slug', 'customer')->value('id_role'),
         'provider_auth' => 'email',
         'created_at'    => now(),
         'created_by'    => 'register',
-        'updated_at'    => NULL,
+        'updated_at'    => null,
       ]);
 
       return redirect()->route('login');
     } catch (Exception $e) {
-      return redirect()->route('register')->withInput()->withErrors($validators);
+      return redirect()->route('register')->withInput()->withErrors(['email' => 'Gagal mendaftarkan akun.']);
     }
   }
 
@@ -136,7 +152,7 @@ class AuthController extends Controller
 
   public function storeForgotPassword()
   {
-
+    //
   }
 
   public function logout(Request $request)
@@ -144,6 +160,7 @@ class AuthController extends Controller
     Auth::logout();
 
     $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
     return redirect()->route('index');
   }

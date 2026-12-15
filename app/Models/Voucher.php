@@ -70,4 +70,9 @@ class Voucher extends Model
   {
     return $this->hasMany(CartVoucher::class, 'voucher_id', 'id_voucher');
   }
+
+  public function checkout_vouchers(): HasMany
+  {
+    return $this->hasMany(CheckoutVoucher::class, 'voucher_id', 'id_voucher');
+  }
 }

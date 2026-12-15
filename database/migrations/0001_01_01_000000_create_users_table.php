@@ -13,10 +13,10 @@ return new class extends Migration
   {
     Schema::create('users', function (Blueprint $table) {
       $table->string('id_user', 50)->primary();
-      $table->string('name')->index();
+      $table->string('name');
       $table->string('username')->unique();
       $table->string('email')->unique();
-      $table->char('number_phone')->index()->nullable();
+      $table->char('number_phone')->nullable();
       $table->timestamp('email_verified_at')->nullable();
       $table->string('photo')->nullable();
       $table->string('password');
@@ -28,6 +28,12 @@ return new class extends Migration
       $table->string('updated_by')->nullable();
       $table->softDeletes();
       $table->string('deleted_by')->nullable();
+
+      // index
+      $table->index(['deleted_at', 'name', 'number_phone']);
+      $table->index(['deleted_at', 'created_at']);
+      // fulltext index for search
+      $table->fullText(['name', 'username', 'email', 'number_phone']);
     });
 
     Schema::create('password_reset_tokens', function (Blueprint $table) {

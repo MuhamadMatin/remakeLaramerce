@@ -6,106 +6,125 @@
     <!-- Main -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
       <!-- Breadcrumb -->
-      <Breadcrumb
-        :items="[
-          { label: 'Home', href: '/' },
-          { label: 'Shop', href: '/products' },
-          {
-            label: product.category.name,
-            href: `/products?category=${product.category.slug}`,
-          },
-          { label: product.name },
-        ]"
-      />
+      <Breadcrumb :items="breadcrumbItems" />
 
-      <!-- Product Detail Card -->
+      <!-- Detail -->
       <div
-        class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 lg:p-10"
+        class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:p-6 lg:p-10"
       >
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-          <!-- Image Gallery -->
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+          <!-- Gallery -->
           <div class="flex flex-col">
-            <!-- Main Product Image -->
+            <!-- Main image -->
             <div
-              class="w-full aspect-square bg-gray-100 rounded-xl overflow-hidden mb-4 border border-gray-100"
+              class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-100"
             >
               <ZoomImg
+                v-if="selectedImage && !mainImageError"
                 :src="selectedImage"
                 :alt="product.name"
-                class="w-full h-full object-cover"
+                class="h-full w-full object-cover"
                 zoom-type="move"
                 trigger="click"
+                @error="mainImageError = true"
               />
+              <div
+                v-else
+                class="flex flex-col items-center justify-center gap-2 text-gray-400"
+              >
+                <Icon icon="lucide:package" class="h-14 w-14 text-gray-300" />
+                <p class="text-sm">No Image Available</p>
+              </div>
             </div>
 
-            <!-- Thumbnail Gallery -->
+            <!-- Thumbnails -->
             <div
               v-if="
                 selectedVariant?.images && selectedVariant.images.length > 1
               "
-              class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none"
+              class="flex items-center gap-3 overflow-x-auto pb-2"
             >
               <button
                 v-for="(img, id) in selectedVariant.images"
                 :key="id"
                 type="button"
-                @click="selectedImage = img.image_path"
-                class="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 transition-all cursor-pointer"
+                @click="selectedImage = resolveImageUrl(img.image_path)"
+                class="relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-gray-100 transition-all md:h-20 md:w-20"
                 :class="
-                  selectedImage === img.image_path
+                  selectedImage === resolveImageUrl(img.image_path)
                     ? 'border-2 border-gray-900 shadow-sm'
-                    : 'border border-gray-200 hover:border-gray-300 opacity-75 hover:opacity-100'
+                    : 'border border-gray-200 opacity-75 hover:border-gray-300 hover:opacity-100'
                 "
               >
                 <img
-                  :src="img.image_path"
+                  v-if="img.image_path && !failedThumbnails[id]"
+                  :src="resolveImageUrl(img.image_path)"
                   :alt="`${product.name} thumbnail ${id + 1}`"
-                  class="w-full h-full object-cover"
+                  class="h-full w-full object-cover"
+                  @error="markThumbnailFailed(id)"
                 />
+                <div
+                  v-else
+                  class="flex h-full w-full items-center justify-center text-gray-400"
+                >
+                  <Icon icon="lucide:package" class="h-6 w-6 text-gray-300" />
+                </div>
               </button>
             </div>
           </div>
 
           <div class="flex flex-col justify-start">
-            <!-- Product Title -->
+            <!-- Title -->
             <h1
-              class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight mb-3"
+              class="mb-3 text-2xl leading-tight font-bold text-gray-900 md:text-3xl"
             >
               {{ product.name }}
             </h1>
 
-            <!-- Product Price -->
-            <div class="flex items-baseline gap-3 mb-4">
-              <span class="text-2xl sm:text-3xl font-bold text-gray-900">
-                ${{ selectedVariant.price }}
+            <!-- Price -->
+            <div class="mb-4 flex items-baseline gap-3">
+              <span
+                v-if="hasPrice"
+                class="text-2xl font-bold text-gray-900 md:text-3xl"
+              >
+                {{ formatCurrency(selectedVariant.price) }}
+              </span>
+              <span
+                v-else
+                class="text-lg font-medium text-gray-400 md:text-xl"
+              >
+                Price unavailable
               </span>
             </div>
 
             <!-- Divider -->
-            <div class="border-t border-gray-100 my-2"></div>
+            <div class="my-2 border-t border-gray-100"></div>
 
             <!-- Description -->
-            <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-6">
+            <p class="mb-6 text-sm leading-relaxed text-gray-600 md:text-base">
               {{ product.description }}
             </p>
 
             <!-- Variants -->
             <div class="mb-6">
-              <label class="text-sm font-semibold text-gray-700 block mb-2">
+              <label class="mb-2 block text-sm font-semibold text-gray-700">
                 Variant:
               </label>
-              <div class="flex flex-wrap gap-2 max-h-52 overflow-auto">
+              <div
+                v-if="product.variants && product.variants.length > 0"
+                class="flex max-h-52 flex-wrap gap-2 overflow-auto"
+              >
                 <button
                   v-for="(variant, idx) in product.variants"
                   :key="variant.id_product_variant"
                   type="button"
                   @click="selectVariant(variant)"
-                  class="px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors cursor-pointer"
+                  class="cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
                   :class="
                     selectedVariant?.id_product_variant ===
                     variant.id_product_variant
-                      ? 'bg-gray-900 text-white border-gray-900 shadow-xs'
-                      : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                      ? 'border-gray-900 bg-gray-900 text-white shadow-xs'
+                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                   "
                 >
                   {{
@@ -116,25 +135,27 @@
                   }}
                 </button>
               </div>
+              <p v-else class="text-sm text-gray-400">
+                No variants available
+              </p>
             </div>
 
-            <p class="text-sm font-semibold text-gray-700 block mb-4">
+            <p class="mb-4 block text-sm font-semibold text-gray-700">
               Available: {{ maxStock }}
             </p>
 
-            <!-- Quantity Selector -->
-            <div class="flex items-center gap-4 mb-6">
+            <!-- Quantity -->
+            <div class="mb-6 flex items-center gap-4">
               <div
-                class="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white shadow-xs"
+                class="flex items-center overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs"
               >
                 <button
                   type="button"
-                  id="btn-decrement-qty"
                   @click="decrementQty"
-                  class="w-10 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 active:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  class="flex h-10 w-10 cursor-pointer items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
                   :disabled="quantity <= 1 || !inStock"
                 >
-                  <Icon icon="lucide:minus" class="w-4 h-4" />
+                  <Icon icon="lucide:minus" class="h-4 w-4" />
                 </button>
 
                 <p
@@ -145,55 +166,54 @@
 
                 <button
                   type="button"
-                  id="btn-increment-qty"
                   @click="incrementQty"
-                  class="w-10 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 active:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  class="flex h-10 w-10 cursor-pointer items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
                   :disabled="quantity >= maxStock || !inStock"
                 >
-                  <Icon icon="lucide:plus" class="w-4 h-4" />
+                  <Icon icon="lucide:plus" class="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <!-- Add to Cart Button -->
-            <div class="flex flex-col md:flex-row mb-6 gap-2">
+            <!-- Action -->
+            <div class="mb-6 flex flex-col gap-2 md:flex-row">
               <button
                 type="button"
-                id="btn-add-to-cart"
-                @click="addToCart"
-                :disabled="!inStock"
-                class="w-full text-gray-800 border-gray-800 hover:bg-gray-100 font-semibold py-3.5 px-6 rounded-xl transition-all duration-150 flex items-center justify-center gap-2 shadow-sm disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
+                @click="buyNow"
+                :disabled="!inStock || isBuyingNow"
+                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-gray-800 px-6 py-3.5 font-semibold text-gray-800 shadow-sm transition-all duration-150 hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
               >
-                <Icon icon="lucide:shopping-cart" class="w-5 h-5" />
-                <p>{{ inStock ? "Buy Now" : "Out of Stock" }}</p>
+                <Icon icon="lucide:zap" class="h-5 w-5" />
+                <p>{{ isBuyingNow ? "Processing..." : inStock ? "Buy Now" : "Out of Stock" }}</p>
               </button>
               <button
                 type="button"
-                id="btn-add-to-cart"
                 @click="addToCart"
                 :disabled="!inStock"
-                class="w-full bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-150 flex items-center justify-center gap-2 shadow-sm disabled:bg-gray-300 disabled:cursor-not-allowed disabled:shadow-none cursor-pointer"
+                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gray-900 px-6 py-3.5 font-semibold text-white shadow-sm transition-all duration-150 hover:bg-gray-700 active:bg-black disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
               >
-                <Icon icon="lucide:shopping-cart" class="w-5 h-5" />
+                <Icon icon="lucide:shopping-cart" class="h-5 w-5" />
                 <p>{{ inStock ? "Add Cart" : "Out of Stock" }}</p>
               </button>
             </div>
 
-            <div class="border-t border-gray-100 pt-4 space-y-2">
+            <div class="space-y-2 border-t border-gray-100 pt-4">
               <div class="flex items-center justify-between text-sm">
-                <p class="text-gray-500 font-medium">SKU:</p>
-                <p class="font-mono text-gray-700">{{ selectedVariant.sku }}</p>
-              </div>
-              <div class="flex items-center justify-between text-sm">
-                <p class="text-gray-500 font-medium">Category:</p>
-                <p class="font-medium text-gray-900">
-                  {{ product.category.name }}
+                <p class="font-medium text-gray-500">SKU:</p>
+                <p class="font-mono text-gray-700">
+                  {{ selectedVariant?.sku || "-" }}
                 </p>
               </div>
               <div class="flex items-center justify-between text-sm">
-                <p class="text-gray-500 font-medium">Store:</p>
+                <p class="font-medium text-gray-500">Category:</p>
                 <p class="font-medium text-gray-900">
-                  {{ product.store.name }}
+                  {{ product.category?.name || "-" }}
+                </p>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <p class="font-medium text-gray-500">Store:</p>
+                <p class="font-medium text-gray-900">
+                  {{ product.store?.name || "-" }}
                 </p>
               </div>
             </div>
@@ -212,7 +232,6 @@
           >
             <button
               type="button"
-              id="tab-description"
               @click="activeTab = 'description'"
               class="py-4 text-sm sm:text-base font-semibold transition-colors cursor-pointer border-b-2 -mb-px"
               :class="
@@ -225,7 +244,6 @@
             </button>
             <button
               type="button"
-              id="tab-reviews"
               @click="activeTab = 'reviews'"
               class="py-4 text-sm sm:text-base font-semibold transition-colors cursor-pointer border-b-2 -mb-px"
               :class="
@@ -276,8 +294,8 @@
         </h2>
 
         <div
-          v-if="related_products"
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
+          v-if="related_products && related_products.length > 0"
+          class="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4"
         >
           <Card
             v-for="relProduct in related_products"
@@ -304,10 +322,17 @@
 import { Icon } from "@iconify/vue";
 import { ZoomImg } from "vue3-zoomer";
 import { ref, computed, watch } from "vue";
+import { router } from "@inertiajs/vue3";
+import Swal from "sweetalert2";
 import Navbar from "../Components/navbar.vue";
 import Footer from "../Components/footer.vue";
 import Breadcrumb from "../Components/breadcrumb.vue";
 import Card from "../Components/card.vue";
+import { useCart } from "../../useCart.js";
+import { formatCurrency } from "../../formatCurrency.js";
+import { resolveImageUrl } from "../../resolveImageUrl.js";
+
+const { addToCart: handleAddToCart } = useCart();
 
 // Props
 const props = defineProps({
@@ -322,27 +347,64 @@ const props = defineProps({
 });
 
 // State
-const selectedVariant = ref(props.product.variants?.[0]);
+const selectedVariant = ref(props.product?.variants?.[0] ?? null);
+const mainImageError = ref(false);
+const failedThumbnails = ref<Record<number, boolean>>({});
 
 const primaryImage = (variant: any) => {
-  return (
-    variant?.images?.find((img: any) => img.is_primary)?.image_path ??
-    variant?.images?.[0]?.image_path ??
-    variant?.image_path ??
-    ""
-  );
+  const images = variant?.images ?? [];
+  const primaryRecord = images.find((img: any) => Boolean(img?.is_primary));
+  return resolveImageUrl(primaryRecord?.image_path ?? "");
 };
 
 const selectedImage = ref(primaryImage(selectedVariant.value));
 const quantity = ref(1);
+const isBuyingNow = ref(false);
 const activeTab = ref<"description" | "reviews">("description");
 
-// Watch variant change to reset image
+// Watch
+watch(
+  () => props.product,
+  (nextProduct) => {
+    selectedVariant.value = nextProduct?.variants?.[0] ?? null;
+  },
+);
+
 watch(selectedVariant, (newVariant) => {
   selectedImage.value = primaryImage(newVariant);
+  mainImageError.value = false;
+  failedThumbnails.value = {};
+});
+
+watch(selectedImage, () => {
+  mainImageError.value = false;
 });
 
 // Computed
+const breadcrumbItems = computed(() => {
+  const items: Array<{ label: string; href?: string }> = [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/products" },
+  ];
+
+  if (props.product?.category?.name) {
+    items.push({
+      label: props.product.category.name,
+      href: `/products?category=${props.product.category.slug}`,
+    });
+  }
+
+  items.push({ label: props.product?.name ?? "Product" });
+  return items;
+});
+
+const hasPrice = computed(() => {
+  return (
+    selectedVariant.value?.price !== null &&
+    selectedVariant.value?.price !== undefined
+  );
+});
+
 const inStock = computed(() => {
   return (selectedVariant.value?.stock ?? 0) > 0;
 });
@@ -352,6 +414,10 @@ const maxStock = computed(() => {
 });
 
 // Methods
+function markThumbnailFailed(index: number) {
+  failedThumbnails.value = { ...failedThumbnails.value, [index]: true };
+}
+
 function selectVariant(variant: any) {
   selectedVariant.value = variant;
   quantity.value = 1;
@@ -370,12 +436,44 @@ function decrementQty() {
 }
 
 function addToCart() {
-  console.log(
-    `Added ${quantity.value} item(s) of "${props.product.name}" (${selectedVariant.value?.name ?? "Default"}) to cart`,
+  handleAddToCart(props.product, selectedVariant.value, quantity.value);
+}
+
+function buyNow() {
+  if (!selectedVariant.value?.id_product_variant || !inStock.value || isBuyingNow.value) {
+    return;
+  }
+
+  isBuyingNow.value = true;
+  router.post(
+    "/checkout/buy-now",
+    {
+      product_variant_id: selectedVariant.value.id_product_variant,
+      qty: quantity.value,
+    },
+    {
+      onError: (errors: any) => {
+        const firstError =
+          errors?.product_variant_id ||
+          errors?.qty ||
+          Object.values(errors || {})[0] ||
+          "Gagal memproses Buy Now.";
+
+        Swal.fire({
+          icon: "error",
+          title: "Gagal Buy Now",
+          text: String(firstError),
+          confirmButtonColor: "#111827",
+        });
+      },
+      onFinish: () => {
+        isBuyingNow.value = false;
+      },
+    },
   );
 }
 
 function addRelatedToCart(relProduct: any) {
-  console.log(`Added related product "${relProduct.name}" to cart`);
+  handleAddToCart(relProduct, relProduct.variants?.[0], 1);
 }
 </script>

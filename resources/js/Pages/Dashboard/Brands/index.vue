@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -12,18 +12,19 @@
           class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
         >
           <h1
-            class="text-2xl md:text-3xl font-bold text-gray-950 tracking-tight"
+            class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
           >
             Brands
           </h1>
           <Button
+            v-if="can('brands.create')"
             href="/dashboard/brands/add"
             variant="second"
             size="md"
             icon="lucide:plus"
             class="w-full md:w-auto"
           >
-            New Brands
+            New Brand
           </Button>
         </div>
 
@@ -35,12 +36,15 @@
           :filters="filters"
           row-key="id_brand"
           route-name="/dashboard/brands"
-          bulk-delete-route="/dashboard/brands/bulk-destroy"
-          edit-route="/dashboard/brands/edit/:slug"
-          delete-route="/dashboard/brands/delete"
+          :edit-route="can('brands.update') ? '/dashboard/brands/edit/:slug' : null"
+          :delete-route="can('brands.delete') ? '/dashboard/brands/delete/:slug' : null"
+          :bulk-delete-route="can('brands.delete') ? '/dashboard/brands/bulk-destroy' : ''"
+          :deletable="can('brands.delete')"
+          :checkable="can('brands.delete')"
+          :hard-deletable="can('brands.hard_delete')"
+          :show-actions="canAny(['brands.update', 'brands.delete', 'brands.hard_delete'])"
           date-filter-label="Created at"
-        >
-        </DataTable>
+        />
       </main>
     </div>
   </DashboardLayout>
@@ -50,21 +54,28 @@
 import DashboardLayout from "../../Layouts/Dashboard/dashboard.vue";
 import DataTable from "../../Components/datatables.vue";
 import Button from "../../Components/button.vue";
+import { usePermission } from "../../../usePermission.js";
 
 // Props
-const props = defineProps({
+defineProps({
   brands: {
     type: Object,
+    required: true,
   },
   filters: {
     type: Object,
+    default: () => ({}),
   },
 });
 
+// Permissions
+const { can, canAny } = usePermission();
+
+// Columns
 const columns = [
   { key: "name", label: "Nama", data: "name" },
   { key: "slug", label: "Slug", data: "slug" },
   { key: "description", label: "Deskripsi", data: "description" },
-  { key: "image_path", label: "image", data: "image_path", type: 'image' },
+  { key: "image_path", label: "Image", data: "image_path", type: "image" },
 ];
 </script>

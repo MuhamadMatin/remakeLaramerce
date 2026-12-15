@@ -17,7 +17,11 @@ return new class extends Migration
       $table->foreign('voucher_id')->references('id_voucher')->on('vouchers')->cascadeOnDelete();
       $table->string('category_id', 50)->index();
       $table->foreign('category_id')->references('id_category')->on('categories')->cascadeOnDelete();
-      $table->index(['voucher_id', 'category_id'], 'vc_voucher_category_idx');
+
+      // index
+      $table->index(['voucher_id', 'category_id'], 'voucher_categories_index');
+      $table->index(['voucher_id', 'deleted_at', 'category_id']);
+
       $table->timestamps();
       $table->string('created_by')->nullable();
       $table->string('updated_by')->nullable();

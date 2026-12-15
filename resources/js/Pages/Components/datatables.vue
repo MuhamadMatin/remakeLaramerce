@@ -222,13 +222,19 @@ const isAdminUser = computed(() => {
   if (Array.isArray(authUser.roles) && authUser.roles.includes("admin")) {
     return true;
   }
+  const userPermissions = Array.isArray(authUser.permissions)
+    ? authUser.permissions
+    : Array.isArray(page.props.auth?.permissions)
+      ? page.props.auth.permissions
+      : [];
   if (
-    Array.isArray(authUser.permissions) &&
-    authUser.permissions.includes("hard_delete")
+    userPermissions.some(
+      (slug) => slug === "hard_delete" || slug.endsWith(".hard_delete"),
+    )
   ) {
     return true;
   }
-  return authUser.username === "admin";
+  return false;
 });
 
 // Logger
