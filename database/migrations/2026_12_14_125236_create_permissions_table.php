@@ -25,6 +25,8 @@ return new class extends Migration
 
       // Index
       $table->index(['deleted_at', 'module', 'name']);
+      // fulltext index for search
+      $table->fullText(['name', 'slug', 'module']);
     });
   }
 

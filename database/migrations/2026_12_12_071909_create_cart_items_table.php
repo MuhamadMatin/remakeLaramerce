@@ -20,7 +20,8 @@ return new class extends Migration
       $table->boolean('is_selected')->default(true);
       $table->unsignedInteger('qty')->default(1);
       $table->unsignedInteger('price_unit');
-      $table->index(['cart_id', 'product_variant_id'], 'ci_cart_variant_idx');
+      $table->index(['cart_id', 'product_variant_id'], 'cart_items_index');
+      $table->index(['cart_id', 'deleted_at', 'product_variant_id']);
       $table->timestamps();
       $table->string('created_by')->nullable();
       $table->string('updated_by')->nullable();

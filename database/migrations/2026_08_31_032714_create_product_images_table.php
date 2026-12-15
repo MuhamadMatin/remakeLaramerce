@@ -23,7 +23,7 @@ return new class extends Migration
       $table->string('deleted_by')->nullable();
 
       // index
-      $table->index(['product_variant_id', 'is_primary', 'deleted_at']);
+      $table->index(['product_variant_id', 'deleted_at', 'is_primary', 'created_at'], 'product_images_primary_index');
       $table->foreign('product_variant_id')->references('id_product_variant')->on('product_variants')->cascadeOnDelete();
     });
   }

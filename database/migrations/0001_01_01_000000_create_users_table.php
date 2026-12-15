@@ -32,6 +32,8 @@ return new class extends Migration
       // index
       $table->index(['deleted_at', 'name', 'number_phone']);
       $table->index(['deleted_at', 'created_at']);
+      // fulltext index for search
+      $table->fullText(['name', 'username', 'email', 'number_phone']);
     });
 
     Schema::create('password_reset_tokens', function (Blueprint $table) {
