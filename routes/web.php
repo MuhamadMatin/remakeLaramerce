@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Dashboard\BrandController;
 use App\Http\Controllers\Dashboard\CategoryController;
@@ -42,6 +43,15 @@ Route::prefix('cart')->group(function () {
   });
 });
 
+Route::prefix('checkout')->name('checkout.')->middleware('auth')->group(function () {
+  Route::get('/', [CheckoutController::class, 'index'])->name('index');
+  Route::post('/buy-now', [CheckoutController::class, 'buy_now'])->name('buyNow');
+  Route::post('/store', [CheckoutController::class, 'store'])->name('store');
+  Route::get('/{checkout}', [CheckoutController::class, 'show'])->name('show');
+  Route::put('/{checkout}', [CheckoutController::class, 'update'])->name('update');
+  Route::delete('/{checkout}', [CheckoutController::class, 'destroy'])->name('destroy');
+});
+
 Route::prefix('products')->name('products.')->group(function () {
   Route::get('/', [DashboardController::class, 'products'])->name('index');
   Route::get('/{product:slug}', [DashboardController::class, 'show'])->name('show');
@@ -53,6 +63,7 @@ Route::prefix('products')->name('products.')->group(function () {
 Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(function () {
   Route::get('/', [HomeController::class, 'index'])->middleware('permission:dashboard.view')->name('index');
   Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
+  Route::get('/stores/search', [ProductController::class, 'search_stores'])->middleware('permission:products.view,products.create,products.update')->name('stores.search');
 
   Route::prefix('products')->name('products.')->group(function () {
     Route::get('/', [ProductController::class, 'index'])->middleware('permission:products.view')->name('index');
