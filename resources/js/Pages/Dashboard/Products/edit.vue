@@ -164,6 +164,14 @@
               <!-- Store -->
               <div class="flex flex-col gap-1.5">
                 <label class="text-sm font-medium text-gray-800"> Store </label>
+                <input
+                  v-if="is_admin"
+                  v-model="storeSearch"
+                  type="text"
+                  placeholder="Cari nama store..."
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  @input="handleStoreSearch"
+                />
                 <div class="relative">
                   <select
                     name="store_id"
@@ -174,7 +182,7 @@
                   >
                     <option value="">Pilih store</option>
                     <option
-                      v-for="storeItem in stores"
+                      v-for="storeItem in storeOptions"
                       :key="storeItem.id_store"
                       :value="storeItem.id_store"
                     >
@@ -186,6 +194,9 @@
                     class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
                   />
                 </div>
+                <p v-if="isSearchingStores" class="text-xs text-gray-400">
+                  Mencari store...
+                </p>
                 <p
                   class="mt-1 text-xs text-red-500"
                   v-if="form.errors.store_id"
@@ -278,6 +289,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from "vue";
 import { Link, useForm } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
 import Swal from "sweetalert2";
@@ -319,6 +331,61 @@ const form = useForm({
   is_featured: Boolean(props.product?.is_featured ?? false),
   description: props.product?.description ?? "",
 });
+
+// Store search
+const storeSearch = ref("");
+const storeOptions = ref<any[]>([...(props.stores as any[])]);
+const isSearchingStores = ref(false);
+let storeSearchTimer: ReturnType<typeof setTimeout> | null = null;
+
+watch(
+  () => props.stores,
+  (nextStores) => {
+    storeOptions.value = [...(nextStores as any[])];
+  },
+);
+
+function handleStoreSearch() {
+  if (storeSearchTimer) {
+    clearTimeout(storeSearchTimer);
+  }
+
+  storeSearchTimer = setTimeout(async () => {
+    const keyword = storeSearch.value.trim();
+    if (!keyword) {
+      storeOptions.value = [...(props.stores as any[])];
+      return;
+    }
+
+    isSearchingStores.value = true;
+    try {
+      const response = await fetch(
+        `/dashboard/stores/search?q=${encodeURIComponent(keyword)}`,
+        { headers: { Accept: "application/json" } },
+      );
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+      const fetchedStores = Array.isArray(data.stores) ? data.stores : [];
+      const currentSelected = storeOptions.value.find(
+        (item) => item.id_store === form.store_id,
+      );
+
+      if (
+        currentSelected &&
+        !fetchedStores.some((item: any) => item.id_store === form.store_id)
+      ) {
+        storeOptions.value = [currentSelected, ...fetchedStores];
+      } else {
+        storeOptions.value = fetchedStores;
+      }
+    } finally {
+      isSearchingStores.value = false;
+    }
+  }, 300);
+}
 
 // Slug helper
 function buildSlug(rawText: string): string {

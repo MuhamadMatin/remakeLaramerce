@@ -35,6 +35,7 @@
           :meta="products"
           :filters="filters"
           row-key="id_product"
+          image-base-url="/storage"
           route-name="/dashboard/products"
           :edit-route="can('products.update') ? '/dashboard/products/edit/:slug' : null"
           :delete-route="can('products.delete') ? '/dashboard/products/delete/:slug' : null"
@@ -112,6 +113,13 @@
               >
                 Store
               </label>
+              <input
+                v-model="storeSearch"
+                type="text"
+                placeholder="Cari nama store..."
+                class="block w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-700 placeholder-gray-400 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 md:text-sm"
+                @input="handleStoreSearch(form.store_id)"
+              />
               <div class="relative">
                 <select
                   v-model="form.store_id"
@@ -119,7 +127,7 @@
                 >
                   <option value="">All stores</option>
                   <option
-                    v-for="storeItem in stores"
+                    v-for="storeItem in storeOptions"
                     :key="storeItem.id_store"
                     :value="storeItem.id_store"
                   >
@@ -131,6 +139,9 @@
                   class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
                 />
               </div>
+              <p v-if="isSearchingStores" class="text-xs text-gray-400">
+                Mencari store...
+              </p>
             </div>
 
             <!-- Status & Featured -->
@@ -232,7 +243,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { Link } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
 import DashboardLayout from "../../Layouts/Dashboard/dashboard.vue";
@@ -283,9 +294,70 @@ const canFilterStore = computed(() =>
     : hasRole("admin"),
 );
 
+// Store search
+const storeSearch = ref("");
+const storeOptions = ref<any[]>([...(props.stores as any[])]);
+const isSearchingStores = ref(false);
+let storeSearchTimer: ReturnType<typeof setTimeout> | null = null;
+
+watch(
+  () => props.stores,
+  (nextStores) => {
+    storeOptions.value = [...(nextStores as any[])];
+  },
+);
+
+function handleStoreSearch(selectedStoreId: string) {
+  if (storeSearchTimer) {
+    clearTimeout(storeSearchTimer);
+  }
+
+  storeSearchTimer = setTimeout(async () => {
+    const keyword = storeSearch.value.trim();
+    if (!keyword) {
+      storeOptions.value = [...(props.stores as any[])];
+      return;
+    }
+
+    isSearchingStores.value = true;
+    try {
+      const response = await fetch(
+        `/dashboard/stores/search?q=${encodeURIComponent(keyword)}`,
+        { headers: { Accept: "application/json" } },
+      );
+      if (!response.ok) {
+        return;
+      }
+
+      const data = await response.json();
+      const fetchedStores = Array.isArray(data.stores) ? data.stores : [];
+      const currentSelected = storeOptions.value.find(
+        (item) => item.id_store === selectedStoreId,
+      );
+
+      if (
+        currentSelected &&
+        !fetchedStores.some((item: any) => item.id_store === selectedStoreId)
+      ) {
+        storeOptions.value = [currentSelected, ...fetchedStores];
+      } else {
+        storeOptions.value = fetchedStores;
+      }
+    } finally {
+      isSearchingStores.value = false;
+    }
+  }, 300);
+}
+
 // Columns
 const columns = computed(() => {
   const baseColumns = [
+    {
+      key: "image",
+      label: "Image",
+      data: "variants.0.images.0.image_path",
+      type: "image",
+    },
     { key: "name", label: "Nama", data: "name" },
     { key: "category", label: "Category", data: "category.name" },
     { key: "brand", label: "Brand", data: "brand.name" },
