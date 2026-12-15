@@ -15,7 +15,7 @@ return new class extends Migration
       $table->string('id_owner', 50)->primary();
       $table->string('user_id')->index();
       $table->foreign('user_id')->references('id_user')->on('users')->cascadeOnDelete();
-      $table->string('store_id')->index();
+      $table->string('store_id')->nullable()->index();
       $table->foreign('store_id')->references('id_store')->on('stores')->cascadeOnDelete();
       $table->timestamps();
       $table->string('created_by')->nullable();
