@@ -1,39 +1,46 @@
 <?php
 namespace Database\Seeders;
 
+use App\Models\Owner;
 use App\Models\Store;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class StoreSeeder extends Seeder
 {
-
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    if (! User::exists()) {
-      $this->call(UserSeeder::class);
+    if (! Owner::exists()) {
+      $this->call(OwnerSeeder::class);
     }
 
-    $total = 16666;
-    $chunk = 1000;
     DB::disableQueryLog();
-    Schema::disableForeignKeyConstraints();
 
-    try {
-      DB::transaction(function () use ($chunk, $total) {
-        for ($i = 0; $i < $total; $i += $chunk) {
-          $batch = min($chunk, $total - $i);
-          $rows  = Store::factory($batch)->raw();
-          DB::table('stores')->insert($rows);
+    $chunk   = 1000;
+    $factory = Store::factory();
+
+    DB::transaction(function () use ($chunk, $factory) {
+      DB::table('owners')->whereNull('store_id')->whereNull('deleted_at')
+        ->select('id_owner')->chunkById($chunk, function ($owners) use ($factory) {
+        $rows = [];
+
+        foreach ($owners as $owner) {
+          $rows[] = $factory->raw([
+            'owner_id' => $owner->id_owner,
+          ]);
         }
-      });
-    } finally {
-      Schema::enableForeignKeyConstraints();
-    }
+
+        DB::table('stores')->insert($rows);
+
+        // restore relation owner to store
+        foreach ($rows as $row) {
+          DB::table('owners')->where('id_owner', $row['owner_id'])
+            ->update(['store_id' => $row['id_store']]);
+        }
+      }, 'id_owner');
+    });
   }
 }

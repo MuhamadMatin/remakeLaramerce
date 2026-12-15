@@ -31,8 +31,8 @@ class DatabaseSeeder extends Seeder
     $this->call(BrandSeeder::class);
     $this->call(UserSeeder::class);
     $this->call(UserAddressSeeder::class);
-    $this->call(StoreSeeder::class);
     $this->call(OwnerSeeder::class);
+    $this->call(StoreSeeder::class);
     $this->call(StoreAddressSeeder::class);
     $this->call(StaffSeeder::class);
     $this->call(ProductSeeder::class);
@@ -42,6 +42,7 @@ class DatabaseSeeder extends Seeder
     $this->call(DiscountProductVariantSeeder::class);
     $this->call(VoucherSeeder::class);
     $this->call(VoucherCategorySeeder::class);
+    $this->call(CheckoutSeeder::class);
 
     echo "Seeder & Factory selesai \n";
   }

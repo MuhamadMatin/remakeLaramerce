@@ -25,8 +25,8 @@ class OwnerFactory extends Factory
 
     return [
       'id_owner'   => Str::orderedUuid()->toString(),
-      'user_id'    => fn()    => User::inRandomOrder()->value('id_user') ?? User::factory(),
-      'store_id'   => fn()   => Store::inRandomOrder()->value('id_store') ?? Store::factory(),
+      'user_id'    => fn () => User::inRandomOrder()->value('id_user') ?? User::factory(),
+      'store_id'   => fn () => Store::inRandomOrder()->value('id_store'),
       'created_at' => $now,
       'updated_at' => $now,
       'created_by' => 'seeder',

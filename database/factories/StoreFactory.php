@@ -1,6 +1,7 @@
 <?php
 namespace Database\Factories;
 
+use App\Models\Owner;
 use App\Models\Store;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -13,6 +14,18 @@ class StoreFactory extends Factory
   protected $model = Store::class;
 
   protected static int $sequence = 0;
+
+  /**
+   * Sync owner store_id after a store is created through the factory.
+   */
+  public function configure(): static
+  {
+    return $this->afterCreating(function (Store $store) {
+      Owner::where('id_owner', $store->owner_id)
+        ->whereNull('store_id')
+        ->update(['store_id' => $store->id_store]);
+    });
+  }
 
   /**
    * Define the model's default state.
@@ -46,7 +59,7 @@ class StoreFactory extends Factory
       'phone_number' => '08' . str_pad(rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT),
       'description' => "Verified Laramerce merchant store #{$seq} providing curated items and fast dispatch.",
       'logo_path' => $images[array_rand($images)],
-      'owner_id' => Str::orderedUuid()->toString(),
+      'owner_id' => fn () => Owner::inRandomOrder()->value('id_owner') ?? Owner::factory()->state(['store_id' => null]),
       'created_at' => $now,
       'updated_at' => $now,
       'created_by' => 'seeder',

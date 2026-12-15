@@ -47,13 +47,10 @@ class StaffSeeder extends Seeder
       return;
     }
 
-    Staff::create([
-      'id_staff'   => strtotime(now()) . uniqid(),
-      'user_id'    => $staff_user->id_user,
-      'store_id'   => $target_store_id,
-      'is_active'  => true,
-      'created_by' => 'seeder',
-      'updated_by' => 'seeder',
+    Staff::factory()->create([
+      'user_id'   => $staff_user->id_user,
+      'store_id'  => $target_store_id,
+      'is_active' => true,
     ]);
   }
 
@@ -66,12 +63,12 @@ class StaffSeeder extends Seeder
       $this->call(UserSeeder::class);
     }
 
-    if (! Store::exists()) {
-      $this->call(StoreSeeder::class);
-    }
-
     if (! Owner::exists()) {
       $this->call(OwnerSeeder::class);
+    }
+
+    if (! Store::exists()) {
+      $this->call(StoreSeeder::class);
     }
 
     self::seed_default_staff();

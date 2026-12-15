@@ -3,7 +3,6 @@ namespace Database\Seeders;
 
 use App\Models\Brand;
 use App\Models\Category;
-use App\Models\Owner;
 use App\Models\Product;
 use App\Models\Store;
 use Illuminate\Database\Schema\Blueprint;
@@ -73,10 +72,6 @@ class ProductSeeder extends Seeder
 
     if (! Store::exists()) {
       $this->call(StoreSeeder::class);
-    }
-
-    if (! Owner::exists()) {
-      $this->call(OwnerSeeder::class);
     }
 
     $is_mysql        = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
