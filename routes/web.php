@@ -11,6 +11,7 @@ use App\Http\Controllers\Dashboard\ProductController;
 use App\Http\Controllers\Dashboard\ProductVariantController;
 use App\Http\Controllers\Dashboard\RoleController;
 use App\Http\Controllers\Dashboard\SettingController;
+use App\Http\Controllers\Dashboard\StaffController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -95,6 +96,18 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::put('/bulk-reset-password', [UserController::class, 'bulkResetPassword'])->middleware('permission:users.reset_password')->name('bulkResetPassword');
   });
 
+  Route::prefix('staff')->name('staff.')->group(function () {
+    Route::get('/', [StaffController::class, 'index'])->middleware('permission:staff.view')->name('index');
+    Route::get('/add', [StaffController::class, 'create'])->middleware('permission:staff.create')->name('create');
+    Route::post('/store', [StaffController::class, 'store'])->middleware('permission:staff.create')->name('store');
+    Route::get('/edit/{staff:id_staff}', [StaffController::class, 'edit'])->middleware('permission:staff.update')->name('edit');
+    Route::put('/update/{staff:id_staff}', [StaffController::class, 'update'])->middleware('permission:staff.update')->name('update');
+    Route::delete('/delete/{staff:id_staff}', [StaffController::class, 'destroy'])->middleware('permission:staff.delete')->name('delete');
+    Route::delete('/bulk-destroy', [StaffController::class, 'bulk_destroy'])->middleware('permission:staff.delete')->name('bulkDestroy');
+    Route::delete('/hard-delete/{staff:id_staff}', [StaffController::class, 'hard_destroy'])->withTrashed()->middleware('permission:staff.hard_delete')->name('hardDelete');
+    Route::delete('/bulk-hard-delete', [StaffController::class, 'bulk_hard_destroy'])->middleware('permission:staff.hard_delete')->name('bulkHardDelete');
+  });
+
   Route::prefix('roles')->name('roles.')->group(function () {
     Route::get('/', [RoleController::class, 'index'])->middleware('permission:roles.create,roles.update')->name('index');
     Route::get('/add', [RoleController::class, 'create'])->middleware('permission:roles.create')->name('create');
@@ -114,7 +127,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
   });
 
   Route::prefix('brands')->name('brands.')->group(function () {
-    Route::get('/', [BrandController::class, 'index'])->middleware('permission:brands.manage')->name('index');
+    Route::get('/', [BrandController::class, 'index'])->middleware('permission:brands.manage,brands.view')->name('index');
     Route::get('/add', [BrandController::class, 'create'])->middleware('permission:brands.create')->name('create');
     Route::post('/store', [BrandController::class, 'store'])->middleware('permission:brands.create')->name('store');
     Route::get('/edit/{brand:slug}', [BrandController::class, 'edit'])->middleware('permission:brands.update')->name('edit');
@@ -124,7 +137,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
   });
 
   Route::prefix('categories')->name('categories.')->group(function () {
-    Route::get('/', [CategoryController::class, 'index'])->middleware('permission:categories.manage')->name('index');
+    Route::get('/', [CategoryController::class, 'index'])->middleware('permission:categories.manage,categories.view')->name('index');
     Route::get('/add', [CategoryController::class, 'create'])->middleware('permission:categories.create')->name('create');
     Route::post('/store', [CategoryController::class, 'store'])->middleware('permission:categories.create')->name('store');
     Route::get('/edit/{category:slug}', [CategoryController::class, 'edit'])->middleware('permission:categories.update')->name('edit');
