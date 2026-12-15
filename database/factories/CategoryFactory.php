@@ -1,4 +1,5 @@
 <?php
+
 namespace Database\Factories;
 
 use App\Models\Category;
@@ -10,12 +11,9 @@ use Illuminate\Support\Str;
  */
 class CategoryFactory extends Factory
 {
-  /**
-   * The name of the factory's corresponding model.
-   *
-   * @var string
-   */
   protected $model = Category::class;
+
+  protected static int $sequence = 0;
 
   /**
    * Define the model's default state.
@@ -24,17 +22,20 @@ class CategoryFactory extends Factory
    */
   public function definition(): array
   {
-    $name = ucwords(fake()->words(rand(1, 3), true));
+    static::$sequence++;
+    $now  = date('Y-m-d H:i:s');
+    $name = 'Category ' . static::$sequence;
+    $tag  = getmypid() . '-' . static::$sequence . '-' . strtolower(Str::random(3));
 
     return [
-      'id_category' => strtotime(now()) . uniqid(),
+      'id_category' => Str::orderedUuid()->toString(),
       'name'        => $name,
-      'slug'        => Str::slug($name) . '-' . uniqid(),
-      'description' => fake()->paragraph(),
-      'created_by'  => 'factory',
-      'updated_by'  => 'factory',
+      'slug'        => Str::slug($name) . '-' . $tag,
+      'description' => "Curated catalog items in {$name}.",
+      'created_at'  => $now,
+      'updated_at'  => $now,
+      'created_by'  => 'seeder',
+      'updated_by'  => 'seeder',
     ];
   }
 }
-
-

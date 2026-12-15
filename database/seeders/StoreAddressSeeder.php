@@ -4,58 +4,54 @@ namespace Database\Seeders;
 use App\Models\Store;
 use App\Models\StoreAddress;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class StoreAddressSeeder extends Seeder
 {
+
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    $totalAddresses = 300;
-
-    if ($this->command) {
-      $this->command->info('Creating store addresses...');
-      $bar = $this->command->getOutput()->createProgressBar($totalAddresses);
-      $bar->start();
-    }
-
-    // 1. Pastikan store tersedia
-    if (Store::count() === 0) {
+    if (! Store::exists()) {
       $this->call(StoreSeeder::class);
     }
 
-    $stores = Store::all();
+    DB::disableQueryLog();
+    Schema::disableForeignKeyConstraints();
 
-    // 2. Generate 100 alamat store
-    for ($i = 0; $i < $totalAddresses; $i++) {
-      $store      = $stores->random();
-      $hasPrimary = StoreAddress::where('store_id', $store->id_store)->where('is_primary', true)->exists();
+    $total       = 16668;
+    $chunk       = 1000;
+    $store_ids   = Store::pluck('id_store')->all();
+    $store_count = count($store_ids);
 
-      StoreAddress::create([
-        'id_store_address' => strtotime(now()) . uniqid(),
-        'address'          => fake()->streetAddress() . ', ' . fake()->city(),
-        'zip_code'         => fake()->postcode(),
-        'province_id'      => fake()->numberBetween(1, 38),
-        'city_id'          => fake()->numberBetween(1, 500),
-        'subdistrict_id'   => fake()->numberBetween(1, 7000),
-        'is_primary'       => ! $hasPrimary, // Jika belum ada alamat primary, jadikan yang ini primary
+    try {
+      DB::transaction(function () use ($chunk, $store_ids, $store_count, $total) {
+        $rows = [];
 
-        'label'            => fake()->randomElement(['store', 'storage', 'warehouse', 'outlet']),
-        'store_id'         => $store->id_store,
-        'created_by'       => 'system',
-        'updated_by'       => 'system',
-      ]);
+        for ($i = 0; $i < $total; $i++) {
+          $is_primary = $i < $store_count;
 
-      if (isset($bar)) {
-        $bar->advance();
-      }
-    }
+          $rows[] = StoreAddress::factory()->raw([
+            'store_id'   => $store_ids[$i % $store_count],
+            'is_primary' => $is_primary ? 1 : 0,
+            'label'      => $is_primary ? 'store' : 'warehouse',
+          ]);
 
-    if (isset($bar)) {
-      $bar->finish();
-      $this->command->newLine();
-      $this->command->info('Store addresses created successfully!');
+          if (count($rows) >= $chunk) {
+            DB::table('store_addresses')->insert($rows);
+            $rows = [];
+          }
+        }
+
+        if (! empty($rows)) {
+          DB::table('store_addresses')->insert($rows);
+        }
+      });
+    } finally {
+      Schema::enableForeignKeyConstraints();
     }
   }
 }

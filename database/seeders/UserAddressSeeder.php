@@ -4,58 +4,74 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\UserAddress;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Concurrency;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class UserAddressSeeder extends Seeder
 {
+
+  /**
+   * Jalankan 1 worker paralel untuk membuat alamat bagi sebagian user.
+   */
+  public static function seed_worker(int $offset, int $limit): void
+  {
+    DB::disableQueryLog();
+    Schema::disableForeignKeyConstraints();
+
+    $chunk    = 1000;
+    $user_ids = User::orderBy('id_user')
+      ->skip($offset)
+      ->take($limit)
+      ->pluck('id_user')
+      ->all();
+
+    try {
+      foreach (array_chunk($user_ids, 10000) as $tx_group) {
+        DB::transaction(function () use ($tx_group, $chunk) {
+          foreach (array_chunk($tx_group, $chunk) as $chunk_id) {
+            $rows = [];
+            foreach ($chunk_id as $user_id) {
+              $rows[] = UserAddress::factory()->raw([
+                'user_id'    => $user_id,
+                'is_primary' => 1,
+              ]);
+            }
+
+            DB::table('user_addresses')->insert($rows);
+          }
+        });
+      }
+    } finally {
+      Schema::enableForeignKeyConstraints();
+    }
+  }
+
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    $totalAddresses = 100;
-
-    if ($this->command) {
-      $this->command->info('Creating user addresses...');
-      $bar = $this->command->getOutput()->createProgressBar($totalAddresses);
-      $bar->start();
-    }
-
-    // 1. Pastikan user tersedia
-    if (User::count() === 0) {
+    if (! User::exists()) {
       $this->call(UserSeeder::class);
     }
 
-    $users = User::all();
+    $workers     = 8;
+    $total_users = User::count();
+    $base        = intdiv($total_users, $workers);
+    $remainder   = $total_users % $workers;
+    $offset      = 0;
+    $tasks       = [];
 
-    // 2. Generate 100 alamat user
-    for ($i = 0; $i < $totalAddresses; $i++) {
-      $user       = $users->random();
-      $hasPrimary = UserAddress::where('user_id', $user->id_user)->where('is_primary', true)->exists();
-
-      UserAddress::create([
-        'id_user_address' => strtotime(now()) . uniqid(),
-        'address'         => fake()->streetAddress() . ', ' . fake()->city(),
-        'zip_code'        => fake()->postcode(),
-        'province_id'     => fake()->numberBetween(1, 38),
-        'city_id'         => fake()->numberBetween(1, 500),
-        'subdistrict_id'  => fake()->numberBetween(1, 7000),
-        'is_primary'      => ! $hasPrimary, // Jika belum ada alamat primary, jadikan yang ini primary
-
-        'label'           => fake()->randomElement(['home', 'office', 'apartment', 'main']),
-        'user_id'         => $user->id_user,
-        'created_by'      => 'system',
-        'updated_by'      => 'system',
-      ]);
-
-      if (isset($bar)) {
-        $bar->advance();
+    for ($w = 0; $w < $workers; $w++) {
+      $limit = $base + ($w < $remainder ? 1 : 0);
+      if ($limit > 0) {
+        $worker_offset  = $offset;
+        $tasks[]        = static fn() => UserAddressSeeder::seed_worker($worker_offset, $limit);
+        $offset        += $limit;
       }
     }
 
-    if (isset($bar)) {
-      $bar->finish();
-      $this->command->newLine();
-      $this->command->info('User addresses created successfully!');
-    }
+    Concurrency::run($tasks, 3600);
   }
 }

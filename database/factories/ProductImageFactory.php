@@ -1,20 +1,17 @@
 <?php
+
 namespace Database\Factories;
 
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<ProductImage>
  */
 class ProductImageFactory extends Factory
 {
-  /**
-   * The name of the factory's corresponding model.
-   *
-   * @var string
-   */
   protected $model = ProductImage::class;
 
   /**
@@ -24,25 +21,28 @@ class ProductImageFactory extends Factory
    */
   public function definition(): array
   {
-    $sampleImages = [
-      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80',
-      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80',
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80',
-      'https://images.unsplash.com/photo-1560343090-f0409e92791a?w=800&q=80',
-      'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=800&q=80',
-      'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=800&q=80',
-      'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=800&q=80',
+    $now           = date('Y-m-d H:i:s');
+    $sample_images = [
+      'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=800&q=80',
+      'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&q=80',
+      'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=800&q=80',
+      'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&q=80',
       'https://images.unsplash.com/photo-1584992236310-6edddc08acff?w=800&q=80',
-      'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80',
+      'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&q=80',
+      'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=800&q=80',
+      'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800&q=80',
+      'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=800&q=80',
     ];
 
     return [
-      'id_product_image'   => strtotime(now()) . uniqid(),
-      'image_path'         => fake()->randomElement($sampleImages),
-      'is_primary'         => false,
-      'product_variant_id' => ProductVariant::inRandomOrder()->first()?->id_product_variant ?? ProductVariant::factory(),
-      'created_by'         => 'factory',
-      'updated_by'         => 'factory',
+      'id_product_image'   => Str::orderedUuid()->toString(),
+      'image_path'         => $sample_images[array_rand($sample_images)],
+      'is_primary'         => 0,
+      'product_variant_id' => fn () => ProductVariant::inRandomOrder()->value('id_product_variant') ?? ProductVariant::factory(),
+      'created_at'         => $now,
+      'updated_at'         => $now,
+      'created_by'         => 'seeder',
+      'updated_by'         => 'seeder',
     ];
   }
 }
