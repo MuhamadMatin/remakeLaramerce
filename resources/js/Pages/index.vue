@@ -47,7 +47,7 @@
             >
               <img
                 v-if="category.image_path && !failedCategoryIds[category.id_category]"
-                :src="category.image_path"
+                :src="resolveImageUrl(category.image_path)"
                 :alt="category.name"
                 class="w-full h-full object-cover"
                 @error="markCategoryImageFailed(category.id_category)"
@@ -114,7 +114,7 @@
             >
               <img
                 v-if="brand.image_path && !failedBrandIds[brand.id_brand]"
-                :src="brand.image_path"
+                :src="resolveImageUrl(brand.image_path)"
                 :alt="brand.name"
                 class="h-full w-full object-cover"
                 @error="markBrandImageFailed(brand.id_brand)"
@@ -245,6 +245,7 @@ import { Icon } from "@iconify/vue";
 import Card from "./Components/card.vue";
 import DashboardLayout from "./Layouts/dashboard.vue";
 import { useCart } from "../useCart.js";
+import { resolveImageUrl } from "../resolveImageUrl.js";
 
 const { addToCart: handleAddToCart } = useCart();
 

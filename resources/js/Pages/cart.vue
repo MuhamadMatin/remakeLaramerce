@@ -64,7 +64,7 @@
                   <div class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden border border-gray-100 flex items-center justify-center md:w-20 md:h-20">
                     <img
                       v-if="item.image && !failedItemImages[item.id]"
-                      :src="item.image"
+                      :src="resolveImageUrl(item.image)"
                       :alt="item.name"
                       class="w-full h-full object-cover"
                       @error="markItemImageFailed(item.id)"
@@ -385,10 +385,18 @@
               </p>
             </div>
             <div v-else>
+              <Link
+                v-if="selectedItemsCount > 0"
+                href="/checkout"
+                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center md:text-base"
+              >
+                Proceed to Checkout
+              </Link>
               <button
+                v-else
                 type="button"
-                :disabled="selectedItemsCount === 0"
-                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer md:text-base"
+                disabled
+                class="w-full mt-6 bg-gray-900 text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 text-center opacity-50 cursor-not-allowed md:text-base"
               >
                 Proceed to Checkout
               </button>
@@ -490,6 +498,7 @@ import Footer from "./Components/footer.vue";
 import Breadcrumb from "./Components/breadcrumb.vue";
 import { useCart } from "../useCart.js";
 import { formatCurrency } from "../formatCurrency.js";
+import { resolveImageUrl } from "../resolveImageUrl.js";
 
 // Props
 const props = defineProps({

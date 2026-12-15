@@ -116,6 +116,7 @@ import { computed, ref, watch } from "vue";
 import { Icon } from "@iconify/vue";
 import { Link } from "@inertiajs/vue3";
 import { formatCurrency } from "../../formatCurrency.js";
+import { resolveImageUrl } from "../../resolveImageUrl.js";
 
 // Props
 const props = defineProps({
@@ -139,12 +140,8 @@ const activeVariant = computed(() => {
 
 const primaryImage = computed(() => {
   const images = activeVariant.value?.images ?? [];
-  return (
-    images.find((image: any) => image?.is_primary)?.image_path ??
-    images[0]?.image_path ??
-    activeVariant.value?.image_path ??
-    ""
-  );
+  const primaryRecord = images.find((image: any) => Boolean(image?.is_primary));
+  return resolveImageUrl(primaryRecord?.image_path ?? "");
 });
 
 const hasPrice = computed(() => {

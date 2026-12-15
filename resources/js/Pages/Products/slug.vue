@@ -48,17 +48,17 @@
                 v-for="(img, id) in selectedVariant.images"
                 :key="id"
                 type="button"
-                @click="selectedImage = img.image_path"
+                @click="selectedImage = resolveImageUrl(img.image_path)"
                 class="relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-gray-100 transition-all md:h-20 md:w-20"
                 :class="
-                  selectedImage === img.image_path
+                  selectedImage === resolveImageUrl(img.image_path)
                     ? 'border-2 border-gray-900 shadow-sm'
                     : 'border border-gray-200 opacity-75 hover:border-gray-300 hover:opacity-100'
                 "
               >
                 <img
                   v-if="img.image_path && !failedThumbnails[id]"
-                  :src="img.image_path"
+                  :src="resolveImageUrl(img.image_path)"
                   :alt="`${product.name} thumbnail ${id + 1}`"
                   class="h-full w-full object-cover"
                   @error="markThumbnailFailed(id)"
@@ -328,6 +328,7 @@ import Breadcrumb from "../Components/breadcrumb.vue";
 import Card from "../Components/card.vue";
 import { useCart } from "../../useCart.js";
 import { formatCurrency } from "../../formatCurrency.js";
+import { resolveImageUrl } from "../../resolveImageUrl.js";
 
 const { addToCart: handleAddToCart } = useCart();
 
@@ -349,12 +350,9 @@ const mainImageError = ref(false);
 const failedThumbnails = ref<Record<number, boolean>>({});
 
 const primaryImage = (variant: any) => {
-  return (
-    variant?.images?.find((img: any) => img?.is_primary)?.image_path ??
-    variant?.images?.[0]?.image_path ??
-    variant?.image_path ??
-    ""
-  );
+  const images = variant?.images ?? [];
+  const primaryRecord = images.find((img: any) => Boolean(img?.is_primary));
+  return resolveImageUrl(primaryRecord?.image_path ?? "");
 };
 
 const selectedImage = ref(primaryImage(selectedVariant.value));
@@ -362,6 +360,13 @@ const quantity = ref(1);
 const activeTab = ref<"description" | "reviews">("description");
 
 // Watch
+watch(
+  () => props.product,
+  (nextProduct) => {
+    selectedVariant.value = nextProduct?.variants?.[0] ?? null;
+  },
+);
+
 watch(selectedVariant, (newVariant) => {
   selectedImage.value = primaryImage(newVariant);
   mainImageError.value = false;
