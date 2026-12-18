@@ -1,49 +1,43 @@
 <template>
+  <!-- Container -->
   <div
-    class="min-h-screen bg-gray-50 flex flex-col justify-center items-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 font-sans"
+    class="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4 py-10 font-sans md:px-6 md:py-16 lg:px-8"
   >
-    <!-- Header Section -->
-    <div class="text-center mb-6 sm:mb-8 w-full max-w-md">
-      <!-- Logo / Brand -->
-      <a
-        href="/"
-        class="inline-flex items-center justify-center gap-2 mb-4 group"
-      >
-        <Icon
-          icon="lucide:store"
-          class="w-8 h-8 text-gray-900 transition-transform"
-        />
-        <span class="text-gray-900 font-bold text-2xl tracking-tight">
+    <!-- Header -->
+    <div class="mb-6 w-full max-w-md text-center md:mb-8">
+      <!-- Logo -->
+      <a href="/" class="mb-4 inline-flex items-center justify-center gap-2">
+        <Icon icon="lucide:store" class="h-8 w-8 text-gray-900" />
+        <span class="text-2xl font-bold tracking-tight text-gray-900">
           Store
         </span>
       </a>
 
-      <!-- Title & Subtitle -->
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+      <!-- Title -->
+      <h1 class="text-2xl font-bold tracking-tight text-gray-900 md:text-3xl">
         Welcome back
       </h1>
-      <p class="text-sm text-gray-500 mt-2">
+      <p class="mt-2 text-sm text-gray-500">
         Don't have an account?
         <Link
-          id="link-register"
           href="/register"
-          class="font-medium text-gray-900 hover:text-gray-700 hover:underline transition-colors ml-0.5"
+          class="ml-0.5 font-medium text-gray-900 transition-colors hover:text-gray-700 hover:underline"
         >
           Sign up
         </Link>
       </p>
     </div>
 
-    <!-- Login Card -->
+    <!-- Card -->
     <div
-      class="w-full max-w-md bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8"
+      class="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-sm md:p-8"
     >
       <!-- Google -->
       <a
-        href="oauth/google"
-        class="flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 transition-colors shadow-2xs cursor-pointer"
+        href="/oauth/google"
+        class="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-2xs transition-colors hover:bg-gray-50 active:bg-gray-100"
       >
-        <Icon icon="logos:google-icon" class="w-4 h-4" />
+        <Icon icon="logos:google-icon" class="h-4 w-4" />
         <span>Google</span>
       </a>
 
@@ -53,44 +47,39 @@
           <div class="w-full border-t border-gray-200"></div>
         </div>
         <span
-          class="relative bg-white px-3 text-xs text-gray-400 font-medium tracking-wide"
+          class="relative bg-white px-3 text-xs font-medium tracking-wide text-gray-400"
         >
           Or continue with
         </span>
       </div>
 
-      <form @submit.prevent="submit" class="space-y-4 sm:space-y-5">
-        <!-- Username Field -->
+      <!-- Form -->
+      <form @submit.prevent="submit" class="space-y-4 md:space-y-5">
+        <!-- Username -->
         <div>
-          <label
-            for="username"
-            class="block text-sm font-semibold text-gray-700 mb-1.5"
-          >
+          <label class="mb-1.5 block text-sm font-semibold text-gray-700">
             Username
           </label>
           <div class="relative">
             <input
               v-model="form.username"
-              type="username"
+              type="text"
               name="username"
               required
               autocomplete="username"
-              placeholder="name@example.com"
-              class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-colors"
+              placeholder="admin"
+              class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-gray-900 focus:ring-2 focus:ring-gray-900 focus:outline-none"
               :class="{ 'border-red-500': form.errors.username }"
             />
           </div>
-          <p class="mt-1 text-xs text-red-500" v-if="form.errors.username">
+          <p v-if="form.errors.username" class="mt-1 text-xs text-red-500">
             {{ form.errors.username }}
           </p>
         </div>
 
-        <!-- Password Field -->
+        <!-- Password -->
         <div>
-          <label
-            for="password"
-            class="block text-sm font-semibold text-gray-700 mb-1.5"
-          >
+          <label class="mb-1.5 block text-sm font-semibold text-gray-700">
             Password
           </label>
           <div class="relative">
@@ -101,76 +90,80 @@
               required
               autocomplete="current-password"
               placeholder="••••••••"
-              class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-colors"
+              class="w-full rounded-lg border border-gray-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-gray-900 placeholder-gray-400 transition-colors focus:border-gray-900 focus:ring-2 focus:ring-gray-900 focus:outline-none"
               :class="{ 'border-red-500': form.errors.password }"
             />
             <button
               type="button"
-              id="btn-toggle-password"
-              @click="showPassword = !showPassword"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+              class="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-gray-400 transition-colors hover:text-gray-600"
               tabindex="-1"
               aria-label="Toggle password visibility"
+              @click="showPassword = !showPassword"
             >
               <Icon
                 :icon="showPassword ? 'lucide:eye-off' : 'lucide:eye'"
-                class="w-4 h-4"
+                class="h-4 w-4"
               />
             </button>
           </div>
-          <p class="mt-1 text-xs text-red-500" v-if="form.errors.password">
+          <p v-if="form.errors.password" class="mt-1 text-xs text-red-500">
             {{ form.errors.password }}
           </p>
         </div>
 
-        <!-- Remember Me & Forgot Password -->
+        <!-- Actions -->
         <div class="flex items-center justify-between pt-1">
-          <label class="flex items-center gap-2 cursor-pointer select-none">
+          <label class="flex cursor-pointer items-center gap-2 select-none">
             <input
               v-model="form.remember"
               type="checkbox"
               name="remember"
-              class="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900 cursor-pointer"
+              class="h-4 w-4 cursor-pointer rounded border-gray-300 text-gray-900 focus:ring-gray-900"
             />
             <span class="text-sm text-gray-600">Remember me</span>
           </label>
 
           <Link
-            id="link-forgot-password"
             href="/forgot-password"
-            class="text-sm font-medium text-gray-900 hover:text-gray-700 hover:underline transition-colors"
+            class="text-sm font-medium text-gray-900 transition-colors hover:text-gray-700 hover:underline"
           >
             Forgot password?
           </Link>
         </div>
 
-        <!-- Sign In Submit Button -->
+        <!-- Submit -->
         <div class="pt-2">
           <button
             type="submit"
             :disabled="form.processing"
-            class="w-full bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-2.5 sm:py-3 px-4 rounded-lg text-sm sm:text-base transition-colors duration-150 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-150 hover:bg-gray-700 active:bg-black disabled:cursor-not-allowed disabled:opacity-60 md:py-3 md:text-base"
           >
             <Icon
               v-if="form.processing"
               icon="eos-icons:loading"
-              class="w-4 h-4"
+              class="h-4 w-4"
             />
-            <p>{{ form.processing ? "Signing in..." : "Sign In" }}</p>
+            <span>{{ form.processing ? "Signing in..." : "Sign In" }}</span>
           </button>
         </div>
       </form>
     </div>
 
-    <!-- Back to Home -->
-    <div class="mt-6 text-center">
+    <!-- Navigation -->
+    <div class="mt-6 flex flex-col items-center gap-2 text-center">
+      <Link
+        href="/login2"
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-rose-600 transition-colors hover:text-rose-700 hover:underline md:text-sm"
+      >
+        <Icon icon="lucide:shield-alert" class="h-4 w-4" />
+        <p>/login2</p>
+      </Link>
       <Link
         href="/"
-        id="link-back-home"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 hover:text-gray-700 hover:underline transition-colors"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 transition-colors hover:text-gray-700 hover:underline"
       >
-        <p>&larr;</p>
-        <p>Back to Home</p>
+        <span>&larr;</span>
+        <span>Back to Home</span>
       </Link>
     </div>
   </div>
@@ -181,6 +174,7 @@ import { ref } from "vue";
 import { Icon } from "@iconify/vue";
 import { Link, useForm } from "@inertiajs/vue3";
 
+// State
 const form = useForm({
   username: "",
   password: "",
