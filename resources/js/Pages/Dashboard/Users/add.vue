@@ -144,6 +144,9 @@
                 <p v-if="isStaffMode" class="text-xs text-gray-500">
                   Owner hanya dapat menambahkan akun dengan role Staff.
                 </p>
+                <p v-else class="text-xs text-gray-500">
+                  Memilih role Store Owner (owner) otomatis menyiapkan data owner agar user dapat ditetapkan sebagai pemilik toko di menu Store.
+                </p>
                 <p class="mt-1 text-xs text-red-500" v-if="form.errors.role_id">
                   {{ form.errors.role_id }}
                 </p>
