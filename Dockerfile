@@ -1,26 +1,38 @@
-# https://aabidk.dev/blog/dockerizing-a-laravel-and-inertia-app/
-# PHP 8.3 + PHP-FPM + Nginx + Composer + extention Laravel
-FROM serversideup/php:8.3-fpm-nginx-alpine AS base
+# FrankenPHP, Composer, Laravel extensions
+# https://youtu.be/jnwGEqOlpZ0
+FROM dunglas/frankenphp:1-php8.3-bookworm
 
-WORKDIR /var/www/html
+ENV SERVER_NAME=":80"
 
-# Development stage
-FROM base AS development
+WORKDIR /app
 
-ARG USER_ID=1000
-ARG GROUP_ID=1000
+RUN install-php-extensions \
+    pdo_mysql \
+    bcmath \
+    gd \
+    intl \
+    opcache \
+    zip \
+    pcntl \
+    exif \
+    @composer
 
-USER root
+RUN { \
+    echo 'opcache.enable=1'; \
+    echo 'opcache.validate_timestamps=1'; \
+    echo 'opcache.revalidate_freq=2'; \
+    echo 'opcache.memory_consumption=128'; \
+    echo 'opcache.interned_strings_buffer=16'; \
+    echo 'opcache.max_accelerated_files=20000'; \
+    echo 'realpath_cache_size=4096K'; \
+    echo 'realpath_cache_ttl=600'; \
+    echo 'memory_limit=512M'; \
+} > /usr/local/etc/php/conf.d/99-performance.ini
 
-RUN docker-php-serversideup-set-id www-data $USER_ID:$GROUP_ID && \
-    docker-php-serversideup-set-file-permissions --owner $USER_ID:$GROUP_ID --service nginx
-
-COPY --chown=www-data:www-data composer.json composer.lock ./
-
-USER www-data
+COPY composer.json composer.lock ./
 
 RUN composer install --no-interaction --no-scripts --no-autoloader
 
-COPY --chown=www-data:www-data . .
+COPY . .
 
 RUN composer dump-autoload --optimize

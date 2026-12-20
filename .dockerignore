@@ -11,7 +11,12 @@ storage/logs/*.log
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
+storage/inertia-devtools
+storage/debugbar
+storage/app
 bootstrap/cache/*.php
 data
+database/laramerce.sql
+databases
 tests
 *.md
