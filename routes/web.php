@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoryCheckoutController;
 use App\Http\Controllers\Dashboard\BrandController;
 use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\CheckoutController as DashboardCheckoutController;
@@ -51,6 +52,15 @@ Route::prefix('checkout')->name('checkout.')->middleware('auth')->group(function
   Route::get('/', [CheckoutController::class, 'index'])->name('index');
   Route::post('/buy-now', [CheckoutController::class, 'buy_now'])->name('buyNow');
   Route::post('/store', [CheckoutController::class, 'store'])->name('store');
+
+  Route::prefix('history')->name('history.')->group(function () {
+    Route::get('/', [HistoryCheckoutController::class, 'index'])->name('index');
+    Route::get('/{checkout:id_checkout}', [HistoryCheckoutController::class, 'show'])->name('show');
+    Route::put('/{checkout:id_checkout}/confirm-delivery', [HistoryCheckoutController::class, 'confirm_delivery'])->name('confirmDelivery');
+    Route::put('/{checkout:id_checkout}/cancel', [HistoryCheckoutController::class, 'cancel'])->name('cancel');
+    Route::post('/{checkout:id_checkout}/buy-again', [HistoryCheckoutController::class, 'buy_again'])->name('buyAgain');
+  });
+
   Route::get('/{checkout}', [CheckoutController::class, 'show'])->name('show');
   Route::put('/{checkout}', [CheckoutController::class, 'update'])->name('update');
   Route::delete('/{checkout}', [CheckoutController::class, 'destroy'])->name('destroy');
