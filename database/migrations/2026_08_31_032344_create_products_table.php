@@ -31,8 +31,9 @@ return new class extends Migration
       $table->index(['deleted_at', 'created_at']);
       $table->index(['deleted_at', 'is_active', 'created_at']);
       $table->index(['deleted_at', 'is_active', 'is_featured', 'created_at']);
-      $table->index(['deleted_at', 'is_active', 'category_id', 'created_at']);
-      $table->index(['deleted_at', 'is_active', 'brand_id', 'created_at']);
+      $table->index(['category_id', 'brand_id', 'is_active', 'deleted_at', 'created_at'], 'products_category_brand_index');
+      $table->index(['category_id', 'is_active', 'deleted_at', 'created_at'], 'products_category_index');
+      $table->index(['brand_id', 'is_active', 'deleted_at', 'created_at'], 'products_brand_index');
       $table->index(['deleted_at', 'store_id', 'created_at']);
       // fulltext index for search
       $table->fullText(['name', 'slug']);

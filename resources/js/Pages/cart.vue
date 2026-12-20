@@ -4,27 +4,35 @@
     <Navbar />
 
     <!-- Main -->
-    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full md:px-6 md:py-8 lg:px-8 lg:py-10">
+    <main
+      class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full md:px-6 md:py-8 lg:px-8 lg:py-10"
+    >
       <!-- Breadcrumb -->
       <Breadcrumb
-        :items="[
-          { label: 'Home', href: '/' },
-          { label: 'Shopping Cart' },
-        ]"
+        :items="[{ label: 'Home', href: '/' }, { label: 'Shopping Cart' }]"
       />
 
       <!-- Title -->
-      <h1 class="text-2xl font-bold text-gray-900 tracking-tight mb-6 md:text-3xl md:mb-8">
+      <h1
+        class="text-2xl font-bold text-gray-900 tracking-tight mb-6 md:text-3xl md:mb-8"
+      >
         Shopping Cart
       </h1>
 
       <!-- Content -->
-      <div v-if="displayItems.length > 0" class="grid grid-cols-1 gap-6 items-start lg:grid-cols-12 lg:gap-8">
+      <div
+        v-if="displayItems.length > 0"
+        class="grid grid-cols-1 gap-6 items-start lg:grid-cols-12 lg:gap-8"
+      >
         <!-- Items -->
         <div class="flex flex-col gap-4 lg:col-span-8">
           <!-- Toolbar -->
-          <div class="flex items-center justify-between bg-white rounded-lg border border-gray-100 p-4 md:px-6">
-            <label class="flex items-center gap-3 cursor-pointer text-sm font-medium text-gray-700 select-none">
+          <div
+            class="flex items-center justify-between bg-white rounded-lg border border-gray-100 p-4 md:px-6"
+          >
+            <label
+              class="flex items-center gap-3 cursor-pointer text-sm font-medium text-gray-700 select-none"
+            >
               <input
                 type="checkbox"
                 :checked="isAllSelected"
@@ -48,7 +56,9 @@
             :key="item.id"
             class="bg-white rounded-lg border border-gray-100 p-4 transition-shadow md:p-6"
           >
-            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div
+              class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
+            >
               <!-- Info -->
               <div class="flex items-center gap-3 min-w-0 flex-1 md:gap-4">
                 <!-- Checkbox -->
@@ -61,7 +71,9 @@
 
                 <!-- Image -->
                 <Link :href="`/products/${item.slug}`" class="shrink-0">
-                  <div class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden border border-gray-100 flex items-center justify-center md:w-20 md:h-20">
+                  <div
+                    class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden border border-gray-100 flex items-center justify-center md:w-20 md:h-20"
+                  >
                     <img
                       v-if="item.image && !failedItemImages[item.id]"
                       :src="resolveImageUrl(item.image)"
@@ -69,7 +81,11 @@
                       class="w-full h-full object-cover"
                       @error="markItemImageFailed(item.id)"
                     />
-                    <Icon v-else icon="lucide:package" class="w-8 h-8 text-gray-400" />
+                    <Icon
+                      v-else
+                      icon="lucide:package"
+                      class="w-8 h-8 text-gray-400"
+                    />
                   </div>
                 </Link>
 
@@ -81,13 +97,23 @@
                   >
                     {{ item.name }}
                   </Link>
-                  <p v-if="item.variantName" class="text-xs text-gray-500 mt-0.5">
+                  <p
+                    v-if="item.variantName"
+                    class="text-xs text-gray-500 mt-0.5"
+                  >
                     Variant: {{ item.variantName }}
                   </p>
-                  <p v-if="item.storeName || item.categoryName" class="text-xs text-gray-400 mt-0.5">
+                  <p
+                    v-if="item.storeName || item.categoryName"
+                    class="text-xs text-gray-400 mt-0.5"
+                  >
                     <span v-if="item.storeName">{{ item.storeName }}</span>
-                    <span v-if="item.storeName && item.categoryName"> &middot; </span>
-                    <span v-if="item.categoryName">{{ item.categoryName }}</span>
+                    <span v-if="item.storeName && item.categoryName">
+                      &middot;
+                    </span>
+                    <span v-if="item.categoryName">{{
+                      item.categoryName
+                    }}</span>
                   </p>
 
                   <!-- Unit price -->
@@ -102,20 +128,32 @@
                       {{ formatCurrency(item.basePriceUnit) }}
                     </p>
                     <span
-                      v-if="item.productDiscountUnit > 0 && item.activeProductDiscount"
+                      v-if="
+                        item.productDiscountUnit > 0 &&
+                        item.activeProductDiscount
+                      "
                       class="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded"
                     >
-                      {{ formatDiscountBadge(item.activeProductDiscount, item.productDiscountUnit) }}
+                      {{
+                        formatDiscountBadge(
+                          item.activeProductDiscount,
+                          item.productDiscountUnit,
+                        )
+                      }}
                     </span>
                   </div>
                 </div>
               </div>
 
               <!-- Controls -->
-              <div class="flex items-center justify-between gap-4 w-full pt-2 border-t border-gray-100 md:w-auto md:pt-0 md:border-t-0 md:justify-end">
+              <div
+                class="flex items-center justify-between gap-4 w-full pt-2 border-t border-gray-100 md:w-auto md:pt-0 md:border-t-0 md:justify-end"
+              >
                 <!-- Qty -->
                 <div class="flex items-center gap-2">
-                  <div class="inline-flex items-center border border-gray-200 rounded-lg bg-white overflow-hidden shadow-2xs">
+                  <div
+                    class="inline-flex items-center border border-gray-200 rounded-lg bg-white overflow-hidden shadow-2xs"
+                  >
                     <button
                       type="button"
                       @click="decrementQty(item)"
@@ -125,7 +163,9 @@
                     >
                       <Icon icon="lucide:minus" class="w-3.5 h-3.5" />
                     </button>
-                    <span class="w-9 h-8 flex items-center justify-center text-xs font-semibold text-gray-900 border-x border-gray-200 select-none md:text-sm">
+                    <span
+                      class="w-9 h-8 flex items-center justify-center text-xs font-semibold text-gray-900 border-x border-gray-200 select-none md:text-sm"
+                    >
                       {{ item.qty }}
                     </span>
                     <button
@@ -167,7 +207,9 @@
           </div>
 
           <!-- Back -->
-          <div class="flex items-center justify-between pt-2 px-1 text-sm font-medium">
+          <div
+            class="flex items-center justify-between pt-2 px-1 text-sm font-medium"
+          >
             <Link
               href="/products"
               class="text-gray-900 hover:text-gray-700 hover:underline inline-flex items-center gap-1.5 transition-colors"
@@ -180,14 +222,16 @@
 
         <!-- Summary -->
         <div class="lg:col-span-4">
-          <div class="bg-white rounded-lg border border-gray-100 p-6 md:p-8 lg:sticky lg:top-24">
-            <h2 class="text-lg font-bold text-gray-900 mb-6">
-              Order Summary
-            </h2>
+          <div
+            class="bg-white rounded-lg border border-gray-100 p-6 md:p-8 lg:sticky lg:top-24"
+          >
+            <h2 class="text-lg font-bold text-gray-900 mb-6">Order Summary</h2>
 
             <!-- Voucher -->
             <div class="mb-6 pb-6 border-b border-gray-100">
-              <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+              <p
+                class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2"
+              >
                 Promo / Voucher Code
               </p>
 
@@ -202,7 +246,11 @@
                 />
                 <button
                   type="submit"
-                  :disabled="isApplyingVoucher || (isAuthenticated && !voucherCode.trim()) || (!isAuthenticated && selectedItemsCount === 0)"
+                  :disabled="
+                    isApplyingVoucher ||
+                    (isAuthenticated && !voucherCode.trim()) ||
+                    (!isAuthenticated && selectedItemsCount === 0)
+                  "
                   class="bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                 >
                   {{ isApplyingVoucher ? "..." : "Apply" }}
@@ -229,15 +277,22 @@
                       <span class="font-mono text-xs font-bold text-gray-900">
                         {{ voucher.code }}
                       </span>
-                      <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600">
-                        {{ voucher.scope === "platform" ? "Platform" : voucher.store_name || "Store" }}
+                      <span
+                        class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600"
+                      >
+                        {{
+                          voucher.scope === "platform"
+                            ? "Platform"
+                            : voucher.store_name || "Store"
+                        }}
                       </span>
                     </div>
                     <p
                       v-if="voucher.categories && voucher.categories.length > 0"
                       class="text-xs text-gray-500 mt-1"
                     >
-                      Kategori: {{ formatVoucherCategories(voucher.categories) }}
+                      Kategori:
+                      {{ formatVoucherCategories(voucher.categories) }}
                     </p>
                     <p
                       v-if="voucher.is_valid"
@@ -262,10 +317,20 @@
               </div>
 
               <!-- Available vouchers -->
-              <div v-if="availableVouchers.length > 0" class="mt-4 pt-4 border-t border-gray-100">
-                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
-                  Available Vouchers ({{ availableVouchers.length }})
-                </p>
+              <div
+                v-if="availableVouchers.length > 0"
+                class="mt-4 pt-4 border-t border-gray-100"
+              >
+                <div class="mb-2 flex items-baseline justify-between gap-2">
+                  <p
+                    class="text-xs font-semibold uppercase tracking-wider text-gray-400"
+                  >
+                    Top Vouchers ({{ availableVouchers.length }})
+                  </p>
+                  <p class="text-xs text-gray-400">
+                    Maks. 15 voucher diskon tertinggi
+                  </p>
+                </div>
                 <div class="max-h-56 overflow-y-auto space-y-2 pr-1">
                   <div
                     v-for="voucher in availableVouchers"
@@ -277,21 +342,33 @@
                         <span class="font-mono text-xs font-bold text-gray-900">
                           {{ voucher.code }}
                         </span>
-                        <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-600">
-                          {{ voucher.scope === "platform" ? "Platform" : voucher.store_name || "Store" }}
+                        <span
+                          class="text-xs font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-600"
+                        >
+                          {{
+                            voucher.scope === "platform"
+                              ? "Platform"
+                              : voucher.store_name || "Store"
+                          }}
                         </span>
                       </div>
                       <p class="text-xs font-medium text-gray-800 mt-1">
                         {{ formatVoucherOffer(voucher) }}
                       </p>
-                      <p v-if="voucher.min_purchase > 0" class="text-xs text-gray-500 mt-0.5">
+                      <p
+                        v-if="voucher.min_purchase > 0"
+                        class="text-xs text-gray-500 mt-0.5"
+                      >
                         Min. spend {{ formatCurrency(voucher.min_purchase) }}
                       </p>
                       <p
-                        v-if="voucher.categories && voucher.categories.length > 0"
+                        v-if="
+                          voucher.categories && voucher.categories.length > 0
+                        "
                         class="text-xs text-gray-500 mt-0.5"
                       >
-                        Kategori: {{ formatVoucherCategories(voucher.categories) }}
+                        Kategori:
+                        {{ formatVoucherCategories(voucher.categories) }}
                       </p>
                     </div>
                     <span
@@ -372,7 +449,8 @@
                 Login to Checkout
               </Link>
               <p class="text-center mt-2 text-xs text-gray-400">
-                Keranjang dan voucher yang dipilih akan tersimpan otomatis setelah login.
+                Keranjang dan voucher yang dipilih akan tersimpan otomatis
+                setelah login.
               </p>
               <p class="text-center mt-3 text-sm text-gray-500">
                 Or
@@ -403,17 +481,28 @@
             </div>
 
             <!-- Benefits -->
-            <div class="mt-8 pt-6 border-t border-gray-100 space-y-3 text-xs text-gray-600 md:text-sm">
+            <div
+              class="mt-8 pt-6 border-t border-gray-100 space-y-3 text-xs text-gray-600 md:text-sm"
+            >
               <div class="flex items-center gap-2">
-                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 shrink-0" />
+                <Icon
+                  icon="lucide:check"
+                  class="w-4 h-4 text-emerald-500 shrink-0"
+                />
                 <p>Secure Checkout</p>
               </div>
               <div class="flex items-center gap-2">
-                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 shrink-0" />
+                <Icon
+                  icon="lucide:check"
+                  class="w-4 h-4 text-emerald-500 shrink-0"
+                />
                 <p>Free Shipping on orders over $100</p>
               </div>
               <div class="flex items-center gap-2">
-                <Icon icon="lucide:check" class="w-4 h-4 text-emerald-500 shrink-0" />
+                <Icon
+                  icon="lucide:check"
+                  class="w-4 h-4 text-emerald-500 shrink-0"
+                />
                 <p>Easy Returns</p>
               </div>
             </div>
@@ -423,8 +512,12 @@
 
       <!-- Empty -->
       <div v-else class="max-w-2xl mx-auto my-6 space-y-6 md:my-10">
-        <div class="bg-white rounded-lg border border-gray-100 p-10 text-center md:p-16">
-          <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-gray-400">
+        <div
+          class="bg-white rounded-lg border border-gray-100 p-10 text-center md:p-16"
+        >
+          <div
+            class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-gray-400"
+          >
             <Icon icon="lucide:shopping-cart" class="w-10 h-10" />
           </div>
 
@@ -449,9 +542,16 @@
           v-if="availableVouchers.length > 0"
           class="bg-white rounded-lg border border-gray-100 p-6"
         >
-          <p class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-3">
-            Available Vouchers ({{ availableVouchers.length }})
-          </p>
+          <div class="mb-3 flex items-baseline justify-between gap-2">
+            <p
+              class="text-xs font-semibold uppercase tracking-wider text-gray-400"
+            >
+              Top Vouchers ({{ availableVouchers.length }})
+            </p>
+            <p class="text-xs text-gray-400">
+              Maks. 15 voucher diskon tertinggi
+            </p>
+          </div>
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div
               v-for="voucher in availableVouchers"
@@ -462,14 +562,23 @@
                 <span class="font-mono text-xs font-bold text-gray-900">
                   {{ voucher.code }}
                 </span>
-                <span class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600">
-                  {{ voucher.scope === "platform" ? "Platform" : voucher.store_name || "Store" }}
+                <span
+                  class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600"
+                >
+                  {{
+                    voucher.scope === "platform"
+                      ? "Platform"
+                      : voucher.store_name || "Store"
+                  }}
                 </span>
               </div>
               <p class="text-xs font-medium text-gray-800 mt-1">
                 {{ formatVoucherOffer(voucher) }}
               </p>
-              <p v-if="voucher.min_purchase > 0" class="text-xs text-gray-500 mt-0.5">
+              <p
+                v-if="voucher.min_purchase > 0"
+                class="text-xs text-gray-500 mt-0.5"
+              >
                 Min. spend {{ formatCurrency(voucher.min_purchase) }}
               </p>
               <p
@@ -552,7 +661,9 @@ function showFlashSuccess(message: any) {
   lastFlashSuccess = message;
   Swal.fire({
     icon: "success",
-    title: String(message).includes("Pesanan") ? "Pesanan Berhasil" : "Berhasil",
+    title: String(message).includes("Pesanan")
+      ? "Pesanan Berhasil"
+      : "Berhasil",
     text: String(message),
     confirmButtonColor: "#111827",
   });
@@ -689,7 +800,8 @@ const voucherError = computed(() => {
 function isVoucherApplied(code: string) {
   const normalizedCode = String(code || "").toUpperCase();
   return appliedVouchers.value.some(
-    (voucher: any) => String(voucher.code || "").toUpperCase() === normalizedCode
+    (voucher: any) =>
+      String(voucher.code || "").toUpperCase() === normalizedCode,
   );
 }
 
@@ -717,9 +829,13 @@ const orderSummary = computed(() => {
 
   if (sourceSummary) {
     return {
-      subtotalBeforeDiscount: Number(sourceSummary.subtotal_before_discount ?? 0),
+      subtotalBeforeDiscount: Number(
+        sourceSummary.subtotal_before_discount ?? 0,
+      ),
       productDiscountTotal: Number(sourceSummary.product_discount_total ?? 0),
-      subtotalAfterProductDiscount: Number(sourceSummary.subtotal_after_product_discount ?? 0),
+      subtotalAfterProductDiscount: Number(
+        sourceSummary.subtotal_after_product_discount ?? 0,
+      ),
       voucherDiscountTotal: Number(sourceSummary.voucher_discount_total ?? 0),
       totalDiscount: Number(sourceSummary.total_discount ?? 0),
       grandTotal: Number(sourceSummary.grand_total ?? 0),

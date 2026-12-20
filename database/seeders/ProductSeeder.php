@@ -236,20 +236,30 @@ class ProductSeeder extends Seeder
 
     $is_mysql        = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
     $product_indexes = [
-      ['deleted_at', 'created_at'],
-      ['deleted_at', 'is_active', 'created_at'],
-      ['deleted_at', 'is_active', 'is_featured', 'created_at'],
-      ['deleted_at', 'is_active', 'category_id', 'created_at'],
-      ['deleted_at', 'is_active', 'brand_id', 'created_at'],
-      ['deleted_at', 'store_id', 'created_at'],
+      'products_deleted_at_created_at_index'                       => ['deleted_at', 'created_at'],
+      'products_deleted_at_is_active_created_at_index'             => ['deleted_at', 'is_active', 'created_at'],
+      'products_deleted_at_is_active_is_featured_created_at_index' => ['deleted_at', 'is_active', 'is_featured', 'created_at'],
+      'products_category_brand_index'                              => ['category_id', 'brand_id', 'is_active', 'deleted_at', 'created_at'],
+      'products_category_index'                                    => ['category_id', 'is_active', 'deleted_at', 'created_at'],
+      'products_brand_index'                                       => ['brand_id', 'is_active', 'deleted_at', 'created_at'],
+      'products_deleted_at_store_id_created_at_index'              => ['deleted_at', 'store_id', 'created_at'],
     ];
 
-    // Nonaktifkan index sekunder & fulltext sementara agar insert 1 juta baris cepat
+    // Nonaktifkan FK & index sekunder sementara agar insert 1 juta baris cepat
     if ($is_mysql) {
-      Schema::table('products', function (Blueprint $table) use ($product_indexes) {
-        foreach ($product_indexes as $columns) {
-          if (Schema::hasIndex('products', $columns)) {
-            $table->dropIndex($columns);
+      $existing_fks = array_column(Schema::getForeignKeys('products'), 'name');
+
+      Schema::table('products', function (Blueprint $table) use ($existing_fks, $product_indexes) {
+        // Lepas FK brand & category karena MySQL memakai products_brand_index & products_category_index
+        foreach (['products_brand_id_foreign', 'products_category_id_foreign'] as $fk_name) {
+          if (in_array($fk_name, $existing_fks, true)) {
+            $table->dropForeign($fk_name);
+          }
+        }
+
+        foreach ($product_indexes as $index_name => $columns) {
+          if (Schema::hasIndex('products', $index_name)) {
+            $table->dropIndex($index_name);
           }
         }
 
@@ -279,14 +289,27 @@ class ProductSeeder extends Seeder
       // Bangun ulang seluruh index sekali jalan setelah seluruh baris masuk
       if ($is_mysql) {
         Schema::table('products', function (Blueprint $table) use ($product_indexes) {
-          foreach ($product_indexes as $columns) {
-            if (! Schema::hasIndex('products', $columns)) {
-              $table->index($columns);
+          foreach ($product_indexes as $index_name => $columns) {
+            if (! Schema::hasIndex('products', $index_name)) {
+              $table->index($columns, $index_name);
             }
           }
 
           if (! Schema::hasIndex('products', ['name', 'slug'], 'fulltext')) {
             $table->fullText(['name', 'slug']);
+          }
+        });
+
+        // Pasang kembali FK setelah index terbentuk agar MySQL memakai index composite yang ada
+        $existing_fks = array_column(Schema::getForeignKeys('products'), 'name');
+
+        Schema::table('products', function (Blueprint $table) use ($existing_fks) {
+          if (! in_array('products_brand_id_foreign', $existing_fks, true)) {
+            $table->foreign('brand_id')->references('id_brand')->on('brands')->nullOnDelete();
+          }
+
+          if (! in_array('products_category_id_foreign', $existing_fks, true)) {
+            $table->foreign('category_id')->references('id_category')->on('categories')->cascadeOnDelete();
           }
         });
       }

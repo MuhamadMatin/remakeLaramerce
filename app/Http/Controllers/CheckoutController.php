@@ -489,7 +489,7 @@ class CheckoutController extends Controller
       return $checkout;
     });
 
-    return redirect()->route('cart')->with('success', "Pesanan {$checkout->checkout_code} berhasil dibuat!");
+    return redirect()->route('checkout.history.index')->with('success', "Checkout {$checkout->checkout_code} berhasil dibuat!");
   }
 
   /**

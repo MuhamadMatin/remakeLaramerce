@@ -326,6 +326,7 @@ const applyFilter = debounce(() => {
       preserveState: true,
       preserveScroll: true,
       replace: true,
+      only: ["products"],
     },
   );
 }, 500);
