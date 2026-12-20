@@ -6,6 +6,8 @@ volumes:
   mysql_data:
   vendor_data:
   node_modules:
+  framework_cache:
+  framework_sessions:
 
 services:
   app:
@@ -19,6 +21,8 @@ services:
     volumes:
       - .:/app
       - vendor_data:/app/vendor
+      - framework_cache:/app/storage/framework/cache
+      - framework_sessions:/app/storage/framework/sessions
     depends_on:
       db:
         condition: service_healthy
@@ -29,8 +33,9 @@ services:
       - SESSION_DRIVER=file
       - CACHE_STORE=file
       - INERTIA_SSR_ENABLED=false
+      - INERTIA_DEVTOOLS_ENABLED=false
       # debug bar
-      - DEBUGBAR_ENABLED=true
+      - DEBUGBAR_ENABLED=false
       - DB_CONNECTION=mysql
       - DB_HOST=db
       - DB_PORT=${DB_PORT}
@@ -58,6 +63,12 @@ services:
     image: mysql:8.0
     container_name: mymysqldb
     restart: unless-stopped
+    command:
+      - --innodb-buffer-pool-size=1G
+      - --max-connections=300
+      - --innodb-flush-log-at-trx-commit=2
+      - --tmp-table-size=64M
+      - --max-heap-table-size=64M
     ports:
       # use port 3307 different from laragon
       - "127.0.0.1:3307:3306"
