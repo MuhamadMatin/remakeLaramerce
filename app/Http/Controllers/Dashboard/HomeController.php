@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Store;
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -12,421 +14,515 @@ use Inertia\Inertia;
 
 class HomeController extends Controller
 {
+  private const CACHE_TTL = 86400; // 1 hari
+
+  private const ALL_STATUSES = ['new', 'processing', 'shipped', 'delivered', 'canceled'];
+
+  private const MONTH_LABELS = [
+    1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+    5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug',
+    9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec',
+  ];
+
   /**
-   * Display the role-scoped monthly sales report dashboard.
+   * Load monthly revenue data (excludes canceled orders).
    */
-  public function index(Request $request)
+  public function revenue_chart(Request $request): JsonResponse
   {
-    /** @var User $user */
-    $user               = Auth::user();
-    $is_global_scope    = $user->hasRole('admin');
-    $owned_store_ids    = [];
-    $scope_label        = 'All Stores';
-    $has_assigned_store = true;
-
-    if (! $is_global_scope) {
-      $owned_store_ids = $user->hasRole('staff')
-        ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
-        : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
-
-      sort($owned_store_ids);
-      $has_assigned_store = ! empty($owned_store_ids);
-
-      if (! $has_assigned_store) {
-        $scope_label = 'No Assigned Store';
-      } elseif (count($owned_store_ids) === 1) {
-        $scope_label = Store::where('id_store', $owned_store_ids[0])->value('name') ?? 'My Store';
-      } else {
-        $scope_label = count($owned_store_ids) . ' Stores';
-      }
-    }
-
+    $scope         = $this->get_scope();
     $force_refresh = $request->boolean('refresh');
-    $years_key     = 'dashboard.monthly_report.available_years';
-
-    if ($force_refresh) {
-      Cache::forget($years_key);
-    }
-
-    // Ambil rentang tahun dari tabel checkouts (cached 10 menit)
-    $available_years = Cache::remember($years_key, 600, function () {
-      $current_year = (int) date('Y');
-      $bounds       = DB::table('checkouts')
-        ->whereNull('deleted_at')
-        ->selectRaw('MIN(created_at) AS min_date, MAX(created_at) AS max_date')
-        ->first();
-
-      if ($bounds && $bounds->min_date && $bounds->max_date) {
-        $min_year = min($current_year, (int) date('Y', strtotime($bounds->min_date)));
-        $max_year = max($current_year, (int) date('Y', strtotime($bounds->max_date)));
-
-        return range($max_year, $min_year);
-      }
-
-      return [$current_year];
-    });
-
-    $requested_year = (int) $request->input('year', 0);
-    $selected_year  = in_array($requested_year, $available_years, true)
-      ? $requested_year
-      : $available_years[0];
-
-    $scope_key = $is_global_scope
-      ? 'global'
-      : 'stores_' . md5(implode(',', $owned_store_ids));
-    $cache_key = "dashboard.monthly_report.{$scope_key}.{$selected_year}";
+    $years         = $this->get_available_years($force_refresh);
+    $year          = $this->get_selected_year($request, $years);
+    $range_date    = $this->get_year_range($year);
+    $cache_key     = "dashboard.chart.revenue.{$scope['key']}.{$year}";
 
     if ($force_refresh) {
       Cache::forget($cache_key);
     }
 
-    $report = Cache::remember($cache_key, 300, function () use (
-      $is_global_scope,
-      $owned_store_ids,
-      $has_assigned_store,
-      $selected_year
-    ) {
-      return $this->build_monthly_report(
-        $selected_year,
-        $is_global_scope,
-        $owned_store_ids,
-        $has_assigned_store
-      );
+    $data = Cache::remember($cache_key, self::CACHE_TTL, function () use ($scope, $range_date, $year) {
+      $monthly_revenue      = array_fill(1, 12, 0.0);
+      $monthly_valid_orders = array_fill(1, 12, 0);
+
+      if ($scope['has_store']) {
+        if ($scope['is_admin']) {
+          $rows = DB::table('checkouts')
+            ->select(
+              DB::raw('MONTH(created_at) as month_number'),
+              DB::raw('COUNT(*) as valid_orders'),
+              DB::raw('SUM(total_price) as revenue')
+            )
+            ->whereBetween('created_at', $range_date)
+            ->where('status', '!=', 'canceled')
+            ->whereNull('deleted_at')
+            ->groupBy(DB::raw('MONTH(created_at)'))
+            ->get();
+        } else {
+          $rows = DB::table('checkout_items as ci')
+            ->join('checkouts as c', 'c.id_checkout', '=', 'ci.checkout_id')
+            ->select(
+              DB::raw('MONTH(c.created_at) as month_number'),
+              DB::raw('COUNT(DISTINCT ci.checkout_id) as valid_orders'),
+              DB::raw('SUM(ci.subtotal) as revenue')
+            )
+            ->whereBetween('c.created_at', $range_date)
+            ->where('c.status', '!=', 'canceled')
+            ->whereIn('ci.store_id', $scope['store_ids'])
+            ->whereNull('c.deleted_at')
+            ->whereNull('ci.deleted_at')
+            ->groupBy(DB::raw('MONTH(c.created_at)'))
+            ->get();
+        }
+
+        foreach ($rows as $row) {
+          $month                        = (int) $row->month_number;
+          $monthly_revenue[$month]      = round((float) $row->revenue, 2);
+          $monthly_valid_orders[$month] = (int) $row->valid_orders;
+        }
+      }
+
+      $peak_month_revenue  = 0.0;
+      $peak_month_label    = null;
+      $latest_active_month = null;
+
+      foreach ($monthly_revenue as $month => $revenue) {
+        if ($revenue > $peak_month_revenue) {
+          $peak_month_revenue = $revenue;
+          $peak_month_label   = self::MONTH_LABELS[$month];
+        }
+        if ($monthly_valid_orders[$month] > 0) {
+          $latest_active_month = $month;
+        }
+      }
+
+      $latest_month_growth = null;
+      $latest_month_label  = null;
+      $prev_month_label    = null;
+
+      if ($latest_active_month !== null && $latest_active_month > 1) {
+        $prev_revenue = $monthly_revenue[$latest_active_month - 1];
+        if ($prev_revenue > 0) {
+          $latest_month_growth = round((($monthly_revenue[$latest_active_month] - $prev_revenue) / $prev_revenue) * 100, 1);
+          $latest_month_label  = self::MONTH_LABELS[$latest_active_month];
+          $prev_month_label    = self::MONTH_LABELS[$latest_active_month - 1];
+        }
+      }
+
+      return [
+        'selectedYear'       => $year,
+        'totalRevenue'       => round(array_sum($monthly_revenue), 2),
+        'validOrders'        => array_sum($monthly_valid_orders),
+        'monthlyRevenue'     => $monthly_revenue,
+        'monthlyValidOrders' => $monthly_valid_orders,
+        'peakMonthLabel'     => $peak_month_label,
+        'peakMonthRevenue'   => round($peak_month_revenue, 2),
+        'latestMonthGrowth'  => $latest_month_growth,
+        'latestMonthLabel'   => $latest_month_label,
+        'previousMonthLabel' => $prev_month_label,
+        'generatedAt'        => now()->format('M d, Y H:i'),
+      ];
     });
+
+    return response()->json(array_merge($data, [
+      'availableYears' => $years,
+    ]));
+  }
+
+  /**
+   * Load monthly order counts and status breakdown.
+   */
+  public function order_chart(Request $request): JsonResponse
+  {
+    $scope         = $this->get_scope();
+    $force_refresh = $request->boolean('refresh');
+    $years         = $this->get_available_years(false);
+    $year          = $this->get_selected_year($request, $years);
+    $range_date    = $this->get_year_range($year);
+    $cache_key     = "dashboard.chart.orders.{$scope['key']}.{$year}";
+
+    if ($force_refresh) {
+      Cache::forget($cache_key);
+    }
+
+    $data = Cache::remember($cache_key, self::CACHE_TTL, function () use ($scope, $range_date, $year) {
+      $status_meta = [
+        'delivered'  => ['label' => 'Delivered', 'color' => '#059669'],
+        'shipped'    => ['label' => 'Shipped', 'color' => '#2563eb'],
+        'processing' => ['label' => 'Processing', 'color' => '#d97706'],
+        'new'        => ['label' => 'New', 'color' => '#6b7280'],
+        'canceled'   => ['label' => 'Canceled', 'color' => '#e11d48'],
+      ];
+
+      $monthly_orders    = array_fill(1, 12, 0);
+      $monthly_delivered = array_fill(1, 12, 0);
+      $monthly_canceled  = array_fill(1, 12, 0);
+      $status_counts     = array_fill_keys(array_keys($status_meta), 0);
+
+      if ($scope['has_store']) {
+        if ($scope['is_admin']) {
+          $rows = DB::table('checkouts')
+            ->select(
+              DB::raw('MONTH(created_at) as month_number'),
+              'status',
+              DB::raw('COUNT(*) as total_orders')
+            )
+            ->whereBetween('created_at', $range_date)
+            ->whereIn('status', self::ALL_STATUSES)
+            ->whereNull('deleted_at')
+            ->groupBy(DB::raw('MONTH(created_at)'), 'status')
+            ->get();
+        } else {
+          $rows = DB::table('checkout_items as ci')
+            ->join('checkouts as c', 'c.id_checkout', '=', 'ci.checkout_id')
+            ->select(
+              DB::raw('MONTH(c.created_at) as month_number'),
+              'c.status',
+              DB::raw('COUNT(DISTINCT ci.checkout_id) as total_orders')
+            )
+            ->whereBetween('c.created_at', $range_date)
+            ->whereIn('c.status', self::ALL_STATUSES)
+            ->whereIn('ci.store_id', $scope['store_ids'])
+            ->whereNull('c.deleted_at')
+            ->whereNull('ci.deleted_at')
+            ->groupBy(DB::raw('MONTH(c.created_at)'), 'c.status')
+            ->get();
+        }
+
+        foreach ($rows as $row) {
+          $month                  = (int) $row->month_number;
+          $count                  = (int) $row->total_orders;
+          $status                 = (string) $row->status;
+          $monthly_orders[$month] += $count;
+
+          if (isset($status_counts[$status])) {
+            $status_counts[$status] += $count;
+          }
+          if ($status === 'delivered') {
+            $monthly_delivered[$month] += $count;
+          } elseif ($status === 'canceled') {
+            $monthly_canceled[$month] += $count;
+          }
+        }
+      }
+
+      $total_orders     = array_sum($monthly_orders);
+      $total_canceled   = array_sum($monthly_canceled);
+      $status_breakdown = [];
+
+      foreach ($status_meta as $key => $meta) {
+        $count              = $status_counts[$key];
+        $status_breakdown[] = [
+          'key'        => $key,
+          'label'      => $meta['label'],
+          'color'      => $meta['color'],
+          'count'      => $count,
+          'percentage' => $total_orders > 0 ? round(($count / $total_orders) * 100, 1) : 0.0,
+        ];
+      }
+
+      usort($status_breakdown, fn ($a, $b) => $b['count'] <=> $a['count']);
+
+      return [
+        'selectedYear'     => $year,
+        'totalOrders'      => $total_orders,
+        'validOrders'      => $total_orders - $total_canceled,
+        'deliveredOrders'  => array_sum($monthly_delivered),
+        'canceledOrders'   => $total_canceled,
+        'monthlyOrders'    => $monthly_orders,
+        'monthlyDelivered' => $monthly_delivered,
+        'monthlyCanceled'  => $monthly_canceled,
+        'statusBreakdown'  => $status_breakdown,
+        'generatedAt'      => now()->format('M d, Y H:i'),
+      ];
+    });
+
+    return response()->json($data);
+  }
+
+  /**
+   * Load payment method breakdown for the selected year.
+   */
+  public function payment_chart(Request $request): JsonResponse
+  {
+    $scope         = $this->get_scope();
+    $force_refresh = $request->boolean('refresh');
+    $years         = $this->get_available_years(false);
+    $year          = $this->get_selected_year($request, $years);
+    $range_date    = $this->get_year_range($year);
+    $cache_key     = "dashboard.chart.payments.{$scope['key']}.{$year}";
+
+    if ($force_refresh) {
+      Cache::forget($cache_key);
+    }
+
+    $data = Cache::remember($cache_key, self::CACHE_TTL, function () use ($scope, $range_date, $year) {
+      $payment_meta = [
+        'ewallet'       => ['label' => 'E-Wallet', 'color' => '#111827'],
+        'bank_transfer' => ['label' => 'Bank Transfer', 'color' => '#4b5563'],
+        'card'          => ['label' => 'Card', 'color' => '#9ca3af'],
+      ];
+
+      $payment_totals = [];
+      foreach ($payment_meta as $key => $meta) {
+        $payment_totals[$key] = [
+          'key'        => $key,
+          'label'      => $meta['label'],
+          'color'      => $meta['color'],
+          'count'      => 0,
+          'revenue'    => 0.0,
+          'percentage' => 0.0,
+        ];
+      }
+
+      if ($scope['has_store']) {
+        if ($scope['is_admin']) {
+          $rows = DB::table('checkouts')
+            ->select(
+              'payment_method',
+              DB::raw('COUNT(*) as total_orders'),
+              DB::raw("COALESCE(SUM(CASE WHEN status != 'canceled' THEN total_price ELSE 0 END), 0) as revenue")
+            )
+            ->whereBetween('created_at', $range_date)
+            ->whereIn('status', self::ALL_STATUSES)
+            ->whereNull('deleted_at')
+            ->groupBy('payment_method')
+            ->get();
+        } else {
+          $rows = DB::table('checkout_items as ci')
+            ->join('checkouts as c', 'c.id_checkout', '=', 'ci.checkout_id')
+            ->select(
+              'c.payment_method',
+              DB::raw('COUNT(DISTINCT ci.checkout_id) as total_orders'),
+              DB::raw("COALESCE(SUM(CASE WHEN c.status != 'canceled' THEN ci.subtotal ELSE 0 END), 0) as revenue")
+            )
+            ->whereBetween('c.created_at', $range_date)
+            ->whereIn('c.status', self::ALL_STATUSES)
+            ->whereIn('ci.store_id', $scope['store_ids'])
+            ->whereNull('c.deleted_at')
+            ->whereNull('ci.deleted_at')
+            ->groupBy('c.payment_method')
+            ->get();
+        }
+
+        foreach ($rows as $row) {
+          $method = (string) $row->payment_method;
+          if (! isset($payment_totals[$method])) {
+            $payment_totals[$method] = [
+              'key'        => $method,
+              'label'      => ucwords(str_replace('_', ' ', $method)),
+              'color'      => '#6b7280',
+              'count'      => 0,
+              'revenue'    => 0.0,
+              'percentage' => 0.0,
+            ];
+          }
+
+          $payment_totals[$method]['count']   = (int) $row->total_orders;
+          $payment_totals[$method]['revenue'] = round((float) $row->revenue, 2);
+        }
+      }
+
+      $payment_breakdown = array_values($payment_totals);
+      $total_orders      = array_sum(array_column($payment_breakdown, 'count'));
+
+      foreach ($payment_breakdown as &$entry) {
+        $entry['percentage'] = $total_orders > 0
+          ? round(($entry['count'] / $total_orders) * 100, 1)
+          : 0.0;
+      }
+      unset($entry);
+
+      usort($payment_breakdown, fn ($a, $b) => $b['count'] <=> $a['count']);
+
+      return [
+        'selectedYear'     => $year,
+        'totalOrders'      => $total_orders,
+        'paymentBreakdown' => $payment_breakdown,
+        'generatedAt'      => now()->format('M d, Y H:i'),
+      ];
+    });
+
+    return response()->json($data);
+  }
+
+  /**
+   * Load monthly items sold (excludes canceled orders).
+   */
+  public function item_sold_chart(Request $request): JsonResponse
+  {
+    $scope         = $this->get_scope();
+    $force_refresh = $request->boolean('refresh');
+    $years         = $this->get_available_years(false);
+    $year          = $this->get_selected_year($request, $years);
+    $range_date    = $this->get_year_range($year);
+    $cache_key     = "dashboard.chart.items_sold.{$scope['key']}.{$year}";
+
+    if ($force_refresh) {
+      Cache::forget($cache_key);
+    }
+
+    $data = Cache::remember($cache_key, self::CACHE_TTL, function () use ($scope, $range_date, $year) {
+      $monthly_items_sold = array_fill(1, 12, 0);
+
+      if ($scope['has_store']) {
+        $query = DB::table('checkout_items as ci')
+          ->join('checkouts as c', 'c.id_checkout', '=', 'ci.checkout_id')
+          ->select(
+            DB::raw('MONTH(c.created_at) as month_number'),
+            DB::raw('SUM(ci.qty) as items_sold')
+          )
+          ->whereBetween('c.created_at', $range_date)
+          ->where('c.status', '!=', 'canceled')
+          ->whereNull('c.deleted_at')
+          ->whereNull('ci.deleted_at');
+
+        if (! $scope['is_admin']) {
+          $query->whereIn('ci.store_id', $scope['store_ids']);
+        }
+
+        $rows = $query->groupBy(DB::raw('MONTH(c.created_at)'))->get();
+
+        foreach ($rows as $row) {
+          $monthly_items_sold[(int) $row->month_number] = (int) $row->items_sold;
+        }
+      }
+
+      return [
+        'selectedYear'     => $year,
+        'totalItemsSold'   => array_sum($monthly_items_sold),
+        'monthlyItemsSold' => $monthly_items_sold,
+        'generatedAt'      => now()->format('M d, Y H:i'),
+      ];
+    });
+
+    return response()->json($data);
+  }
+
+  /**
+   * Display the dashboard shell; charts load asynchronously after mount.
+   */
+  public function index(Request $request)
+  {
+    $scope           = $this->get_scope();
+    $available_years = $this->get_available_years(false);
+    $selected_year   = $this->get_selected_year($request, $available_years);
 
     return Inertia::render('Dashboard/index', [
       'selectedYear'     => $selected_year,
       'availableYears'   => $available_years,
-      'scopeLabel'       => $scope_label,
-      'hasAssignedStore' => $has_assigned_store,
-      'summary'          => $report['summary'],
-      'monthlyReport'    => $report['monthly_report'],
-      'statusBreakdown'  => $report['status_breakdown'],
-      'paymentBreakdown' => $report['payment_breakdown'],
-      'generatedAt'      => $report['generated_at'],
+      'scopeLabel'       => $scope['label'],
+      'hasAssignedStore' => $scope['has_store'],
+      'chartEndpoints'   => [
+        'revenue'   => '/dashboard/charts/revenue',
+        'orders'    => '/dashboard/charts/orders',
+        'payments'  => '/dashboard/charts/payments',
+        'itemsSold' => '/dashboard/charts/items-sold',
+      ],
     ]);
   }
 
   /**
-   * Build the 12-month sales report payload for the given year and role scope.
-   *
-   * @param array<int, string> $owned_store_ids
-   * @return array<string, mixed>
+   * Build the full start-to-end date range for the selected year.
    */
-  private function build_monthly_report(
-    int $year,
-    bool $is_global_scope,
-    array $owned_store_ids,
-    bool $has_assigned_store
-  ): array {
-    $all_statuses   = ['new', 'processing', 'shipped', 'delivered', 'canceled'];
-    $valid_statuses = ['new', 'processing', 'shipped', 'delivered'];
+  private function get_year_range(int $year): array
+  {
+    $date_start = Carbon::create($year, 1, 1)->startOfDay();
+    $date_end   = Carbon::create($year, 12, 31)->endOfDay();
 
-    $status_meta = [
-      'delivered'  => ['label' => 'Delivered', 'color' => '#059669'],
-      'shipped'    => ['label' => 'Shipped', 'color' => '#2563eb'],
-      'processing' => ['label' => 'Processing', 'color' => '#d97706'],
-      'new'        => ['label' => 'New', 'color' => '#6b7280'],
-      'canceled'   => ['label' => 'Canceled', 'color' => '#e11d48'],
-    ];
+    return [$date_start, $date_end];
+  }
 
-    $payment_meta = [
-      'ewallet'       => ['label' => 'E-Wallet', 'color' => '#111827'],
-      'bank_transfer' => ['label' => 'Bank Transfer', 'color' => '#4b5563'],
-      'card'          => ['label' => 'Card', 'color' => '#9ca3af'],
-    ];
+  /**
+   * Resolve role-based store scope for the authenticated user.
+   */
+  private function get_scope(): array
+  {
+    /** @var User $user */
+    $user     = Auth::user();
+    $is_admin = $user->hasRole('admin');
 
-    $month_names = [
-      1  => ['short' => 'Jan', 'full' => 'January'],
-      2  => ['short' => 'Feb', 'full' => 'February'],
-      3  => ['short' => 'Mar', 'full' => 'March'],
-      4  => ['short' => 'Apr', 'full' => 'April'],
-      5  => ['short' => 'May', 'full' => 'May'],
-      6  => ['short' => 'Jun', 'full' => 'June'],
-      7  => ['short' => 'Jul', 'full' => 'July'],
-      8  => ['short' => 'Aug', 'full' => 'August'],
-      9  => ['short' => 'Sep', 'full' => 'September'],
-      10 => ['short' => 'Oct', 'full' => 'October'],
-      11 => ['short' => 'Nov', 'full' => 'November'],
-      12 => ['short' => 'Dec', 'full' => 'December'],
-    ];
-
-    $months = [];
-    foreach ($month_names as $month_num => $month_info) {
-      $months[$month_num] = [
-        'month'             => $month_num,
-        'shortLabel'        => $month_info['short'],
-        'label'             => $month_info['full'],
-        'orders'            => 0,
-        'validOrders'       => 0,
-        'itemsSold'         => 0,
-        'revenue'           => 0.0,
-        'averageOrderValue' => 0.0,
-        'deliveredOrders'   => 0,
-        'canceledOrders'    => 0,
+    if ($is_admin) {
+      return [
+        'is_admin'  => true,
+        'store_ids' => [],
+        'key'       => 'global',
+        'label'     => 'All Stores',
+        'has_store' => true,
       ];
     }
 
-    $status_totals  = [];
-    $payment_totals = [];
-    foreach ($status_meta as $status_key => $meta) {
-      $status_totals[$status_key] = [
-        'key'        => $status_key,
-        'label'      => $meta['label'],
-        'color'      => $meta['color'],
-        'count'      => 0,
-        'revenue'    => 0.0,
-        'percentage' => 0.0,
-      ];
+    $store_ids = $user->hasRole('staff')
+      ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
+      : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
+
+    sort($store_ids);
+    $has_store = ! empty($store_ids);
+
+    if (! $has_store) {
+      $label = 'No Assigned Store';
+    } elseif (count($store_ids) === 1) {
+      $label = Store::where('id_store', $store_ids[0])->value('name') ?? 'My Store';
+    } else {
+      $label = count($store_ids) . ' Stores';
     }
-    foreach ($payment_meta as $payment_key => $meta) {
-      $payment_totals[$payment_key] = [
-        'key'        => $payment_key,
-        'label'      => $meta['label'],
-        'color'      => $meta['color'],
-        'count'      => 0,
-        'revenue'    => 0.0,
-        'percentage' => 0.0,
-      ];
-    }
-
-    if ($is_global_scope || $has_assigned_store) {
-      $start_date = sprintf('%04d-01-01 00:00:00', $year);
-      $end_date   = sprintf('%04d-01-01 00:00:00', $year + 1);
-      $is_sqlite  = DB::connection()->getDriverName() === 'sqlite';
-
-      if ($is_global_scope) {
-        $month_col = $is_sqlite ? "CAST(strftime('%m', created_at) AS INTEGER)" : 'MONTH(created_at)';
-
-        // Agregasi order & revenue bulanan global
-        $monthly_orders = DB::table('checkouts')
-          ->selectRaw("{$month_col} AS month_number")
-          ->selectRaw('COUNT(*) AS total_orders')
-          ->selectRaw("SUM(CASE WHEN status <> 'canceled' THEN 1 ELSE 0 END) AS valid_orders")
-          ->selectRaw("COALESCE(SUM(CASE WHEN status <> 'canceled' THEN total_price ELSE 0 END), 0) AS revenue")
-          ->selectRaw("SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered_orders")
-          ->selectRaw("SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) AS canceled_orders")
-          ->whereNull('deleted_at')
-          ->whereIn('status', $all_statuses)
-          ->where('created_at', '>=', $start_date)
-          ->where('created_at', '<', $end_date)
-          ->groupByRaw($month_col)
-          ->get();
-
-        foreach ($monthly_orders as $row) {
-          $month_num = (int) $row->month_number;
-          if (! isset($months[$month_num])) {
-            continue;
-          }
-
-          $months[$month_num]['orders']          = (int) $row->total_orders;
-          $months[$month_num]['validOrders']     = (int) $row->valid_orders;
-          $months[$month_num]['revenue']         = round((float) $row->revenue, 2);
-          $months[$month_num]['deliveredOrders'] = (int) $row->delivered_orders;
-          $months[$month_num]['canceledOrders']  = (int) $row->canceled_orders;
-        }
-
-        // Agregasi jumlah item terjual bulanan global (non-canceled)
-        $joined_month_col = $is_sqlite ? "CAST(strftime('%m', c.created_at) AS INTEGER)" : 'MONTH(c.created_at)';
-        $monthly_items    = DB::table('checkouts AS c')
-          ->join('checkout_items AS ci', function ($join) {
-            $join->on('ci.checkout_id', '=', 'c.id_checkout')
-              ->whereNull('ci.deleted_at');
-          })
-          ->selectRaw("{$joined_month_col} AS month_number")
-          ->selectRaw('COALESCE(SUM(ci.qty), 0) AS items_sold')
-          ->whereNull('c.deleted_at')
-          ->whereIn('c.status', $valid_statuses)
-          ->where('c.created_at', '>=', $start_date)
-          ->where('c.created_at', '<', $end_date)
-          ->groupByRaw($joined_month_col)
-          ->get();
-
-        foreach ($monthly_items as $row) {
-          $month_num = (int) $row->month_number;
-          if (isset($months[$month_num])) {
-            $months[$month_num]['itemsSold'] = (int) $row->items_sold;
-          }
-        }
-
-        // Distribusi status & metode pembayaran
-        $breakdown_rows = DB::table('checkouts')
-          ->select('status', 'payment_method')
-          ->selectRaw('COUNT(*) AS total_orders')
-          ->selectRaw("COALESCE(SUM(CASE WHEN status <> 'canceled' THEN total_price ELSE 0 END), 0) AS revenue")
-          ->whereNull('deleted_at')
-          ->whereIn('status', $all_statuses)
-          ->where('created_at', '>=', $start_date)
-          ->where('created_at', '<', $end_date)
-          ->groupBy('status', 'payment_method')
-          ->get();
-      } else {
-        $joined_month_col = $is_sqlite ? "CAST(strftime('%m', c.created_at) AS INTEGER)" : 'MONTH(c.created_at)';
-
-        // Agregasi bulanan khusus toko milik owner/staff
-        $monthly_rows = DB::table('checkout_items AS ci')
-          ->join('checkouts AS c', function ($join) {
-            $join->on('c.id_checkout', '=', 'ci.checkout_id')
-              ->whereNull('c.deleted_at');
-          })
-          ->selectRaw("{$joined_month_col} AS month_number")
-          ->selectRaw('COUNT(DISTINCT ci.checkout_id) AS total_orders')
-          ->selectRaw("COUNT(DISTINCT CASE WHEN c.status <> 'canceled' THEN ci.checkout_id END) AS valid_orders")
-          ->selectRaw("COALESCE(SUM(CASE WHEN c.status <> 'canceled' THEN ci.qty ELSE 0 END), 0) AS items_sold")
-          ->selectRaw("COALESCE(SUM(CASE WHEN c.status <> 'canceled' THEN ci.subtotal ELSE 0 END), 0) AS revenue")
-          ->selectRaw("COUNT(DISTINCT CASE WHEN c.status = 'delivered' THEN ci.checkout_id END) AS delivered_orders")
-          ->selectRaw("COUNT(DISTINCT CASE WHEN c.status = 'canceled' THEN ci.checkout_id END) AS canceled_orders")
-          ->whereNull('ci.deleted_at')
-          ->whereIn('ci.store_id', $owned_store_ids)
-          ->where('c.created_at', '>=', $start_date)
-          ->where('c.created_at', '<', $end_date)
-          ->groupByRaw($joined_month_col)
-          ->get();
-
-        foreach ($monthly_rows as $row) {
-          $month_num = (int) $row->month_number;
-          if (! isset($months[$month_num])) {
-            continue;
-          }
-
-          $months[$month_num]['orders']          = (int) $row->total_orders;
-          $months[$month_num]['validOrders']     = (int) $row->valid_orders;
-          $months[$month_num]['itemsSold']       = (int) $row->items_sold;
-          $months[$month_num]['revenue']         = round((float) $row->revenue, 2);
-          $months[$month_num]['deliveredOrders'] = (int) $row->delivered_orders;
-          $months[$month_num]['canceledOrders']  = (int) $row->canceled_orders;
-        }
-
-        // Distribusi status & metode pembayaran khusus toko
-        $breakdown_rows = DB::table('checkout_items AS ci')
-          ->join('checkouts AS c', function ($join) {
-            $join->on('c.id_checkout', '=', 'ci.checkout_id')
-              ->whereNull('c.deleted_at');
-          })
-          ->select('c.status', 'c.payment_method')
-          ->selectRaw('COUNT(DISTINCT ci.checkout_id) AS total_orders')
-          ->selectRaw("COALESCE(SUM(CASE WHEN c.status <> 'canceled' THEN ci.subtotal ELSE 0 END), 0) AS revenue")
-          ->whereNull('ci.deleted_at')
-          ->whereIn('ci.store_id', $owned_store_ids)
-          ->where('c.created_at', '>=', $start_date)
-          ->where('c.created_at', '<', $end_date)
-          ->groupBy('c.status', 'c.payment_method')
-          ->get();
-      }
-
-      foreach ($breakdown_rows as $row) {
-        $status_key  = (string) $row->status;
-        $payment_key = (string) $row->payment_method;
-        $row_count   = (int) $row->total_orders;
-        $row_revenue = (float) $row->revenue;
-
-        if (isset($status_totals[$status_key])) {
-          $status_totals[$status_key]['count']   += $row_count;
-          $status_totals[$status_key]['revenue']  = round($status_totals[$status_key]['revenue'] + $row_revenue, 2);
-        }
-
-        if (! isset($payment_totals[$payment_key])) {
-          $payment_totals[$payment_key] = [
-            'key'        => $payment_key,
-            'label'      => ucwords(str_replace('_', ' ', $payment_key)),
-            'color'      => '#6b7280',
-            'count'      => 0,
-            'revenue'    => 0.0,
-            'percentage' => 0.0,
-          ];
-        }
-
-        $payment_totals[$payment_key]['count']   += $row_count;
-        $payment_totals[$payment_key]['revenue']  = round($payment_totals[$payment_key]['revenue'] + $row_revenue, 2);
-      }
-    }
-
-    // Hitung AOV bulanan, total tahunan, bulan puncak, dan pertumbuhan MoM terakhir
-    $total_revenue          = 0.0;
-    $total_orders           = 0;
-    $total_valid_orders     = 0;
-    $total_items_sold       = 0;
-    $total_delivered_orders = 0;
-    $total_canceled_orders  = 0;
-    $peak_month_label       = null;
-    $peak_month_revenue     = 0.0;
-    $latest_active_month    = null;
-
-    foreach ($months as $month_num => &$month_item) {
-      $month_item['averageOrderValue'] = $month_item['validOrders'] > 0
-        ? round($month_item['revenue'] / $month_item['validOrders'], 2)
-        : 0.0;
-
-      $total_revenue          += $month_item['revenue'];
-      $total_orders           += $month_item['orders'];
-      $total_valid_orders     += $month_item['validOrders'];
-      $total_items_sold       += $month_item['itemsSold'];
-      $total_delivered_orders += $month_item['deliveredOrders'];
-      $total_canceled_orders  += $month_item['canceledOrders'];
-
-      if ($month_item['revenue'] > $peak_month_revenue) {
-        $peak_month_revenue = $month_item['revenue'];
-        $peak_month_label   = $month_item['shortLabel'];
-      }
-
-      if ($month_item['orders'] > 0) {
-        $latest_active_month = $month_num;
-      }
-    }
-    unset($month_item);
-
-    $latest_month_growth = null;
-    $latest_month_label  = null;
-    $prev_month_label    = null;
-
-    if ($latest_active_month !== null && $latest_active_month > 1) {
-      $latest_rev = $months[$latest_active_month]['revenue'];
-      $prev_rev   = $months[$latest_active_month - 1]['revenue'];
-      if ($prev_rev > 0) {
-        $latest_month_growth = round((($latest_rev - $prev_rev) / $prev_rev) * 100, 1);
-        $latest_month_label  = $months[$latest_active_month]['shortLabel'];
-        $prev_month_label    = $months[$latest_active_month - 1]['shortLabel'];
-      }
-    }
-
-    $status_list = array_values($status_totals);
-    usort($status_list, fn (array $a, array $b) => $b['count'] <=> $a['count']);
-    foreach ($status_list as &$status_entry) {
-      $status_entry['percentage'] = $total_orders > 0
-        ? round(($status_entry['count'] / $total_orders) * 100, 1)
-        : 0.0;
-    }
-    unset($status_entry);
-
-    $payment_list = array_values($payment_totals);
-    usort($payment_list, fn (array $a, array $b) => $b['count'] <=> $a['count']);
-    foreach ($payment_list as &$payment_entry) {
-      $payment_entry['percentage'] = $total_orders > 0
-        ? round(($payment_entry['count'] / $total_orders) * 100, 1)
-        : 0.0;
-    }
-    unset($payment_entry);
 
     return [
-      'summary' => [
-        'revenue'              => round($total_revenue, 2),
-        'totalOrders'          => $total_orders,
-        'validOrders'          => $total_valid_orders,
-        'itemsSold'            => $total_items_sold,
-        'averageOrderValue'    => $total_valid_orders > 0 ? round($total_revenue / $total_valid_orders, 2) : 0.0,
-        'averageItemsPerOrder' => $total_valid_orders > 0 ? round($total_items_sold / $total_valid_orders, 1) : 0.0,
-        'deliveredOrders'      => $total_delivered_orders,
-        'canceledOrders'       => $total_canceled_orders,
-        'peakMonthLabel'       => $peak_month_label,
-        'peakMonthRevenue'     => round($peak_month_revenue, 2),
-        'latestMonthGrowth'    => $latest_month_growth,
-        'latestMonthLabel'     => $latest_month_label,
-        'previousMonthLabel'   => $prev_month_label,
-      ],
-      'monthly_report'    => array_values($months),
-      'status_breakdown'  => $status_list,
-      'payment_breakdown' => $payment_list,
-      'generated_at'      => now()->format('M d, Y H:i'),
+      'is_admin'  => false,
+      'store_ids' => $store_ids,
+      'key'       => 'stores_' . md5(implode(',', $store_ids)),
+      'label'     => $label,
+      'has_store' => $has_store,
     ];
+  }
+
+  /**
+   * Resolve available years from checkouts using indexed per-status probes.
+   */
+  private function get_available_years(bool $force_refresh = false): array
+  {
+    $cache_key = 'dashboard.monthly_report.available_years';
+
+    if ($force_refresh) {
+      Cache::forget($cache_key);
+    }
+
+    return Cache::remember($cache_key, self::CACHE_TTL, function () {
+      $current_year = (int) date('Y');
+      $min_year     = $current_year;
+      $max_year     = $current_year;
+
+      foreach (self::ALL_STATUSES as $status) {
+        $first = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'asc')
+          ->value('created_at');
+
+        $last = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'desc')
+          ->value('created_at');
+
+        if ($first) {
+          $min_year = min($min_year, (int) date('Y', strtotime($first)));
+        }
+        if ($last) {
+          $max_year = max($max_year, (int) date('Y', strtotime($last)));
+        }
+      }
+
+      return range($max_year, $min_year);
+    });
+  }
+
+  /**
+   * Resolve the active year against the list of available years.
+   */
+  private function get_selected_year(Request $request, array $available_years): int
+  {
+    $requested = (int) $request->input('year', 0);
+
+    return in_array($requested, $available_years, true) ? $requested : $available_years[0];
   }
 }
