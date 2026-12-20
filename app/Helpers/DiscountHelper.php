@@ -118,11 +118,11 @@ class DiscountHelper
   }
 
   /**
-   * Fetch all currently active vouchers with available usage quota for display.
+   * Fetch top active vouchers with available usage quota, sorted by highest discount value.
    */
-  public static function get_available_vouchers(?Carbon $now = null): array
+  public static function get_available_vouchers(?Carbon $now = null, int $limit = 15): array
   {
-    $fetch_vouchers = function (Carbon $current_time): array {
+    $fetch_vouchers = function (Carbon $current_time) use ($limit): array {
       $vouchers = self::active_vouchers_query($current_time)
         ->select([
           'id_voucher', 'store_id', 'code', 'name', 'description',
@@ -138,15 +138,17 @@ class DiscountHelper
           $query->whereNull('max_apply')
             ->orWhereColumn('used_count', '<', 'max_apply');
         })
-        ->orderByRaw('CASE WHEN store_id IS NULL THEN 0 ELSE 1 END ASC')
+        ->orderByRaw("CASE WHEN discount_type = 'fixed' THEN discount_value ELSE COALESCE(max_discount, discount_value) END DESC")
+        ->orderByDesc('discount_value')
         ->orderBy('end_date', 'asc')
+        ->limit($limit)
         ->get();
 
       return $vouchers->map(function (Voucher $voucher) {
         $categories = $voucher->voucher_categories
-          ->map(fn ($voucher_category) => $voucher_category->category)
+          ->map(fn($voucher_category) => $voucher_category->category)
           ->filter()
-          ->map(fn ($category) => [
+          ->map(fn($category) => [
             'id_category' => $category->id_category,
             'name'        => $category->name,
           ])
@@ -173,7 +175,7 @@ class DiscountHelper
     };
 
     if ($now === null) {
-      return Cache::remember('storefront.available_vouchers', 300, fn () => $fetch_vouchers(now()));
+      return Cache::remember("storefront.available_vouchers.top{$limit}", 86400, fn() => $fetch_vouchers(now()));
     }
 
     return $fetch_vouchers($now);
@@ -203,11 +205,7 @@ class DiscountHelper
   /**
    * Validate whether a voucher code can be simulated on a guest's localStorage cart.
    */
-  public static function validate_voucher_for_guest(
-    array $guest_items,
-    array $applied_codes,
-    string $voucher_code,
-    ?Carbon $now = null
+  public static function validate_voucher_for_guest(array $guest_items, array $applied_codes, string $voucher_code, ?Carbon $now = null
   ): array {
     $current_time     = $now ?? now();
     $priced_items     = self::build_priced_items_from_guest($guest_items, $current_time);
@@ -247,10 +245,7 @@ class DiscountHelper
   /**
    * Calculate read-only cart summary for guest localStorage items and voucher codes.
    */
-  public static function calculate_guest_cart_summary(
-    array $guest_items,
-    array $voucher_codes = [],
-    ?Carbon $now = null
+  public static function calculate_guest_cart_summary(array $guest_items, array $voucher_codes = [], ?Carbon $now = null
   ): array {
     $current_time    = $now ?? now();
     $priced_items    = self::build_priced_items_from_guest($guest_items, $current_time);
@@ -266,11 +261,7 @@ class DiscountHelper
   /**
    * Core voucher validator shared by authenticated carts and guest previews.
    */
-  private static function validate_voucher_against_state(
-    array $priced_items,
-    Collection $applied_vouchers,
-    string $voucher_code,
-    Carbon $current_time
+  private static function validate_voucher_against_state(array $priced_items, Collection $applied_vouchers, string $voucher_code, Carbon $current_time
   ): array {
     $normalized_code = strtoupper(trim($voucher_code));
 
@@ -282,14 +273,12 @@ class DiscountHelper
       ];
     }
 
-    // Pakai where biasa agar unique index vouchers.code langsung terpakai
     $voucher = Voucher::with([
       'voucher_categories:id_voucher_category,voucher_id,category_id',
       'voucher_categories.category:id_category,name',
       'store:id_store,name',
     ])
-      ->where('code', $normalized_code)
-      ->first();
+      ->where('code', $normalized_code)->first();
 
     if (! $voucher) {
       return [
@@ -308,7 +297,6 @@ class DiscountHelper
       ];
     }
 
-    // Cek duplikasi voucher
     $already_applied = $applied_vouchers->contains(function (Voucher $applied_voucher) use ($voucher) {
       return $applied_voucher->id_voucher === $voucher->id_voucher;
     });
@@ -321,7 +309,6 @@ class DiscountHelper
       ];
     }
 
-    // Validasi aturan stacking multi-voucher
     if ($applied_vouchers->isNotEmpty()) {
       if (! $voucher->is_stackable) {
         return [
@@ -408,10 +395,7 @@ class DiscountHelper
   /**
    * Core summary calculator shared by authenticated carts and guest previews.
    */
-  private static function calculate_summary_from_state(
-    array $priced_items,
-    Collection $voucher_entries,
-    Carbon $current_time
+  private static function calculate_summary_from_state(array $priced_items, Collection $voucher_entries, Carbon $current_time
   ): array {
     $selected_items = array_values(array_filter($priced_items, fn($item) => $item['is_selected']));
 
@@ -420,13 +404,11 @@ class DiscountHelper
     $product_discount_total          = array_sum(array_column($selected_items, 'line_product_discount_total'));
     $subtotal_after_product_discount = array_sum(array_column($selected_items, 'line_subtotal'));
 
-    // Sisa nominal per item terpilih setelah diskon produk
     $remaining_by_item = [];
     foreach ($selected_items as $selected_item) {
       $remaining_by_item[$selected_item['id_cart_item']] = $selected_item['line_subtotal'];
     }
 
-    // Urutkan: voucher toko dihitung terlebih dahulu, lalu voucher platform
     $ordered_voucher_entries = $voucher_entries
       ->filter(fn($entry) => ($entry['voucher'] ?? null) instanceof Voucher)
       ->sortBy(fn($entry) => $entry['voucher']->store_id === null ? 1 : 0)
@@ -449,9 +431,7 @@ class DiscountHelper
         ->map(fn($category) => [
           'id_category' => $category->id_category,
           'name'        => $category->name,
-        ])
-        ->values()
-        ->all();
+        ])->values()->all();
 
       $invalid_reason  = self::check_voucher_availability($voucher, $current_time);
       $discount_amount = 0.0;
@@ -692,7 +672,7 @@ class DiscountHelper
     ])
       ->whereIn('code', $normalized_codes)
       ->get()
-      ->keyBy(fn (Voucher $voucher) => strtoupper($voucher->code));
+      ->keyBy(fn(Voucher $voucher) => strtoupper($voucher->code));
 
     $ordered = collect();
     foreach ($normalized_codes as $code) {
@@ -756,11 +736,7 @@ class DiscountHelper
   /**
    * Compute discount nominal for percentage or fixed type with optional max cap.
    */
-  private static function calculate_discount_amount(
-    float $eligible_amount,
-    string $discount_type,
-    float $discount_value,
-    ?float $max_discount
+  private static function calculate_discount_amount(float $eligible_amount, string $discount_type, float $discount_value, ?float $max_discount
   ): float {
     if ($eligible_amount <= 0 || $discount_value <= 0) {
       return 0.0;
@@ -787,10 +763,7 @@ class DiscountHelper
   /**
    * Deduct voucher discount proportionally from eligible items' remaining subtotals.
    */
-  private static function deduct_remaining_proportionally(
-    array &$remaining_by_item,
-    array $eligible_items,
-    float $discount_amount
+  private static function deduct_remaining_proportionally(array &$remaining_by_item, array $eligible_items, float $discount_amount
   ): void {
     if ($discount_amount <= 0 || empty($eligible_items)) {
       return;
