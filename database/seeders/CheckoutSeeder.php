@@ -12,11 +12,6 @@ use Illuminate\Support\Str;
 
 class CheckoutSeeder extends Seeder
 {
-  public const TOTAL           = 450000;
-  public const WORKERS         = 8;
-  public const TX_BATCH        = 2000;
-  public const INSERT_CHUNK    = 1000;
-
   /**
    * Jalankan 1 worker paralel untuk menyisipkan checkouts, checkout_items, dan checkout_vouchers.
    */
@@ -66,18 +61,18 @@ class CheckoutSeeder extends Seeder
         }
       }
 
-      if (count($users_by_id) < 8000) {
+      if (count($users_by_id) < 15000) {
         $extra_users = DB::table('users')
           ->whereNull('deleted_at')
           ->select('id_user', 'name', 'number_phone', 'email')
-          ->limit(8000)
+          ->limit(15000)
           ->get();
 
         foreach ($extra_users as $user_row) {
           if (! isset($users_by_id[$user_row->id_user])) {
             $users_by_id[$user_row->id_user] = $user_row;
           }
-          if (count($users_by_id) >= 8000) {
+          if (count($users_by_id) >= 15000) {
             break;
           }
         }
@@ -128,7 +123,7 @@ class CheckoutSeeder extends Seeder
           'p.name as product_name',
           'p.store_id',
         ])
-        ->limit(5000)
+        ->limit(10000)
         ->get()
         ->all();
 
@@ -137,7 +132,7 @@ class CheckoutSeeder extends Seeder
         return;
       }
 
-      $variant_ids = array_map(fn (object $variant) => $variant->id_product_variant, $variant_rows);
+      $variant_ids    = array_map(fn (object $variant) => $variant->id_product_variant, $variant_rows);
       $primary_images = [];
       foreach (array_chunk($variant_ids, 1000) as $variant_chunk) {
         $img_rows = DB::table('product_images')
@@ -170,17 +165,44 @@ class CheckoutSeeder extends Seeder
       $stackable_vouchers = array_values(array_filter($vouchers, fn (object $voucher) => (int) $voucher->is_stackable === 1));
       $stackable_count    = count($stackable_vouchers);
 
-      // Pool bobot distribusi tidak seragam
-      $cart_item_pool    = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5];
-      $qty_pool          = [1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 5];
-      $voucher_qty_pool  = [0, 0, 0, 0, 0, 0, 1, 1, 1, 2];
-      $repeat_buyer_cap  = min(1500, $user_count);
-      $popular_var_cap   = min(500, $variant_count);
-      $popular_vch_cap   = min(250, $voucher_count);
-      $now_ts            = time();
+      // Pool bobot distribusi tidak seragam (dirampingkan mayoritas 1-2 item)
+      $cart_item_pool   = [1, 1, 1, 1, 2, 2, 2, 2, 3, 4];
+      $qty_pool         = [1, 1, 1, 1, 1, 1, 2, 2, 3, 4, 5];
+      $voucher_qty_pool = [0, 0, 0, 0, 0, 0, 1, 1, 1, 2];
 
-      for ($offset = 0; $offset < $jumlah; $offset += self::TX_BATCH) {
-        $batch_limit            = min($offset + self::TX_BATCH, $jumlah);
+      $top_user_cap = min(2000, $user_count);
+      $mid_user_cap = min(8000, $user_count);
+      $top_var_cap  = min(500, $variant_count);
+      $mid_var_cap  = min(3000, $variant_count);
+      $popular_vch_cap = min(250, $voucher_count);
+
+      // Rentang tanggal 12 bulan dengan bobot musiman tidak seragam
+      $now_ts         = time();
+      $anchor_ts      = strtotime(date('Y-m-15 12:00:00', $now_ts));
+      $month_windows  = [];
+      for ($m = 0; $m < 12; $m++) {
+        if ($m === 0) {
+          $month_start = strtotime(date('Y-m-01 00:00:00', $now_ts));
+          $month_end   = $now_ts;
+        } else {
+          $target_ts   = strtotime("-{$m} months", $anchor_ts);
+          $month_start = strtotime(date('Y-m-01 00:00:00', $target_ts));
+          $month_end   = strtotime(date('Y-m-t 23:59:59', $target_ts));
+        }
+        $month_windows[$m] = [$month_start, max($month_start, $month_end)];
+      }
+
+      $month_weights = [14, 13, 11, 10, 9, 8, 8, 7, 6, 5, 5, 4];
+      $month_pool    = [];
+      foreach ($month_weights as $month_idx => $weight) {
+        for ($w = 0; $w < $weight; $w++) {
+          $month_pool[] = $month_idx;
+        }
+      }
+      $month_pool_max = count($month_pool) - 1;
+
+      for ($offset = 0; $offset < $jumlah; $offset += 2000) {
+        $batch_limit            = min($offset + 2000, $jumlah);
         $checkouts_rows         = [];
         $checkout_items_rows    = [];
         $checkout_vouchers_rows = [];
@@ -191,9 +213,14 @@ class CheckoutSeeder extends Seeder
           if ($i < 20 && $start_seq <= 2000 && $demo_customer) {
             $user = $demo_customer;
           } else {
-            $user_idx = mt_rand(1, 100) <= 55
-              ? mt_rand(0, $repeat_buyer_cap - 1)
-              : mt_rand(0, $user_count - 1);
+            $user_roll = mt_rand(1, 100);
+            if ($user_roll <= 55) {
+              $user_idx = mt_rand(0, $top_user_cap - 1);
+            } elseif ($user_roll <= 85) {
+              $user_idx = mt_rand(0, $mid_user_cap - 1);
+            } else {
+              $user_idx = mt_rand(0, $user_count - 1);
+            }
             $user = $users[$user_idx];
           }
 
@@ -244,9 +271,10 @@ class CheckoutSeeder extends Seeder
             default    => 'paid',
           };
 
-          $days_ago    = mt_rand(1, 100) <= 65 ? mt_rand(0, 60) : mt_rand(61, 180);
-          $created_at  = date('Y-m-d H:i:s', $now_ts - ($days_ago * 86400) - mt_rand(0, 86399));
-          $id_checkout = Str::orderedUuid()->toString();
+          $chosen_month = $month_pool[mt_rand(0, $month_pool_max)];
+          [$win_start, $win_end] = $month_windows[$chosen_month];
+          $created_at            = date('Y-m-d H:i:s', mt_rand($win_start, $win_end));
+          $id_checkout           = Str::orderedUuid()->toString();
 
           $item_total = $source === 'buy_now'
             ? 1
@@ -257,9 +285,14 @@ class CheckoutSeeder extends Seeder
           $product_discount_total = 0;
 
           for ($j = 0; $j < $item_total; $j++) {
-            $var_idx = mt_rand(1, 100) <= 50
-              ? mt_rand(0, $popular_var_cap - 1)
-              : mt_rand(0, $variant_count - 1);
+            $var_roll = mt_rand(1, 100);
+            if ($var_roll <= 50) {
+              $var_idx = mt_rand(0, $top_var_cap - 1);
+            } elseif ($var_roll <= 85) {
+              $var_idx = mt_rand(0, $mid_var_cap - 1);
+            } else {
+              $var_idx = mt_rand(0, $variant_count - 1);
+            }
 
             $attempts = 0;
             while (isset($used_variants[$var_idx]) && $attempts < 10) {
@@ -367,7 +400,7 @@ class CheckoutSeeder extends Seeder
 
           $checkouts_rows[] = [
             'id_checkout'            => $id_checkout,
-            'checkout_code'          => sprintf('ORD-%s-%06d', $year, $seq),
+            'checkout_code'          => sprintf('ORD-%s-%07d', $year, $seq),
             'user_id'                => $user->id_user,
             'user_address_id'        => $address?->id_user_address,
             'cart_id'                => $source === 'cart' ? $cart_id : null,
@@ -396,15 +429,15 @@ class CheckoutSeeder extends Seeder
         }
 
         DB::transaction(function () use ($checkouts_rows, $checkout_items_rows, $checkout_vouchers_rows) {
-          foreach (array_chunk($checkouts_rows, self::INSERT_CHUNK) as $chunk) {
+          foreach (array_chunk($checkouts_rows, 1000) as $chunk) {
             DB::table('checkouts')->insert($chunk);
           }
 
-          foreach (array_chunk($checkout_items_rows, self::INSERT_CHUNK) as $chunk) {
+          foreach (array_chunk($checkout_items_rows, 1000) as $chunk) {
             DB::table('checkout_items')->insert($chunk);
           }
 
-          foreach (array_chunk($checkout_vouchers_rows, self::INSERT_CHUNK) as $chunk) {
+          foreach (array_chunk($checkout_vouchers_rows, 1000) as $chunk) {
             DB::table('checkout_vouchers')->insert($chunk);
           }
         });
@@ -418,12 +451,10 @@ class CheckoutSeeder extends Seeder
   }
 
   /**
-   * Seed 450,000 checkouts (~1.08M checkout_items & ~189k checkout_vouchers) via 8 workers.
+   * Seed 1,000,000 checkouts (~1.74M checkout_items & ~420k checkout_vouchers) via 8 workers.
    */
   public function run(): void
   {
-    $started_at = microtime(true);
-
     if (! User::exists()) {
       $this->call(UserSeeder::class);
     }
@@ -434,28 +465,11 @@ class CheckoutSeeder extends Seeder
 
     DB::disableQueryLog();
 
-    $existing_count = DB::table('checkouts')->count();
-    $remaining      = max(0, self::TOTAL - $existing_count);
-
-    if ($remaining === 0) {
-      $elapsed = round(microtime(true) - $started_at, 2);
-      if ($this->command) {
-        $this->command->info(sprintf('CheckoutSeeder: already has %d checkouts in %.2fs.', $existing_count, $elapsed));
-      }
-      return;
-    }
-
-    $year     = date('Y');
-    $is_mysql = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
-
-    $max_seq = 0;
-    if ($is_mysql && $existing_count > 0) {
-      $max_seq = (int) (DB::table('checkouts')
-        ->where('checkout_code', 'like', "ORD-{$year}-%")
-        ->selectRaw("MAX(CAST(SUBSTRING_INDEX(checkout_code, '-', -1) AS UNSIGNED)) as max_seq")
-        ->value('max_seq') ?? 0);
-    }
-    $start_seq = max($max_seq, $existing_count) + 1;
+    $total     = 1000000;
+    $workers   = 8;
+    $year      = date('Y');
+    $is_mysql  = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
+    $start_seq = 1;
 
     $checkouts_indexes = [
       ['deleted_at', 'user_id', 'created_at'],
@@ -470,7 +484,7 @@ class CheckoutSeeder extends Seeder
       ['voucher_id', 'deleted_at'],
     ];
 
-    // Nonaktifkan sementara index non-FK & fulltext agar insert 1M+ baris lebih cepat
+    // Nonaktifkan sementara index non-FK & fulltext agar insert 1 juta checkout lebih cepat
     if ($is_mysql) {
       Schema::table('checkouts', function (Blueprint $table) use ($checkouts_indexes) {
         foreach ($checkouts_indexes as $columns) {
@@ -500,9 +514,8 @@ class CheckoutSeeder extends Seeder
       });
     }
 
-    $workers   = min(self::WORKERS, $remaining);
-    $base      = intdiv($remaining, $workers);
-    $remainder = $remaining % $workers;
+    $base      = intdiv($total, $workers);
+    $remainder = $total % $workers;
     $offset    = 0;
     $tasks     = [];
 
@@ -559,12 +572,5 @@ class CheckoutSeeder extends Seeder
         ');
       }
     }
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf('CheckoutSeeder: inserted %d new checkouts in %.2fs.', $remaining, $elapsed));
-    }
-
-    DatabaseSeeder::print_table_sizes_report($this->command);
   }
 }

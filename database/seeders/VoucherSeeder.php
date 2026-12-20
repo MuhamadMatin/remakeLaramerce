@@ -9,16 +9,11 @@ use Illuminate\Support\Str;
 
 class VoucherSeeder extends Seeder
 {
-  public const TOTAL = 3000;
-  public const CHUNK = 500;
-
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    $started_at = microtime(true);
-
     if (! Store::exists()) {
       $this->call(StoreSeeder::class);
     }
@@ -26,13 +21,9 @@ class VoucherSeeder extends Seeder
     DB::disableQueryLog();
 
     $existing_count = Voucher::withTrashed()->count();
-    $remaining      = max(0, self::TOTAL - $existing_count);
+    $remaining      = max(0, 3000 - $existing_count);
 
     if ($remaining === 0) {
-      $elapsed = round(microtime(true) - $started_at, 2);
-      if ($this->command) {
-        $this->command->info(sprintf('VoucherSeeder: already has %d rows in %.2fs.', $existing_count, $elapsed));
-      }
       return;
     }
 
@@ -111,14 +102,9 @@ class VoucherSeeder extends Seeder
     }
 
     DB::transaction(function () use ($rows) {
-      foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+      foreach (array_chunk($rows, 500) as $chunk) {
         DB::table('vouchers')->insert($chunk);
       }
     });
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf('VoucherSeeder: inserted %d rows (total: %d) in %.2fs.', count($rows), Voucher::count(), $elapsed));
-    }
   }
 }

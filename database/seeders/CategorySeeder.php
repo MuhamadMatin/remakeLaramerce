@@ -9,15 +9,11 @@ use Illuminate\Support\Str;
 
 class CategorySeeder extends Seeder
 {
-  public const TOTAL = 3000;
-  public const CHUNK = 500;
-
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    $started_at = microtime(true);
     DB::disableQueryLog();
 
     $core_categories = [
@@ -54,7 +50,7 @@ class CategorySeeder extends Seeder
     }
 
     $current_count = Category::count() + count($rows);
-    $remaining     = max(0, self::TOTAL - $current_count);
+    $remaining     = max(0, 3000 - $current_count);
 
     $segments = [
       'Smartphones', 'Ultrabooks', 'Gaming Laptops', 'Tablets', 'Wearables',
@@ -100,15 +96,10 @@ class CategorySeeder extends Seeder
 
     if (! empty($rows)) {
       DB::transaction(function () use ($rows) {
-        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+        foreach (array_chunk($rows, 500) as $chunk) {
           DB::table('categories')->insert($chunk);
         }
       });
-    }
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf('CategorySeeder: inserted %d rows (total: %d) in %.2fs.', count($rows), Category::count(), $elapsed));
     }
   }
 }

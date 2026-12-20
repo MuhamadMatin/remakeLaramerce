@@ -12,17 +12,11 @@ use Illuminate\Support\Str;
 
 class CartSeeder extends Seeder
 {
-  public const TOTAL_CARTS = 8000;
-  public const FLUSH_EVERY = 500;
-  public const CHUNK       = 1000;
-
   /**
    * Seed carts, cart_items, and cart_vouchers (>= 5,000 rows each) incrementally.
    */
   public function run(): void
   {
-    $started_at = microtime(true);
-
     if (! User::exists()) {
       $this->call(UserSeeder::class);
     }
@@ -38,7 +32,7 @@ class CartSeeder extends Seeder
     DB::disableQueryLog();
 
     $existing_carts_count = DB::table('carts')->count();
-    $remaining_carts      = max(0, self::TOTAL_CARTS - $existing_carts_count);
+    $remaining_carts      = max(0, 8000 - $existing_carts_count);
 
     $variants = DB::table('product_variants')
       ->whereNull('deleted_at')
@@ -197,19 +191,19 @@ class CartSeeder extends Seeder
           }
         }
 
-        if (count($carts_rows) >= self::FLUSH_EVERY || $index === count($candidate_users) - 1) {
+        if (count($carts_rows) >= 500 || $index === count($candidate_users) - 1) {
           $total_carts    += count($carts_rows);
           $total_items    += count($cart_items_rows);
           $total_vouchers += count($cart_vouchers_rows);
 
           DB::transaction(function () use ($carts_rows, $cart_items_rows, $cart_vouchers_rows) {
-            foreach (array_chunk($carts_rows, self::CHUNK) as $chunk) {
+            foreach (array_chunk($carts_rows, 1000) as $chunk) {
               DB::table('carts')->insert($chunk);
             }
-            foreach (array_chunk($cart_items_rows, self::CHUNK) as $chunk) {
+            foreach (array_chunk($cart_items_rows, 1000) as $chunk) {
               DB::table('cart_items')->insert($chunk);
             }
-            foreach (array_chunk($cart_vouchers_rows, self::CHUNK) as $chunk) {
+            foreach (array_chunk($cart_vouchers_rows, 1000) as $chunk) {
               DB::table('cart_vouchers')->insert($chunk);
             }
           });
@@ -221,18 +215,6 @@ class CartSeeder extends Seeder
       }
     } finally {
       Schema::enableForeignKeyConstraints();
-    }
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf(
-        'CartSeeder: inserted %d carts, %d cart_items, %d cart_vouchers (total carts: %d) in %.2fs.',
-        $total_carts,
-        $total_items,
-        $total_vouchers,
-        Cart::count(),
-        $elapsed
-      ));
     }
   }
 }
