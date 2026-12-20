@@ -115,9 +115,9 @@ class ProductVariantSeeder extends Seeder
             $min_slots          = max(1, $rem_variants - ($rem_products_after * 3));
             $max_slots          = min(3, $rem_variants - $rem_products_after);
 
-            // Bobot dasar tidak seragam: 30% 1 varian, 40% 2 varian, 30% 3 varian
+            // Bobot dasar tidak seragam: 84% 1 varian, 12% 2 varian, 4% 3 varian (rata-rata 1,2)
             $slot_roll     = mt_rand(1, 100);
-            $desired_slots = $slot_roll <= 30 ? 1 : ($slot_roll <= 70 ? 2 : 3);
+            $desired_slots = $slot_roll <= 84 ? 1 : ($slot_roll <= 96 ? 2 : 3);
             $slots         = max($min_slots, min($max_slots, $desired_slots));
 
             $processed++;
@@ -248,7 +248,7 @@ class ProductVariantSeeder extends Seeder
 
     $is_mysql = in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
 
-    // Nonaktifkan index sekunder & fulltext sementara agar insert 2 juta varian cepat
+    // Nonaktifkan index sekunder & fulltext sementara agar insert 1,2 juta varian cepat
     if ($is_mysql) {
       Schema::table('product_variants', function (Blueprint $table) {
         if (Schema::hasIndex('product_variants', ['deleted_at', 'price', 'product_id'])) {
@@ -262,7 +262,7 @@ class ProductVariantSeeder extends Seeder
     }
 
     $workers          = 8;
-    $target_total     = min(max($total_products, 2000000), $total_products * 3);
+    $target_total     = min(max($total_products, 1200000), $total_products * 3);
     $base             = intdiv($total_products, $workers);
     $remainder        = $total_products % $workers;
     $offset           = 0;
