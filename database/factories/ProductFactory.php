@@ -17,35 +17,6 @@ class ProductFactory extends Factory
 
   protected static int $sequence = 0;
 
-  protected const ADJECTIVES = [
-    ['Pro', 'pro'], ['Ultra', 'ultra'], ['Smart', 'smart'], ['Prime', 'prime'],
-    ['Elite', 'elite'], ['Air', 'air'], ['Max', 'max'], ['Neo', 'neo'],
-    ['Classic', 'classic'], ['Urban', 'urban'], ['Active', 'active'], ['Core', 'core'],
-    ['Studio', 'studio'], ['Flex', 'flex'], ['Aero', 'aero'], ['Apex', 'apex'],
-    ['Nova', 'nova'], ['Pulse', 'pulse'], ['Vibe', 'vibe'], ['Zen', 'zen'],
-    ['Luxe', 'luxe'], ['Swift', 'swift'], ['Edge', 'edge'], ['Pure', 'pure'],
-    ['Fusion', 'fusion'], ['Dynamic', 'dynamic'], ['Essential', 'essential'], ['Signature', 'signature'],
-    ['Compact', 'compact'], ['Turbo', 'turbo'],
-  ];
-
-  protected const NOUNS = [
-    ['Smartphone', 'smartphone'], ['Foldable Phone', 'foldable-phone'], ['Gaming Phone', 'gaming-phone'],
-    ['Laptop', 'laptop'], ['Ultrabook', 'ultrabook'], ['Gaming Laptop', 'gaming-laptop'],
-    ['Creator Laptop', 'creator-laptop'], ['2-in-1 Laptop', '2-in-1-laptop'], ['Tablet', 'tablet'],
-    ['Pro Tablet', 'pro-tablet'], ['GaN Charger', 'gan-charger'], ['Power Bank', 'power-bank'],
-    ['Wireless Charger', 'wireless-charger'], ['USB-C Hub', 'usb-c-hub'], ['Wireless Earbuds', 'wireless-earbuds'],
-    ['ANC Headphones', 'anc-headphones'], ['Laptop Stand', 'laptop-stand'], ['Laptop Sleeve', 'laptop-sleeve'],
-    ['Cooling Pad', 'cooling-pad'], ['Smartwatch', 'smartwatch'],
-  ];
-
-  protected const DESCRIPTIONS = [
-    'Engineered with durable materials for everyday reliability, modern ergonomics, and long-lasting performance.',
-    'Minimalist design built for comfort and versatility, carefully inspected to meet strict quality standards.',
-    'Lightweight, responsive, and crafted with precision finishing suitable for work, travel, or leisure.',
-    'High-efficiency construction combining contemporary styling with dependable daily functionality.',
-    'Designed for smooth usability and clean aesthetics, backed by verified merchant quality assurance.',
-  ];
-
   /**
    * Define the model's default state.
    *
@@ -53,11 +24,40 @@ class ProductFactory extends Factory
    */
   public function definition(): array
   {
+    $adjectives = [
+      ['Pro', 'pro'], ['Ultra', 'ultra'], ['Smart', 'smart'], ['Prime', 'prime'],
+      ['Elite', 'elite'], ['Air', 'air'], ['Max', 'max'], ['Neo', 'neo'],
+      ['Classic', 'classic'], ['Urban', 'urban'], ['Active', 'active'], ['Core', 'core'],
+      ['Studio', 'studio'], ['Flex', 'flex'], ['Aero', 'aero'], ['Apex', 'apex'],
+      ['Nova', 'nova'], ['Pulse', 'pulse'], ['Vibe', 'vibe'], ['Zen', 'zen'],
+      ['Luxe', 'luxe'], ['Swift', 'swift'], ['Edge', 'edge'], ['Pure', 'pure'],
+      ['Fusion', 'fusion'], ['Dynamic', 'dynamic'], ['Essential', 'essential'], ['Signature', 'signature'],
+      ['Compact', 'compact'], ['Turbo', 'turbo'],
+    ];
+
+    $nouns = [
+      ['Smartphone', 'smartphone'], ['Foldable Phone', 'foldable-phone'], ['Gaming Phone', 'gaming-phone'],
+      ['Laptop', 'laptop'], ['Ultrabook', 'ultrabook'], ['Gaming Laptop', 'gaming-laptop'],
+      ['Creator Laptop', 'creator-laptop'], ['2-in-1 Laptop', '2-in-1-laptop'], ['Tablet', 'tablet'],
+      ['Pro Tablet', 'pro-tablet'], ['GaN Charger', 'gan-charger'], ['Power Bank', 'power-bank'],
+      ['Wireless Charger', 'wireless-charger'], ['USB-C Hub', 'usb-c-hub'], ['Wireless Earbuds', 'wireless-earbuds'],
+      ['ANC Headphones', 'anc-headphones'], ['Laptop Stand', 'laptop-stand'], ['Laptop Sleeve', 'laptop-sleeve'],
+      ['Cooling Pad', 'cooling-pad'], ['Smartwatch', 'smartwatch'],
+    ];
+
+    $descriptions = [
+      'Engineered with durable materials for everyday reliability, modern ergonomics, and long-lasting performance.',
+      'Minimalist design built for comfort and versatility, carefully inspected to meet strict quality standards.',
+      'Lightweight, responsive, and crafted with precision finishing suitable for work, travel, or leisure.',
+      'High-efficiency construction combining contemporary styling with dependable daily functionality.',
+      'Designed for smooth usability and clean aesthetics, backed by verified merchant quality assurance.',
+    ];
+
     static::$sequence++;
     $seq  = static::$sequence;
     $now  = date('Y-m-d H:i:s');
-    $adj  = self::ADJECTIVES[array_rand(self::ADJECTIVES)];
-    $noun = self::NOUNS[array_rand(self::NOUNS)];
+    $adj  = $adjectives[array_rand($adjectives)];
+    $noun = $nouns[array_rand($nouns)];
     $tag  = getmypid() . '-' . $seq . '-' . mt_rand(100, 999);
 
     return [
@@ -66,7 +66,7 @@ class ProductFactory extends Factory
       'slug' => "{$adj[1]}-{$noun[1]}-{$tag}",
       'is_active' => ($seq % 20 !== 0) ? 1 : 0,
       'is_featured' => ($seq % 4 === 0) ? 1 : 0,
-      'description' => self::DESCRIPTIONS[array_rand(self::DESCRIPTIONS)],
+      'description' => $descriptions[array_rand($descriptions)],
       'brand_id' => fn() => Brand::inRandomOrder()->value('id_brand') ?? Brand::factory(),
       'category_id' => fn() => Category::inRandomOrder()->value('id_category') ?? Category::factory(),
       'store_id' => fn() => Store::inRandomOrder()->value('id_store') ?? Store::factory(),

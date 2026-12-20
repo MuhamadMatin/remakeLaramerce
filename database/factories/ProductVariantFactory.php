@@ -15,28 +15,6 @@ class ProductVariantFactory extends Factory
 
   protected static int $sequence = 0;
 
-  protected const COLORS = [
-    ['Midnight Black', 'midnight-black'],
-    ['Pearl White', 'pearl-white'],
-    ['Ocean Blue', 'ocean-blue'],
-    ['Space Gray', 'space-gray'],
-    ['Forest Green', 'forest-green'],
-    ['Sunset Orange', 'sunset-orange'],
-    ['Rose Gold', 'rose-gold'],
-    ['Graphite Silver', 'graphite-silver'],
-  ];
-
-  protected const SIZES = [
-    ['8GB / 128GB', '8gb-128gb'],
-    ['8GB / 256GB', '8gb-256gb'],
-    ['12GB / 256GB', '12gb-256gb'],
-    ['12GB / 512GB', '12gb-512gb'],
-    ['16GB / 512GB', '16gb-512gb'],
-    ['16GB / 1TB', '16gb-1tb'],
-    ['32GB / 1TB', '32gb-1tb'],
-    ['32GB / 2TB', '32gb-2tb'],
-  ];
-
   /**
    * Define the model's default state.
    *
@@ -44,11 +22,33 @@ class ProductVariantFactory extends Factory
    */
   public function definition(): array
   {
+    $colors = [
+      ['Midnight Black', 'midnight-black'],
+      ['Pearl White', 'pearl-white'],
+      ['Ocean Blue', 'ocean-blue'],
+      ['Space Gray', 'space-gray'],
+      ['Forest Green', 'forest-green'],
+      ['Sunset Orange', 'sunset-orange'],
+      ['Rose Gold', 'rose-gold'],
+      ['Graphite Silver', 'graphite-silver'],
+    ];
+
+    $sizes = [
+      ['8GB / 128GB', '8gb-128gb'],
+      ['8GB / 256GB', '8gb-256gb'],
+      ['12GB / 256GB', '12gb-256gb'],
+      ['12GB / 512GB', '12gb-512gb'],
+      ['16GB / 512GB', '16gb-512gb'],
+      ['16GB / 1TB', '16gb-1tb'],
+      ['32GB / 1TB', '32gb-1tb'],
+      ['32GB / 2TB', '32gb-2tb'],
+    ];
+
     static::$sequence++;
     $seq   = static::$sequence;
     $now   = date('Y-m-d H:i:s');
-    $color = self::COLORS[array_rand(self::COLORS)];
-    $size  = self::SIZES[array_rand(self::SIZES)];
+    $color = $colors[array_rand($colors)];
+    $size  = $sizes[array_rand($sizes)];
     $pid   = getmypid();
     $rand  = mt_rand(100, 999);
     $tag   = "{$pid}-{$seq}-{$rand}";

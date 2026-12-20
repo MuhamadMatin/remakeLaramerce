@@ -12,9 +12,6 @@ use Illuminate\Support\Str;
 
 class StaffSeeder extends Seeder
 {
-  public const TOTAL = 3020;
-  public const CHUNK = 1000;
-
   /**
    * Ensure the default staff account is assigned to an active store idempotently.
    */
@@ -65,8 +62,6 @@ class StaffSeeder extends Seeder
    */
   public function run(): void
   {
-    $started_at = microtime(true);
-
     if (! User::exists()) {
       $this->call(UserSeeder::class);
     }
@@ -84,13 +79,9 @@ class StaffSeeder extends Seeder
     DB::disableQueryLog();
 
     $existing_count = Staff::withTrashed()->count();
-    $remaining      = max(0, self::TOTAL - $existing_count);
+    $remaining      = max(0, 3020 - $existing_count);
 
     if ($remaining === 0) {
-      $elapsed = round(microtime(true) - $started_at, 2);
-      if ($this->command) {
-        $this->command->info(sprintf('StaffSeeder: already has %d rows in %.2fs.', $existing_count, $elapsed));
-      }
       return;
     }
 
@@ -177,7 +168,7 @@ class StaffSeeder extends Seeder
 
     if (! empty($rows)) {
       DB::transaction(function () use ($rows) {
-        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+        foreach (array_chunk($rows, 1000) as $chunk) {
           DB::table('staffs')->insert($chunk);
         }
       });
@@ -186,17 +177,12 @@ class StaffSeeder extends Seeder
     $staff_role_id    = Role::where('slug', 'staff')->value('id_role');
     $customer_role_id = Role::where('slug', 'customer')->value('id_role');
     if ($staff_role_id && $customer_role_id && ! empty($assigned_users)) {
-      foreach (array_chunk(array_keys($assigned_users), self::CHUNK) as $user_chunk) {
+      foreach (array_chunk(array_keys($assigned_users), 1000) as $user_chunk) {
         DB::table('users')
           ->whereIn('id_user', $user_chunk)
           ->where('role_id', $customer_role_id)
           ->update(['role_id' => $staff_role_id]);
       }
-    }
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf('StaffSeeder: inserted %d rows (total: %d) in %.2fs.', count($rows), Staff::count(), $elapsed));
     }
   }
 }

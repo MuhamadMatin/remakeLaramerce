@@ -12,10 +12,6 @@ use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
-  public const TOTAL   = 50000;
-  public const WORKERS = 4;
-  public const CHUNK   = 1000;
-
   /**
    * Ensure the 4 default system accounts (admin, owner, staff, customer) exist idempotently.
    */
@@ -110,8 +106,8 @@ class UserSeeder extends Seeder
         $tx_limit = min($i + 10000, $jumlah);
 
         DB::transaction(function () use ($i, $tx_limit, $customer_role_id, $password_hash) {
-          for ($j = $i; $j < $tx_limit; $j += self::CHUNK) {
-            $batch = min(self::CHUNK, $tx_limit - $j);
+          for ($j = $i; $j < $tx_limit; $j += 1000) {
+            $batch = min(1000, $tx_limit - $j);
             $rows  = User::factory($batch)->raw([
               'role_id'  => $customer_role_id,
               'password' => $password_hash,
@@ -169,13 +165,14 @@ class UserSeeder extends Seeder
       }
     }
 
-    $remaining     = max(0, self::TOTAL - 6);
+    $workers       = 4;
+    $remaining     = max(0, 50000 - 6);
     $password_hash = Hash::make('password');
-    $base          = intdiv($remaining, self::WORKERS);
-    $remainder     = $remaining % self::WORKERS;
+    $base          = intdiv($remaining, $workers);
+    $remainder     = $remaining % $workers;
     $tasks         = [];
 
-    for ($w = 0; $w < self::WORKERS; $w++) {
+    for ($w = 0; $w < $workers; $w++) {
       $jumlah = $base + ($w < $remainder ? 1 : 0);
       if ($jumlah > 0) {
         $tasks[] = static fn() => UserSeeder::seed_worker($jumlah, $customer_role_id, $password_hash);

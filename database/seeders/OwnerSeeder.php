@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\DB;
 
 class OwnerSeeder extends Seeder
 {
-  public const TOTAL = 16666;
-
   /**
    * Run the database seeds.
    */
@@ -32,7 +30,7 @@ class OwnerSeeder extends Seeder
     $rows       = [];
 
     DB::transaction(function () use ($chunk, $owner_user_id, $user_ids, $user_count, &$user_index, &$rows) {
-      for ($i = 0; $i < self::TOTAL; $i++) {
+      for ($i = 0; $i < 16666; $i++) {
         if ($i === 0 && $owner_user_id) {
           $user_id = $owner_user_id;
         } elseif ($user_count > 0) {

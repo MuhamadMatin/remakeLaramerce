@@ -4,8 +4,10 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoryCheckoutController;
 use App\Http\Controllers\Dashboard\BrandController;
 use App\Http\Controllers\Dashboard\CategoryController;
+use App\Http\Controllers\Dashboard\CheckoutController as DashboardCheckoutController;
 use App\Http\Controllers\Dashboard\HomeController;
 use App\Http\Controllers\Dashboard\PermissionController;
 use App\Http\Controllers\Dashboard\ProductController;
@@ -13,13 +15,16 @@ use App\Http\Controllers\Dashboard\ProductVariantController;
 use App\Http\Controllers\Dashboard\RoleController;
 use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\StaffController;
+use App\Http\Controllers\Dashboard\StoreController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DashboardController::class, 'home'])->name('index');
 
 Route::get('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login/store', [AuthController::class, 'storeLogin'])->name('login.store');
+Route::post('/login/store', [AuthController::class, 'storeLogin1'])->name('login.store');
+Route::get('/login2', [AuthController::class, 'login2'])->name('login2');
+Route::post('/login2/store', [AuthController::class, 'storeLogin2'])->name('login2.store');
 Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register/store', [AuthController::class, 'storeRegister'])->name('register.store');
 Route::get('/forgot-password', [AuthController::class, 'forgotPassword'])->name('forgot-password');
@@ -47,6 +52,15 @@ Route::prefix('checkout')->name('checkout.')->middleware('auth')->group(function
   Route::get('/', [CheckoutController::class, 'index'])->name('index');
   Route::post('/buy-now', [CheckoutController::class, 'buy_now'])->name('buyNow');
   Route::post('/store', [CheckoutController::class, 'store'])->name('store');
+
+  Route::prefix('history')->name('history.')->group(function () {
+    Route::get('/', [HistoryCheckoutController::class, 'index'])->name('index');
+    Route::get('/{checkout:id_checkout}', [HistoryCheckoutController::class, 'show'])->name('show');
+    Route::put('/{checkout:id_checkout}/confirm-delivery', [HistoryCheckoutController::class, 'confirm_delivery'])->name('confirmDelivery');
+    Route::put('/{checkout:id_checkout}/cancel', [HistoryCheckoutController::class, 'cancel'])->name('cancel');
+    Route::post('/{checkout:id_checkout}/buy-again', [HistoryCheckoutController::class, 'buy_again'])->name('buyAgain');
+  });
+
   Route::get('/{checkout}', [CheckoutController::class, 'show'])->name('show');
   Route::put('/{checkout}', [CheckoutController::class, 'update'])->name('update');
   Route::delete('/{checkout}', [CheckoutController::class, 'destroy'])->name('destroy');
@@ -62,6 +76,12 @@ Route::prefix('products')->name('products.')->group(function () {
 
 Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(function () {
   Route::get('/', [HomeController::class, 'index'])->middleware('permission:dashboard.view')->name('index');
+  Route::prefix('charts')->name('charts.')->middleware('permission:dashboard.view')->group(function () {
+    Route::get('/revenue', [HomeController::class, 'revenue_chart'])->name('revenue');
+    Route::get('/orders', [HomeController::class, 'order_chart'])->name('orders');
+    Route::get('/payments', [HomeController::class, 'payment_chart'])->name('payments');
+    Route::get('/items-sold', [HomeController::class, 'item_sold_chart'])->name('itemsSold');
+  });
   Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
   Route::get('/stores/search', [ProductController::class, 'search_stores'])->middleware('permission:products.view,products.create,products.update')->name('stores.search');
 
@@ -119,6 +139,19 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::delete('/bulk-hard-delete', [StaffController::class, 'bulk_hard_destroy'])->middleware('permission:staff.hard_delete')->name('bulkHardDelete');
   });
 
+  Route::prefix('stores')->name('stores.')->group(function () {
+    Route::get('/', [StoreController::class, 'index'])->middleware('permission:stores.view,stores.create,stores.update')->name('index');
+    Route::get('/search-owners', [StoreController::class, 'search_owners'])->middleware('permission:stores.create,stores.update')->name('searchOwners');
+    Route::get('/add', [StoreController::class, 'create'])->middleware('permission:stores.create')->name('create');
+    Route::post('/store', [StoreController::class, 'store'])->middleware('permission:stores.create')->name('store');
+    Route::get('/edit/{store:id_store}', [StoreController::class, 'edit'])->middleware('permission:stores.update')->name('edit');
+    Route::put('/update/{store:id_store}', [StoreController::class, 'update'])->middleware('permission:stores.update')->name('update');
+    Route::delete('/delete/{store:id_store}', [StoreController::class, 'destroy'])->middleware('permission:stores.delete')->name('delete');
+    Route::delete('/bulk-destroy', [StoreController::class, 'bulk_destroy'])->middleware('permission:stores.delete')->name('bulkDestroy');
+    Route::delete('/hard-delete/{store:id_store}', [StoreController::class, 'hard_destroy'])->withTrashed()->middleware('permission:stores.hard_delete')->name('hardDelete');
+    Route::delete('/bulk-hard-delete', [StoreController::class, 'bulk_hard_destroy'])->middleware('permission:stores.hard_delete')->name('bulkHardDelete');
+  });
+
   Route::prefix('roles')->name('roles.')->group(function () {
     Route::get('/', [RoleController::class, 'index'])->middleware('permission:roles.create,roles.update')->name('index');
     Route::get('/add', [RoleController::class, 'create'])->middleware('permission:roles.create')->name('create');
@@ -155,6 +188,22 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::put('/update/{category:slug}', [CategoryController::class, 'update'])->middleware('permission:categories.update')->name('update');
     Route::delete('/delete/{category:slug}', [CategoryController::class, 'destroy'])->middleware('permission:categories.delete')->name('delete');
     Route::delete('/bulk-destroy', [CategoryController::class, 'bulkDestroy'])->middleware('permission:categories.delete')->name('bulkDestroy');
+  });
+
+  Route::prefix('checkouts')->name('checkouts.')->middleware('role:admin,owner')->group(function () {
+    Route::get('/', [DashboardCheckoutController::class, 'index'])->middleware('permission:checkouts.view')->name('index');
+    Route::get('/search-users', [DashboardCheckoutController::class, 'search_users'])->middleware('permission:checkouts.create')->name('searchUsers');
+    Route::get('/users/{user:id_user}/addresses', [DashboardCheckoutController::class, 'user_addresses'])->middleware('permission:checkouts.create')->name('userAddresses');
+    Route::get('/search-variants', [DashboardCheckoutController::class, 'search_variants'])->middleware('permission:checkouts.create')->name('searchVariants');
+    Route::get('/add', [DashboardCheckoutController::class, 'create'])->middleware('permission:checkouts.create')->name('create');
+    Route::post('/store', [DashboardCheckoutController::class, 'store'])->middleware('permission:checkouts.create')->name('store');
+    Route::get('/detail/{checkout:id_checkout}', [DashboardCheckoutController::class, 'show'])->middleware('permission:checkouts.view')->name('show');
+    Route::get('/edit/{checkout:id_checkout}', [DashboardCheckoutController::class, 'edit'])->middleware('permission:checkouts.update')->name('edit');
+    Route::put('/update/{checkout:id_checkout}', [DashboardCheckoutController::class, 'update'])->middleware('permission:checkouts.update')->name('update');
+    Route::delete('/delete/{checkout:id_checkout}', [DashboardCheckoutController::class, 'destroy'])->middleware('role:admin')->name('delete');
+    Route::delete('/bulk-destroy', [DashboardCheckoutController::class, 'bulk_destroy'])->middleware('role:admin')->name('bulkDestroy');
+    Route::delete('/hard-delete/{checkout:id_checkout}', [DashboardCheckoutController::class, 'hard_destroy'])->withTrashed()->middleware('role:admin')->name('hardDelete');
+    Route::delete('/bulk-hard-delete', [DashboardCheckoutController::class, 'bulk_hard_destroy'])->middleware('role:admin')->name('bulkHardDelete');
   });
 
   Route::prefix('settings')->name('settings.')->group(function () {

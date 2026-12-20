@@ -9,16 +9,11 @@ use Illuminate\Support\Str;
 
 class ProductDiscountSeeder extends Seeder
 {
-  public const TOTAL = 3000;
-  public const CHUNK = 500;
-
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    $started_at = microtime(true);
-
     if (! Store::exists()) {
       $this->call(StoreSeeder::class);
     }
@@ -26,13 +21,9 @@ class ProductDiscountSeeder extends Seeder
     DB::disableQueryLog();
 
     $existing_count = ProductDiscount::withTrashed()->count();
-    $remaining      = max(0, self::TOTAL - $existing_count);
+    $remaining      = max(0, 3000 - $existing_count);
 
     if ($remaining === 0) {
-      $elapsed = round(microtime(true) - $started_at, 2);
-      if ($this->command) {
-        $this->command->info(sprintf('ProductDiscountSeeder: already has %d rows in %.2fs.', $existing_count, $elapsed));
-      }
       return;
     }
 
@@ -98,14 +89,9 @@ class ProductDiscountSeeder extends Seeder
     }
 
     DB::transaction(function () use ($rows) {
-      foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+      foreach (array_chunk($rows, 500) as $chunk) {
         DB::table('product_discounts')->insert($chunk);
       }
     });
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf('ProductDiscountSeeder: inserted %d rows (total: %d) in %.2fs.', count($rows), ProductDiscount::count(), $elapsed));
-    }
   }
 }

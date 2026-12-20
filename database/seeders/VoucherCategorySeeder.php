@@ -10,16 +10,11 @@ use Illuminate\Support\Str;
 
 class VoucherCategorySeeder extends Seeder
 {
-  public const MIN_TOTAL = 6500;
-  public const CHUNK     = 1000;
-
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    $started_at = microtime(true);
-
     if (! Voucher::exists()) {
       $this->call(VoucherSeeder::class);
     }
@@ -31,11 +26,7 @@ class VoucherCategorySeeder extends Seeder
     DB::disableQueryLog();
 
     $existing_count = VoucherCategory::withTrashed()->count();
-    if ($existing_count >= self::MIN_TOTAL) {
-      $elapsed = round(microtime(true) - $started_at, 2);
-      if ($this->command) {
-        $this->command->info(sprintf('VoucherCategorySeeder: already has %d rows in %.2fs.', $existing_count, $elapsed));
-      }
+    if ($existing_count >= 6500) {
       return;
     }
 
@@ -99,10 +90,10 @@ class VoucherCategorySeeder extends Seeder
       }
     }
 
-    // Pastikan total mencapai MIN_TOTAL (aman di atas batas minimum 5.000)
+    // Pastikan total mencapai 6500 (aman di atas batas minimum 5.000)
     $voucher_total = count($voucher_ids);
     $guard         = 0;
-    while (($existing_count + count($rows)) < self::MIN_TOTAL && $guard < 50000) {
+    while (($existing_count + count($rows)) < 6500 && $guard < 50000) {
       $guard++;
       $voucher_id  = $voucher_ids[$guard % $voucher_total];
       $category_id = $category_ids[mt_rand(0, $category_count - 1)];
@@ -126,15 +117,10 @@ class VoucherCategorySeeder extends Seeder
 
     if (! empty($rows)) {
       DB::transaction(function () use ($rows) {
-        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+        foreach (array_chunk($rows, 1000) as $chunk) {
           DB::table('voucher_categories')->insert($chunk);
         }
       });
-    }
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf('VoucherCategorySeeder: inserted %d rows (total: %d) in %.2fs.', count($rows), VoucherCategory::count(), $elapsed));
     }
   }
 }

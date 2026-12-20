@@ -10,16 +10,11 @@ use Illuminate\Support\Str;
 
 class DiscountProductVariantSeeder extends Seeder
 {
-  public const MIN_TOTAL = 8000;
-  public const CHUNK     = 1000;
-
   /**
    * Run the database seeds.
    */
   public function run(): void
   {
-    $started_at = microtime(true);
-
     if (! ProductDiscount::exists()) {
       $this->call(ProductDiscountSeeder::class);
     }
@@ -31,11 +26,7 @@ class DiscountProductVariantSeeder extends Seeder
     DB::disableQueryLog();
 
     $existing_count = DiscountProductVariant::withTrashed()->count();
-    if ($existing_count >= self::MIN_TOTAL) {
-      $elapsed = round(microtime(true) - $started_at, 2);
-      if ($this->command) {
-        $this->command->info(sprintf('DiscountProductVariantSeeder: already has %d rows in %.2fs.', $existing_count, $elapsed));
-      }
+    if ($existing_count >= 8000) {
       return;
     }
 
@@ -155,12 +146,12 @@ class DiscountProductVariantSeeder extends Seeder
       }
     }
 
-    // Pastikan total mencapai MIN_TOTAL (aman di atas batas minimum 5.000)
+    // Pastikan total mencapai 8000 (aman di atas batas minimum 5.000)
     $discount_list  = $discounts->values()->all();
     $discount_total = count($discount_list);
     $guard          = 0;
 
-    while (($existing_count + count($rows)) < self::MIN_TOTAL && $discount_total > 0 && $platform_count > 0 && $guard < 50000) {
+    while (($existing_count + count($rows)) < 8000 && $discount_total > 0 && $platform_count > 0 && $guard < 50000) {
       $guard++;
       $discount   = $discount_list[$guard % $discount_total];
       $pool       = ($discount->store_id !== null && ! empty($variants_by_store[$discount->store_id]))
@@ -187,15 +178,10 @@ class DiscountProductVariantSeeder extends Seeder
 
     if (! empty($rows)) {
       DB::transaction(function () use ($rows) {
-        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+        foreach (array_chunk($rows, 1000) as $chunk) {
           DB::table('discount_product_variants')->insert($chunk);
         }
       });
-    }
-
-    $elapsed = round(microtime(true) - $started_at, 2);
-    if ($this->command) {
-      $this->command->info(sprintf('DiscountProductVariantSeeder: inserted %d rows (total: %d) in %.2fs.', count($rows), DiscountProductVariant::count(), $elapsed));
     }
   }
 }
