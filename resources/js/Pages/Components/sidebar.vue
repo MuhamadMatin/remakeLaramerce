@@ -253,8 +253,8 @@ const visibleNavigationGroups = computed(() => {
           visible: canAny(["categories.manage", "categories.view"]),
         },
         {
-          label: "Orders",
-          href: `${prefix}/orders`,
+          label: "Checkouts",
+          href: `${prefix}/checkouts`,
           icon: "lucide:shopping-bag",
           visible: can("checkouts.view"),
         },
@@ -294,12 +294,6 @@ const visibleNavigationGroups = computed(() => {
           href: `${prefix}/stores`,
           icon: "lucide:store",
           visible: canAny(["stores.create", "stores.update"]),
-        },
-        {
-          label: "Store Owner",
-          href: `${prefix}/owners`,
-          icon: "lucide:user-check",
-          visible: can("owners.manage"),
         },
       ],
     },
