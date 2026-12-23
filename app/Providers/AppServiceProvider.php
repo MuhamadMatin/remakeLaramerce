@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Policies\BrandPolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\CheckoutPolicy;
+use App\Policies\CustomerPolicy;
 use App\Policies\PermissionPolicy;
 use App\Policies\ProductPolicy;
 use App\Policies\ProductVariantPolicy;
@@ -63,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
     Gate::policy(Staff::class, StaffPolicy::class);
     Gate::policy(Store::class, StorePolicy::class);
     Gate::policy(Checkout::class, CheckoutPolicy::class);
+    Gate::policy('customer', CustomerPolicy::class);
   }
 
   /**
