@@ -87,6 +87,22 @@
             <Icon icon="akar-icons:home-alt1" class="w-6 h-6" />
           </Link>
 
+          <!-- Checkout history -->
+          <Link
+            v-if="authUser"
+            href="/checkout/history"
+            aria-label="Checkout History"
+            title="Checkout History"
+            class="transition-colors inline-flex items-center justify-center p-1"
+            :class="
+              $page.url.startsWith('/checkout/history')
+                ? 'text-gray-900 font-semibold'
+                : 'text-gray-700 hover:text-gray-900'
+            "
+          >
+            <Icon icon="lucide:receipt-text" class="w-6 h-6" />
+          </Link>
+
           <!-- Cart -->
           <Link
             href="/cart"
