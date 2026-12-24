@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Dashboard;
 
+use App\Helpers\DiscountHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
@@ -194,22 +195,65 @@ class ProductController extends Controller
       $products->getCollection()->loadCount('variants');
     }
 
-    // Muat foto utama varian aktif pertama untuk 10 produk halaman aktif
+    // Muat varian aktif, foto utama, dan diskon aktif pada produk halaman aktif
+    $now = now();
     $products->getCollection()->load([
-      'variants' => function ($variant_query) {
+      'variants' => function ($variant_query) use ($now) {
         $variant_query->select(['id_product_variant', 'product_id', 'price', 'is_variant_active'])
           ->where('is_variant_active', true)
           ->orderBy('price', 'asc')
-          ->limit(1)
           ->with([
             'images' => function ($image_query) {
               $image_query->select(['id_product_image', 'product_variant_id', 'image_path', 'is_primary'])
                 ->where('is_primary', true)
                 ->limit(1);
             },
+            'discount_product_variants:id_discount_product_variant,product_variant_id,product_discount_id',
+            'discount_product_variants.product_discount' => function ($discount_query) use ($now) {
+              $discount_query->select([
+                'id_product_discount', 'store_id', 'name',
+                'discount_type', 'discount_value', 'is_active',
+                'start_date', 'end_date', 'deleted_at',
+              ])
+                ->where('is_active', true)
+                ->where('start_date', '<=', $now)
+                ->where('end_date', '>=', $now);
+            },
           ]);
       },
     ]);
+
+    foreach ($products->getCollection() as $product_item) {
+      $best_discount_summary = null;
+      $display_variant       = null;
+
+      foreach ($product_item->variants as $variant) {
+        if ($display_variant === null || ($display_variant->images->isEmpty() && $variant->images->isNotEmpty())) {
+          $display_variant = $variant;
+        }
+
+        $variant->setRelation('product', $product_item);
+        $pricing = DiscountHelper::resolve_variant_discount($variant, $now);
+        $variant->unsetRelation('product');
+        $variant->unsetRelation('discount_product_variants');
+
+        if ($pricing['discount_amount'] > 0 && $pricing['active_discount'] !== null) {
+          if (
+            $best_discount_summary === null
+            || $pricing['discount_amount'] > $best_discount_summary['discount_amount']
+          ) {
+            $best_discount_summary = [
+              'discount_type'   => $pricing['active_discount']['discount_type'],
+              'discount_value'  => $pricing['active_discount']['discount_value'],
+              'discount_amount' => $pricing['discount_amount'],
+            ];
+          }
+        }
+      }
+
+      $product_item->setAttribute('active_discount_summary', $best_discount_summary);
+      $product_item->setRelation('variants', $display_variant ? collect([$display_variant]) : collect());
+    }
 
     $default_filters = [
       'search'          => '',

@@ -221,6 +221,22 @@
             </span>
           </template>
 
+          <!-- Discount cell -->
+          <template #cell-discount="{ row }">
+            <span
+              v-if="row.active_discount_summary"
+              class="inline-flex items-center rounded bg-red-500 px-2 py-0.5 text-xs font-semibold text-white"
+            >
+              {{
+                formatDiscountBadge(
+                  row.active_discount_summary,
+                  row.active_discount_summary.discount_amount,
+                )
+              }}
+            </span>
+            <Badge v-else label="None" variant="default" />
+          </template>
+
           <!-- Status cell -->
           <template #cell-is_active="{ value }">
             <Badge
@@ -250,6 +266,7 @@ import DashboardLayout from "../../Layouts/Dashboard/dashboard.vue";
 import DataTable from "../../Components/datatables.vue";
 import Button from "../../Components/button.vue";
 import Badge from "../../Components/badge.vue";
+import { formatDiscountBadge } from "../../../formatCurrency.js";
 import { usePermission } from "../../../usePermission.js";
 
 // Props
@@ -363,6 +380,12 @@ const columns = computed(() => {
     { key: "brand", label: "Brand", data: "brand.name" },
     { key: "store", label: "Store", data: "store.name" },
     { key: "variants_count", label: "Variants", data: "variants_count" },
+    {
+      key: "discount",
+      label: "Discount",
+      data: "active_discount_summary",
+      sortable: false,
+    },
     { key: "is_active", label: "Status", data: "is_active" },
     { key: "is_featured", label: "Featured", data: "is_featured" },
   ];

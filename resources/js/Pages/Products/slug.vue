@@ -82,13 +82,24 @@
             </h1>
 
             <!-- Price -->
-            <div class="mb-4 flex items-baseline gap-3">
-              <span
-                v-if="hasPrice"
-                class="text-2xl font-bold text-gray-900 md:text-3xl"
-              >
-                {{ formatCurrency(selectedVariant.price) }}
-              </span>
+            <div class="mb-4 flex flex-wrap items-center gap-2.5">
+              <template v-if="hasPrice">
+                <span class="text-2xl font-bold text-gray-900 md:text-3xl">
+                  {{ formatCurrency(finalPrice) }}
+                </span>
+                <span
+                  v-if="hasDiscount"
+                  class="text-base text-gray-400 line-through md:text-lg"
+                >
+                  {{ formatCurrency(basePrice) }}
+                </span>
+                <span
+                  v-if="hasDiscount"
+                  class="rounded bg-red-500 px-2 py-0.5 text-xs font-bold text-white md:text-sm"
+                >
+                  {{ discountBadgeLabel }}
+                </span>
+              </template>
               <span
                 v-else
                 class="text-lg font-medium text-gray-400 md:text-xl"
@@ -329,7 +340,7 @@ import Footer from "../Components/footer.vue";
 import Breadcrumb from "../Components/breadcrumb.vue";
 import Card from "../Components/card.vue";
 import { useCart } from "../../useCart.js";
-import { formatCurrency } from "../../formatCurrency.js";
+import { formatCurrency, formatDiscountBadge } from "../../formatCurrency.js";
 import { resolveImageUrl } from "../../resolveImageUrl.js";
 
 const { addToCart: handleAddToCart } = useCart();
@@ -402,6 +413,37 @@ const hasPrice = computed(() => {
   return (
     selectedVariant.value?.price !== null &&
     selectedVariant.value?.price !== undefined
+  );
+});
+
+const discountAmount = computed(() => {
+  return Number(selectedVariant.value?.discount_amount ?? 0);
+});
+
+const activeDiscount = computed(() => {
+  return selectedVariant.value?.active_discount ?? null;
+});
+
+const hasDiscount = computed(() => {
+  return discountAmount.value > 0 && Boolean(activeDiscount.value);
+});
+
+const discountBadgeLabel = computed(() => {
+  if (!hasDiscount.value) {
+    return "";
+  }
+  return formatDiscountBadge(activeDiscount.value, discountAmount.value);
+});
+
+const basePrice = computed(() => {
+  return Number(
+    selectedVariant.value?.base_price ?? selectedVariant.value?.price ?? 0,
+  );
+});
+
+const finalPrice = computed(() => {
+  return Number(
+    selectedVariant.value?.final_price ?? selectedVariant.value?.price ?? 0,
   );
 });
 

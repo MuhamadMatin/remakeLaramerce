@@ -520,7 +520,7 @@ import Swal from "sweetalert2";
 import Navbar from "./Components/navbar.vue";
 import Footer from "./Components/footer.vue";
 import { useCart } from "../useCart.js";
-import { formatCurrency } from "../formatCurrency.js";
+import { formatCurrency, formatDiscountBadge } from "../formatCurrency.js";
 import { resolveImageUrl } from "../resolveImageUrl.js";
 
 // Props
@@ -693,13 +693,6 @@ function formatVariantDetails(item: any) {
   if (item.size) parts.push(`Size: ${item.size}`);
   if (parts.length > 0) return parts.join(" · ");
   return item.variantName ? `Variant: ${item.variantName}` : "";
-}
-
-function formatDiscountBadge(discount: any, unitAmount: number) {
-  if (discount?.discount_type === "percentage") {
-    return `-${Number(discount.discount_value)}%`;
-  }
-  return `-${formatCurrency(unitAmount)}`;
 }
 
 function paymentIcon(methodId: string) {
