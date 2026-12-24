@@ -1,29 +1,29 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
       <!-- Main -->
       <main class="flex-1 w-full min-w-0 p-4 md:p-6 lg:p-8 flex flex-col gap-6">
         <!-- Breadcrumb -->
-        <nav class="flex flex-wrap items-center gap-2 text-xs text-gray-500 md:text-sm">
+        <nav class="flex flex-wrap items-center gap-2 text-xs text-ink-muted md:text-sm">
           <Link
             href="/dashboard/products"
-            class="hover:text-gray-900 transition-colors"
+            class="hover:text-ink transition-colors"
           >
             Products
           </Link>
-          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
+          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-ink-subtle" />
           <Link
             :href="`/dashboard/products/edit/${product.slug}`"
-            class="hover:text-gray-900 transition-colors truncate max-w-xs"
+            class="hover:text-ink transition-colors truncate max-w-xs"
           >
             {{ product.name }}
           </Link>
-          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
-          <p class="text-gray-700 font-medium">Variants</p>
+          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-ink-subtle" />
+          <p class="text-ink-label font-medium">Variants</p>
         </nav>
 
         <!-- Header -->
@@ -32,19 +32,19 @@
         >
           <div class="flex flex-col gap-1">
             <h1
-              class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+              class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
             >
               Variants — {{ product.name }}
             </h1>
-            <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 md:text-sm">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted md:text-sm">
               <span v-if="product.category?.name">
-                Category: <strong class="text-gray-700">{{ product.category.name }}</strong>
+                Category: <strong class="text-ink-label">{{ product.category.name }}</strong>
               </span>
               <span v-if="product.brand?.name">
-                • Brand: <strong class="text-gray-700">{{ product.brand.name }}</strong>
+                • Brand: <strong class="text-ink-label">{{ product.brand.name }}</strong>
               </span>
               <span v-if="product.store?.name">
-                • Store: <strong class="text-gray-700">{{ product.store.name }}</strong>
+                • Store: <strong class="text-ink-label">{{ product.store.name }}</strong>
               </span>
             </div>
           </div>
@@ -96,14 +96,14 @@
           <template #filters="{ form }">
             <div class="space-y-1.5">
               <label
-                class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
                 Status
               </label>
               <div class="relative">
                 <select
                   v-model="form.is_variant_active"
-                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                 >
                   <option value="">All</option>
                   <option value="1">Active</option>
@@ -111,7 +111,7 @@
                 </select>
                 <Icon
                   icon="lucide:chevron-down"
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                 />
               </div>
             </div>
@@ -119,7 +119,7 @@
 
           <!-- Price cell -->
           <template #cell-price="{ value }">
-            <span class="font-medium text-gray-900">
+            <span class="font-medium text-ink">
               {{ formatCurrency(value) }}
             </span>
           </template>
@@ -128,7 +128,7 @@
           <template #cell-stock="{ value }">
             <span
               class="font-medium"
-              :class="Number(value) <= 0 ? 'text-rose-600' : 'text-gray-700'"
+              :class="Number(value) <= 0 ? 'text-danger' : 'text-ink-label'"
             >
               {{ value ?? 0 }}
             </span>

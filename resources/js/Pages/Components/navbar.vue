@@ -1,14 +1,14 @@
 <template>
   <!-- Navbar -->
-  <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+  <header class="bg-surface border-b border-strong sticky top-0 z-50 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
       <div
         class="flex flex-wrap items-center gap-y-2 py-2 md:flex-nowrap md:h-16"
       >
         <!-- Logo -->
         <Link href="/" class="flex-shrink-0 flex items-center gap-2 order-1">
-          <Icon icon="lucide:store" class="w-8 h-8 text-gray-900" />
-          <p class="text-gray-900 font-bold text-lg md:text-xl tracking-tight">
+          <Icon icon="lucide:store" class="w-8 h-8 text-ink" />
+          <p class="text-ink font-bold text-lg md:text-xl tracking-tight">
             Store
           </p>
         </Link>
@@ -19,10 +19,10 @@
             type="text"
             v-model="searchInput"
             placeholder="Search products..."
-            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent bg-gray-50"
+            class="w-full pl-10 pr-4 py-2 border border-input rounded-md text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent bg-input"
             @input="handleSearch"
           />
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle">
             <Icon icon="lucide:search" class="w-4 h-4" />
           </span>
         </div>
@@ -31,6 +31,17 @@
         <div
           class="w-fit flex items-center gap-3 md:gap-4 ml-auto order-2 md:order-3"
         >
+          <!-- Theme switcher -->
+          <button
+            type="button"
+            @click="cycleTheme"
+            :aria-label="`Theme: ${currentThemeOption.label} (switch to ${nextThemeOption.label})`"
+            :title="`Theme: ${currentThemeOption.label} (click for ${nextThemeOption.label})`"
+            class="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-label hover:text-ink hover:bg-hover transition-colors cursor-pointer"
+          >
+            <Icon :icon="currentThemeOption.icon" class="w-5 h-5" />
+          </button>
+
           <!-- Guest login -->
           <Link
             v-if="!authUser"
@@ -39,8 +50,8 @@
             class="text-sm font-medium transition-colors inline-flex items-center justify-center p-1"
             :class="
               $page.url.startsWith('/login')
-                ? 'text-gray-900 font-semibold'
-                : 'text-gray-700 hover:text-gray-900'
+                ? 'text-ink font-semibold'
+                : 'text-ink-label hover:text-ink'
             "
           >
             <Icon icon="carbon:login" class="w-6 h-6" />
@@ -54,8 +65,8 @@
               class="text-sm font-medium transition-colors inline-flex items-center justify-center p-1"
               :class="
                 $page.url.startsWith('/dashboard/profile')
-                  ? 'text-gray-900 font-semibold'
-                  : 'text-gray-700 hover:text-gray-900'
+                  ? 'text-ink font-semibold'
+                  : 'text-ink-label hover:text-ink'
               "
             >
               <Icon icon="lucide:user" class="w-6 h-6" />
@@ -66,7 +77,7 @@
               method="post"
               as="button"
               aria-label="Sign out"
-              class="inline-flex items-center justify-center p-1.5 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+              class="inline-flex items-center justify-center p-1.5 rounded-lg text-ink-muted hover:text-danger hover:bg-danger-surface transition-colors cursor-pointer"
             >
               <Icon icon="lucide:log-out" class="w-5 h-5" />
             </Link>
@@ -80,8 +91,8 @@
             class="text-sm font-medium transition-colors inline-flex items-center justify-center p-1"
             :class="
               $page.url.startsWith('/dashboard')
-                ? 'text-gray-900 font-semibold'
-                : 'text-gray-700 hover:text-gray-900'
+                ? 'text-ink font-semibold'
+                : 'text-ink-label hover:text-ink'
             "
           >
             <Icon icon="akar-icons:home-alt1" class="w-6 h-6" />
@@ -96,8 +107,8 @@
             class="transition-colors inline-flex items-center justify-center p-1"
             :class="
               $page.url.startsWith('/checkout/history')
-                ? 'text-gray-900 font-semibold'
-                : 'text-gray-700 hover:text-gray-900'
+                ? 'text-ink font-semibold'
+                : 'text-ink-label hover:text-ink'
             "
           >
             <Icon icon="lucide:receipt-text" class="w-6 h-6" />
@@ -110,14 +121,14 @@
             class="relative transition-colors inline-flex items-center justify-center p-1"
             :class="
               $page.url.startsWith('/cart')
-                ? 'text-gray-900 font-semibold'
-                : 'text-gray-700 hover:text-gray-900'
+                ? 'text-ink font-semibold'
+                : 'text-ink-label hover:text-ink'
             "
           >
             <Icon icon="lucide:shopping-cart" class="w-6 h-6" />
             <p
               v-if="cartCount > 0"
-              class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold"
+              class="absolute -top-1 -right-1 bg-danger-solid text-danger-ink text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold"
             >
               {{ cartCount }}
             </p>
@@ -136,10 +147,12 @@ import debounce from "../../debounce.js";
 import { searchProducts } from "../../useSearch.js";
 import { useCart } from "../../useCart.js";
 import { usePermission } from "../../usePermission.js";
+import { useTheme } from "../../useTheme.js";
 
 // State
 const { cartCount, syncCart } = useCart();
 const { authUser, isCustomer } = usePermission();
+const { currentThemeOption, nextThemeOption, cycleTheme } = useTheme();
 const searchInput = ref("");
 
 // Lifecycle

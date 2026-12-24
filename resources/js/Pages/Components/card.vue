@@ -1,10 +1,10 @@
 <template>
   <div
-    class="flex flex-col overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
+    class="flex flex-col overflow-hidden rounded-lg border border-subtle bg-surface shadow-sm transition-shadow duration-200 hover:shadow-md"
   >
     <!-- Image -->
     <div
-      class="relative flex h-48 w-full items-center justify-center overflow-hidden bg-gray-100"
+      class="relative flex h-48 w-full items-center justify-center overflow-hidden border-b border-subtle bg-elevated"
     >
       <img
         v-if="primaryImage && !imageError"
@@ -15,9 +15,9 @@
       />
       <div
         v-else
-        class="flex flex-col items-center justify-center gap-1 text-gray-400"
+        class="flex flex-col items-center justify-center gap-1 text-ink-subtle"
       >
-        <Icon icon="lucide:package" class="h-10 w-10 text-gray-300" />
+        <Icon icon="lucide:package" class="h-10 w-10 text-ink-subtle" />
         <p class="text-xs">No Image</p>
       </div>
 
@@ -40,7 +40,7 @@
       <!-- Stock -->
       <div v-if="!inStock" class="absolute top-2 right-2">
         <p
-          class="rounded bg-gray-800 px-2 py-1 text-xs font-semibold text-white"
+          class="rounded bg-overlay px-2 py-1 text-xs font-semibold text-overlay-ink"
         >
           Out of Stock
         </p>
@@ -49,13 +49,13 @@
 
     <!-- Info -->
     <div class="flex flex-1 flex-col p-3 md:p-4">
-      <p class="mb-1 text-xs text-gray-500">
+      <p class="mb-1 text-xs text-ink-muted">
         {{ product.category?.name ?? "Uncategorized" }}
       </p>
 
       <Link
         :href="`/products/${product.slug}`"
-        class="mb-2 text-sm leading-snug font-semibold text-gray-900 transition-colors hover:text-gray-700 md:text-base"
+        class="mb-2 text-sm leading-snug font-semibold text-ink transition-colors hover:text-ink-label md:text-base"
       >
         {{ product.name }}
       </Link>
@@ -68,13 +68,13 @@
             :key="star"
             class="text-sm"
             :class="
-              star <= product.rating ? 'text-yellow-400' : 'text-gray-300'
+              star <= product.rating ? 'text-highlight' : 'text-ink-subtle'
             "
           >
             ★
           </span>
         </div>
-        <p v-if="product.reviewCount" class="text-xs text-gray-500">
+        <p v-if="product.reviewCount" class="text-xs text-ink-muted">
           ({{ product.reviewCount }})
         </p>
       </div>
@@ -98,14 +98,14 @@
       <button
         v-if="inStock"
         @click="$emit('addToCart', product)"
-        class="w-full cursor-pointer rounded bg-gray-900 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-gray-700 active:bg-black md:py-2.5"
+        class="w-full cursor-pointer rounded bg-primary py-2 text-sm font-semibold text-primary-ink transition-colors duration-150 hover:bg-primary-hover active:bg-primary-active md:py-2.5"
       >
         Add to Cart
       </button>
       <button
         v-else
         disabled
-        class="w-full cursor-not-allowed rounded bg-gray-200 py-2 text-sm font-semibold text-gray-500 md:py-2.5"
+        class="w-full cursor-not-allowed rounded bg-disabled py-2 text-sm font-semibold text-ink-muted md:py-2.5"
       >
         Out of Stock
       </button>

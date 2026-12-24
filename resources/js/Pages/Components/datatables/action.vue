@@ -2,13 +2,13 @@
   <!-- Actions cell -->
   <td
     class="sticky right-0 z-10 whitespace-nowrap px-3 py-3 text-right transition-colors shadow-2xs md:px-4 md:py-3.5 lg:px-6 lg:py-4"
-    :class="isSelected ? 'bg-gray-50' : 'bg-white group-hover:bg-gray-50/70'"
+    :class="isSelected ? 'bg-elevated' : 'bg-surface group-hover:bg-hover'"
   >
     <!-- Mobile dropdown -->
     <div ref="menuWrapperRef" class="relative inline-block text-left md:hidden">
       <button
         type="button"
-        class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 cursor-pointer"
+        class="rounded-lg p-2 text-ink-subtle transition hover:bg-elevated hover:text-ink-secondary cursor-pointer"
         aria-label="Row actions"
         @click="emit('toggle-menu')"
       >
@@ -25,13 +25,13 @@
       >
         <div
           v-show="isMenuOpen"
-          class="absolute right-0 z-30 mt-1 w-48 origin-top-right rounded-xl bg-gray-900 p-1.5 shadow-2xl ring-1 ring-white/10"
+          class="absolute right-0 z-30 mt-1 w-48 origin-top-right rounded-xl border border-strong bg-surface p-1.5 shadow-2xl"
         >
           <slot name="row-actions-mobile" :row="row">
             <Link
               v-if="editResolved.url"
               :href="editResolved.url"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-green-400 whitespace-nowrap transition-colors hover:bg-green-400/10 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-success whitespace-nowrap transition-colors hover:bg-success-surface cursor-pointer"
               @click="handleEditClick"
             >
               <Icon icon="lucide:pencil" class="h-4 w-4" />
@@ -40,7 +40,7 @@
             <button
               v-if="resetPasswordResolved.url"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-amber-400 whitespace-nowrap transition-colors hover:bg-amber-400/10 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-warning whitespace-nowrap transition-colors hover:bg-warning-surface cursor-pointer"
               @click="handleResetPassword"
             >
               <Icon icon="lucide:key-round" class="h-4 w-4" />
@@ -49,7 +49,7 @@
             <button
               v-if="deleteResolved.url"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-red-400 whitespace-nowrap transition-colors hover:bg-red-400/10 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-danger whitespace-nowrap transition-colors hover:bg-danger-surface cursor-pointer"
               @click="handleDelete"
             >
               <Icon icon="lucide:trash-2" class="h-4 w-4" />
@@ -58,7 +58,7 @@
             <button
               v-if="canHardDelete"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-rose-400 whitespace-nowrap transition-colors hover:bg-rose-500/20 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface cursor-pointer"
               @click="handleHardDelete"
             >
               <Icon icon="lucide:shield-x" class="h-4 w-4" />
@@ -75,7 +75,7 @@
         <Link
           v-if="editResolved.url"
           :href="editResolved.url"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 whitespace-nowrap transition hover:bg-gray-100 hover:text-gray-900"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-secondary whitespace-nowrap transition hover:bg-elevated hover:text-ink"
           title="Edit"
           @click="handleEditClick"
         >
@@ -85,7 +85,7 @@
         <button
           v-if="resetPasswordResolved.url"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-amber-600 whitespace-nowrap transition hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-warning whitespace-nowrap transition hover:bg-warning-surface cursor-pointer"
           title="Reset Password"
           @click="handleResetPassword"
         >
@@ -95,7 +95,7 @@
         <button
           v-if="deleteResolved.url"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-500 whitespace-nowrap transition hover:bg-red-50 hover:text-red-700 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger whitespace-nowrap transition hover:bg-danger-surface cursor-pointer"
           title="Delete"
           @click="handleDelete"
         >
@@ -105,7 +105,7 @@
         <button
           v-if="canHardDelete"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-red-600 whitespace-nowrap transition hover:bg-red-100 hover:text-red-800 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-hard-danger whitespace-nowrap transition hover:bg-hard-danger-surface cursor-pointer"
           title="Hard Delete (Permanen)"
           @click="handleHardDelete"
         >

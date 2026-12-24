@@ -1,4 +1,4 @@
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 const storageKey = "laramerce_theme";
 const validThemes = ["light", "dark", "oled", "system"];
@@ -54,6 +54,22 @@ function applyTheme(preference) {
   }
 }
 
+// Computed
+const currentThemeOption = computed(() => {
+  return (
+    themeOptions.find((option) => option.value === themePreference.value) ??
+    themeOptions[3]
+  );
+});
+
+const nextThemeOption = computed(() => {
+  const currentIndex = themeOptions.findIndex(
+    (option) => option.value === themePreference.value,
+  );
+  const nextIndex = (currentIndex + 1) % themeOptions.length;
+  return themeOptions[nextIndex];
+});
+
 // Actions
 export function setTheme(nextTheme) {
   if (!isValidTheme(nextTheme)) {
@@ -73,6 +89,25 @@ export function setTheme(nextTheme) {
   }
 
   applyTheme(nextTheme);
+}
+
+export function cycleTheme() {
+  const currentIndex = validThemes.indexOf(themePreference.value);
+  const nextIndex = (currentIndex + 1) % validThemes.length;
+  setTheme(validThemes[nextIndex]);
+}
+
+export function getThemeVar(variableName, fallback = "") {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return fallback;
+  }
+
+  const value = window
+    .getComputedStyle(document.documentElement)
+    .getPropertyValue(variableName)
+    .trim();
+
+  return value || fallback;
 }
 
 export function initTheme() {
@@ -110,7 +145,11 @@ export function useTheme() {
     themePreference,
     resolvedTheme,
     themeOptions,
+    currentThemeOption,
+    nextThemeOption,
     setTheme,
+    cycleTheme,
+    getThemeVar,
     initTheme,
   };
 }

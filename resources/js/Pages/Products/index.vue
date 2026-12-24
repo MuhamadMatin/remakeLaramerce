@@ -1,5 +1,5 @@
 <template>
-  <DashboardLayout class="min-h-screen bg-gray-50 font-sans">
+  <DashboardLayout class="min-h-screen bg-canvas font-sans">
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
       <div class="flex flex-col lg:flex-row lg:gap-8 lg:items-start">
         <!-- Sidebar -->
@@ -13,7 +13,7 @@
             />
             <p
               @click="clearAllFilterSearch()"
-              class="text-sm font-medium text-gray-900 hover:text-gray-700 hover:underline transition-colors cursor-pointer"
+              class="text-sm font-medium text-ink hover:text-ink-secondary hover:underline transition-colors cursor-pointer"
             >
               Clear
             </p>
@@ -21,15 +21,15 @@
 
           <!-- Mobile toggle button -->
           <button
-            class="lg:hidden w-full flex items-center justify-between bg-white border border-gray-200 rounded-lg px-4 py-3 mb-3 shadow-sm"
+            class="lg:hidden w-full flex items-center justify-between bg-surface border border-strong rounded-lg px-4 py-3 mb-3 shadow-sm"
             @click="showCategoryFilter = !showCategoryFilter"
           >
-            <span class="font-semibold text-sm text-gray-900">Filter</span>
+            <span class="font-semibold text-sm text-heading">Filter</span>
             <Icon
               :icon="
                 showCategoryFilter ? 'lucide:chevron-up' : 'lucide:chevron-down'
               "
-              class="w-4 h-4 text-gray-500"
+              class="w-4 h-4 text-ink-muted"
             />
           </button>
 
@@ -92,13 +92,13 @@
 
           <!-- Category -->
           <div
-            class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden"
+            class="bg-surface border border-strong rounded-lg shadow-sm overflow-hidden"
             :class="showCategoryFilter ? 'block' : 'hidden lg:block'"
           >
             <button
               type="button"
-              class="w-full px-4 py-3 flex items-center justify-between font-bold text-sm text-gray-900 hover:bg-gray-50 transition-colors hover:cursor-pointer"
-              :class="{ 'border-b border-gray-100': isCategoryOpen }"
+              class="w-full px-4 py-3 flex items-center justify-between font-bold text-sm text-heading hover:bg-hover transition-colors hover:cursor-pointer"
+              :class="{ 'border-b border-subtle': isCategoryOpen }"
               @click="isCategoryOpen = !isCategoryOpen"
             >
               <p>Categories</p>
@@ -106,18 +106,18 @@
                 :icon="
                   isCategoryOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'
                 "
-                class="w-4 h-4 text-gray-500"
+                class="w-4 h-4 text-ink-muted"
               />
             </button>
             <ul v-show="isCategoryOpen" class="py-2">
               <li>
                 <span
                   @click="categoryFilter('')"
-                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between text-gray-600 hover:text-gray-900"
+                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-hover hover:cursor-pointer flex items-center justify-between hover:text-heading"
                   :class="
                     selectedCategory === ''
-                      ? 'bg-gray-100 text-gray-900 font-semibold'
-                      : 'text-gray-600'
+                      ? 'bg-elevated text-heading font-semibold'
+                      : 'text-ink-secondary'
                   "
                 >
                   <p>All Categories</p>
@@ -126,15 +126,15 @@
               <li v-for="category in categories" :key="category.id_category">
                 <span
                   @click="categoryFilter(category.slug)"
-                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between hover:text-gray-900"
+                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-hover hover:cursor-pointer flex items-center justify-between hover:text-heading"
                   :class="
                     selectedCategory === category.slug
-                      ? 'bg-gray-100 text-gray-900 font-semibold'
-                      : 'text-gray-600'
+                      ? 'bg-elevated text-heading font-semibold'
+                      : 'text-ink-secondary'
                   "
                 >
                   <p class="truncate">{{ category.name }}</p>
-                  <p class="text-gray-400 text-xs ml-1">
+                  <p class="text-ink-subtle text-xs ml-1">
                     ({{ category.products_count }})
                   </p>
                 </span>
@@ -144,13 +144,13 @@
 
           <!-- Brand -->
           <div
-            class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden mt-6"
+            class="bg-surface border border-strong rounded-lg shadow-sm overflow-hidden mt-6"
             :class="showCategoryFilter ? 'block' : 'hidden lg:block'"
           >
             <button
               type="button"
-              class="w-full px-4 py-3 flex items-center justify-between font-bold text-sm text-gray-900 hover:bg-gray-50 transition-colors hover:cursor-pointer"
-              :class="{ 'border-b border-gray-100': isBrandOpen }"
+              class="w-full px-4 py-3 flex items-center justify-between font-bold text-sm text-heading hover:bg-hover transition-colors hover:cursor-pointer"
+              :class="{ 'border-b border-subtle': isBrandOpen }"
               @click="isBrandOpen = !isBrandOpen"
             >
               <p>Brands</p>
@@ -158,7 +158,7 @@
                 :icon="
                   isBrandOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'
                 "
-                class="w-4 h-4 text-gray-500"
+                class="w-4 h-4 text-ink-muted"
               />
             </button>
 
@@ -166,11 +166,11 @@
               <li>
                 <span
                   @click="brandFilter('')"
-                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between text-gray-600 hover:text-gray-900"
+                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-hover hover:cursor-pointer flex items-center justify-between hover:text-heading"
                   :class="
                     selectedBrand === ''
-                      ? 'bg-gray-100 text-gray-900 font-semibold'
-                      : 'text-gray-600'
+                      ? 'bg-elevated text-heading font-semibold'
+                      : 'text-ink-secondary'
                   "
                 >
                   <p>All Brands</p>
@@ -179,11 +179,11 @@
               <li v-for="brand in brands" :key="brand.id_brand">
                 <span
                   @click="brandFilter(brand.slug)"
-                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between hover:text-gray-900"
+                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-hover hover:cursor-pointer flex items-center justify-between hover:text-heading"
                   :class="
                     selectedBrand === brand.slug
-                      ? 'bg-gray-100 text-gray-900 font-semibold'
-                      : 'text-gray-600'
+                      ? 'bg-elevated text-heading font-semibold'
+                      : 'text-ink-secondary'
                   "
                 >
                   <p class="truncate">{{ brand.name }}</p>
@@ -194,13 +194,13 @@
 
           <!-- Sorting -->
           <div
-            class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden mt-6"
+            class="bg-surface border border-strong rounded-lg shadow-sm overflow-hidden mt-6"
             :class="showCategoryFilter ? 'block' : 'hidden lg:block'"
           >
             <button
               type="button"
-              class="w-full px-4 py-3 flex items-center justify-between font-bold text-sm text-gray-900 hover:bg-gray-50 transition-colors hover:cursor-pointer"
-              :class="{ 'border-b border-gray-100': isSortingOpen }"
+              class="w-full px-4 py-3 flex items-center justify-between font-bold text-sm text-heading hover:bg-hover transition-colors hover:cursor-pointer"
+              :class="{ 'border-b border-subtle': isSortingOpen }"
               @click="isSortingOpen = !isSortingOpen"
             >
               <p>Sorting By</p>
@@ -208,7 +208,7 @@
                 :icon="
                   isSortingOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'
                 "
-                class="w-4 h-4 text-gray-500"
+                class="w-4 h-4 text-ink-muted"
               />
             </button>
 
@@ -216,11 +216,11 @@
               <li v-for="sorting in sortArray" :key="sorting.value">
                 <span
                   @click="sortFilter(sorting.value)"
-                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-gray-50 hover:cursor-pointer flex items-center justify-between hover:text-gray-900"
+                  class="w-full text-left px-4 py-2 text-sm transition-colors hover:bg-hover hover:cursor-pointer flex items-center justify-between hover:text-heading"
                   :class="
                     selectedSort === sorting.value
-                      ? 'bg-gray-100 text-gray-900 font-semibold'
-                      : 'text-gray-600'
+                      ? 'bg-elevated text-heading font-semibold'
+                      : 'text-ink-secondary'
                   "
                 >
                   <p class="truncate">{{ sorting.name }}</p>
@@ -236,10 +236,10 @@
             class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8"
           >
             <div>
-              <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
+              <h1 class="text-2xl sm:text-3xl font-bold text-heading">
                 All Products
               </h1>
-              <p class="text-sm text-gray-500 mt-1">
+              <p class="text-sm text-ink-muted mt-1">
                 Showing {{ products.data.length }} products
               </p>
             </div>
@@ -260,7 +260,7 @@
             <template #loading>
               <div class="flex justify-center items-center py-8">
                 <div
-                  class="w-8 h-8 border-4 border-gray-300 border-t-gray-900 rounded-full animate-spin"
+                  class="w-8 h-8 border-4 border-strong border-t-primary rounded-full animate-spin"
                 />
               </div>
             </template>
@@ -269,11 +269,11 @@
             <template #next="{ loading, hasMore }">
               <div v-if="loading" class="flex justify-center items-center py-8">
                 <div
-                  class="w-8 h-8 border-4 border-gray-300 border-t-gray-900 rounded-full animate-spin"
+                  class="w-8 h-8 border-4 border-strong border-t-primary rounded-full animate-spin"
                 />
               </div>
               <div v-else-if="!hasMore" class="text-center py-8">
-                <p class="text-gray-400 text-sm">All products loaded</p>
+                <p class="text-ink-subtle text-sm">All products loaded</p>
               </div>
             </template>
           </InfiniteScroll>
@@ -285,9 +285,9 @@
           >
             <Icon
               icon="lucide:package-search"
-              class="w-16 h-16 text-gray-300 mx-auto mb-4"
+              class="w-16 h-16 text-ink-subtle mx-auto mb-4"
             />
-            <p class="text-gray-500 text-lg font-medium">No products found</p>
+            <p class="text-ink-muted text-lg font-medium">No products found</p>
           </div>
         </div>
       </div>

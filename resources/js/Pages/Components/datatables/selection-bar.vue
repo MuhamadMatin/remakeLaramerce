@@ -2,23 +2,23 @@
   <!-- Selection bar -->
   <div
     v-if="selectedCount > 0"
-    class="flex flex-col gap-2 border-t border-gray-200/80 px-3.5 py-2.5 text-sm md:flex-row md:items-center md:justify-between md:px-4 md:py-3 lg:px-6"
+    class="flex flex-col gap-2 border-t border-strong px-3.5 py-2.5 text-sm md:flex-row md:items-center md:justify-between md:px-4 md:py-3 lg:px-6"
   >
-    <p class="font-medium text-gray-600">
+    <p class="font-medium text-ink-secondary">
       {{ selectedCount }} records selected
     </p>
 
     <div class="flex items-center gap-4">
       <button
         type="button"
-        class="font-medium text-gray-900 transition hover:text-gray-700 cursor-pointer"
+        class="font-medium text-ink transition hover:text-ink-label cursor-pointer"
         @click="emit('select-all')"
       >
         Select all {{ totalRows }}
       </button>
       <button
         type="button"
-        class="font-medium text-red-600 transition hover:text-red-700 cursor-pointer"
+        class="font-medium text-danger transition hover:opacity-80 cursor-pointer"
         @click="emit('clear-selection')"
       >
         Deselect all

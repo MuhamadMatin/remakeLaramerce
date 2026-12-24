@@ -1,12 +1,12 @@
 <template>
   <!-- Result counts -->
-  <span class="flex gap-1 text-xs text-gray-500 md:text-sm">
+  <span class="flex gap-1 text-xs text-ink-muted md:text-sm">
     Showing
-    <p class="font-medium text-gray-700">{{ safeFrom }}</p>
+    <p class="font-medium text-ink-label">{{ safeFrom }}</p>
     to
-    <p class="font-medium text-gray-700">{{ safeTo }}</p>
+    <p class="font-medium text-ink-label">{{ safeTo }}</p>
     of
-    <p class="font-medium text-gray-700">{{ safeTotal }}</p>
+    <p class="font-medium text-ink-label">{{ safeTotal }}</p>
     results
   </span>
 </template>

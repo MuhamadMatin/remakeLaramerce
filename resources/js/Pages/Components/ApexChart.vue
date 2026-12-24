@@ -68,8 +68,8 @@ watch(
     if (!chartInstance) return;
 
     const config = buildConfig();
-    chartInstance.updateOptions(config, false, true);
+    chartInstance.updateOptions(config, true, true);
   },
-  { deep: true }
+  { deep: true },
 );
 </script>

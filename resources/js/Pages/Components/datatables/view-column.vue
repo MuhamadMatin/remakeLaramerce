@@ -3,7 +3,7 @@
   <div ref="wrapperRef" class="relative shrink-0">
     <button
       type="button"
-      class="inline-flex items-center justify-center rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800 cursor-pointer"
+      class="inline-flex items-center justify-center rounded-lg p-2 text-ink-muted transition hover:bg-elevated hover:text-ink-strong cursor-pointer"
       title="Columns"
       @click="emit('toggle')"
     >
@@ -13,32 +13,32 @@
     <!-- Dropdown -->
     <div
       v-show="isOpen"
-      class="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-xl border border-gray-200 bg-white p-2 shadow-xl"
+      class="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-xl border border-strong bg-surface p-2 shadow-xl"
     >
       <p
-        class="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-gray-400"
+        class="px-2 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle"
       >
         Tampilkan Kolom
       </p>
       <label
         v-for="columnItem in toggleableColumns"
         :key="columnItem.key"
-        class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50"
+        class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-ink-label transition hover:bg-hover"
       >
         <input
           v-model="localVisibleKeys"
           type="checkbox"
           :value="columnItem.key"
-          class="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+          class="h-4 w-4 rounded border-input bg-input text-primary accent-primary focus:ring-focus"
         />
         {{ columnItem.label }}
       </label>
       <div
-        class="mt-2 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2"
+        class="mt-2 flex flex-wrap items-center justify-end gap-2 border-t border-subtle pt-2"
       >
         <button
           type="button"
-          class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50 hover:text-red-600 cursor-pointer"
+          class="rounded-lg border border-input bg-surface px-4 py-2 text-sm font-medium text-danger transition hover:bg-danger-surface cursor-pointer"
           @click="resetColumns"
         >
           Reset
@@ -46,7 +46,7 @@
         <button
           type="button"
           :disabled="localVisibleKeys.length === 0"
-          class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition enabled:hover:bg-gray-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink transition enabled:hover:bg-primary-hover disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           @click="applyColumns"
         >
           Apply

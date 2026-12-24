@@ -1,34 +1,34 @@
 <template>
   <nav id="breadcrumb" class="mb-4 sm:mb-6" aria-label="Breadcrumb">
     <ol
-      class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-gray-500"
+      class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-ink-muted"
     >
       <li
         v-for="(item, index) in items"
         :key="index"
         class="flex items-center gap-1.5"
       >
-        <!-- Link for non-last items with href -->
+        <!-- Link -->
         <Link
           v-if="item.href && index < items.length - 1"
           :href="item.href"
-          class="text-gray-500 hover:text-gray-900 transition-colors"
+          class="text-ink-muted hover:text-ink transition-colors"
         >
           {{ item.label }}
         </Link>
 
-        <!-- Current/Last item text -->
+        <!-- Current -->
         <p
           v-else
-          class="font-semibold text-gray-900 truncate max-w-xs sm:max-w-md"
+          class="font-semibold text-ink truncate max-w-xs sm:max-w-md"
         >
           {{ item.label }}
         </p>
 
-        <!-- Separator between items -->
+        <!-- Separator -->
         <p
           v-if="index < items.length - 1"
-          class="text-gray-400 select-none"
+          class="text-ink-subtle select-none"
           aria-hidden="true"
         >
           /

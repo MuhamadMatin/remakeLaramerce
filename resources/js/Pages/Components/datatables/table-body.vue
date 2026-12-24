@@ -1,7 +1,7 @@
 <template>
   <!-- Table body -->
   <tbody
-    class="divide-y divide-gray-100 bg-white"
+    class="divide-y divide-subtle bg-surface"
     :class="{ 'pointer-events-none': isTableLoading }"
   >
     <!-- Skeleton -->
@@ -14,14 +14,14 @@
           v-if="checkable"
           class="px-3 py-3 md:px-4 md:py-3.5 lg:px-6 lg:py-4"
         >
-          <div class="h-4 w-4 rounded bg-gray-200 animate-pulse" />
+          <div class="h-4 w-4 rounded bg-skeleton animate-pulse" />
         </td>
 
         <td
           v-if="showRowNumber"
           class="px-3 py-3 md:px-4 md:py-3.5 lg:px-6 lg:py-4"
         >
-          <div class="h-4 w-6 rounded bg-gray-200 animate-pulse" />
+          <div class="h-4 w-6 rounded bg-skeleton animate-pulse" />
         </td>
 
         <td
@@ -32,25 +32,25 @@
         >
           <div
             v-if="columnItem.type === 'image'"
-            class="aspect-square w-24 shrink-0 rounded-md bg-gray-200 animate-pulse"
+            class="aspect-square w-24 shrink-0 rounded-md bg-skeleton animate-pulse"
           />
           <div
             v-else
-            class="h-4 rounded bg-gray-200 animate-pulse"
+            class="h-4 rounded bg-skeleton animate-pulse"
             :class="skeletonBarWidth(columnIndex, skeletonIndex)"
           />
         </td>
 
         <td
           v-if="showActions"
-          class="sticky right-0 z-10 whitespace-nowrap bg-white px-3 py-3 text-right shadow-2xs md:px-4 md:py-3.5 lg:px-6 lg:py-4"
+          class="sticky right-0 z-10 whitespace-nowrap bg-surface px-3 py-3 text-right shadow-2xs md:px-4 md:py-3.5 lg:px-6 lg:py-4"
         >
           <div class="flex justify-end md:hidden">
-            <div class="h-9 w-9 rounded-lg bg-gray-200 animate-pulse" />
+            <div class="h-9 w-9 rounded-lg bg-skeleton animate-pulse" />
           </div>
           <div class="hidden items-center justify-end gap-2 md:flex">
-            <div class="h-8 w-16 rounded-lg bg-gray-200 animate-pulse" />
-            <div class="h-8 w-16 rounded-lg bg-gray-200 animate-pulse" />
+            <div class="h-8 w-16 rounded-lg bg-skeleton animate-pulse" />
+            <div class="h-8 w-16 rounded-lg bg-skeleton animate-pulse" />
           </div>
         </td>
       </tr>
@@ -60,7 +60,7 @@
     <tr v-else-if="rows.length === 0">
       <td
         :colspan="totalColspan"
-        class="px-4 py-16 text-center text-xs text-gray-400 md:text-sm lg:px-6"
+        class="px-4 py-16 text-center text-xs text-ink-subtle md:text-sm lg:px-6"
       >
         <slot name="empty">
           {{ emptyText }}
@@ -73,8 +73,8 @@
       <tr
         v-for="(rowItem, rowIndex) in rows"
         :key="rowItem[rowKey] ?? rowIndex"
-        class="group transition-colors hover:bg-gray-50/70"
-        :class="isRowSelected(rowItem) ? 'bg-gray-50' : ''"
+        class="group transition-colors hover:bg-hover"
+        :class="isRowSelected(rowItem) ? 'bg-elevated' : ''"
       >
         <!-- Checkbox -->
         <td
@@ -84,7 +84,7 @@
           <input
             type="checkbox"
             :checked="isRowSelected(rowItem)"
-            class="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-0 focus:outline-none cursor-pointer"
+            class="h-4 w-4 rounded border-input bg-input text-primary accent-primary focus:ring-0 focus:outline-none cursor-pointer"
             @change="emit('toggle-row', rowItem[rowKey])"
           />
         </td>
@@ -92,7 +92,7 @@
         <!-- Row number -->
         <td
           v-if="showRowNumber"
-          class="px-3 py-3 text-gray-500 md:px-4 md:py-3.5 lg:px-6 lg:py-4"
+          class="px-3 py-3 text-ink-muted md:px-4 md:py-3.5 lg:px-6 lg:py-4"
         >
           {{ rowNumber(rowIndex) }}
         </td>
@@ -135,14 +135,14 @@
                   resolveImageSrc(getCellValue(rowItem, columnItem), columnItem)
                 "
                 :alt="columnItem.label"
-                class="aspect-square w-24 shrink-0 rounded-md border border-gray-200 bg-gray-50 object-cover transition hover:opacity-80 md:w-32 lg:w-48"
+                class="aspect-square w-24 shrink-0 rounded-md border border-strong bg-elevated object-cover transition hover:opacity-80 md:w-32 lg:w-48"
                 loading="lazy"
                 @error="handleImageError($event, columnItem, rowItem)"
               />
             </a>
             <div
               v-else-if="columnItem.type === 'image'"
-              class="flex aspect-square w-24 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-300 md:w-32 lg:w-48"
+              class="flex aspect-square w-24 shrink-0 items-center justify-center rounded-md border border-strong bg-elevated text-ink-subtle md:w-32 lg:w-48"
             >
               <Icon icon="lucide:image-off" class="h-4 w-4 md:h-5 md:w-5" />
             </div>
@@ -377,9 +377,9 @@ function cellClasses(columnItem, columnIndex) {
   if (columnItem.type === "image") {
     classes.push("whitespace-nowrap", "w-24", "md:w-32", "lg:w-48");
   } else if (columnIndex === 0) {
-    classes.push("font-medium", "text-gray-900", "whitespace-nowrap");
+    classes.push("font-medium", "text-ink", "whitespace-nowrap");
   } else {
-    classes.push("text-gray-600");
+    classes.push("text-ink-secondary");
   }
 
   if (columnItem.cellClass) {

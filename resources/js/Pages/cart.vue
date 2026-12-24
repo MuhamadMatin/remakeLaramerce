@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 font-sans flex flex-col justify-between">
+  <div class="min-h-screen bg-canvas font-sans flex flex-col justify-between">
     <!-- Navbar -->
     <Navbar />
 
@@ -14,7 +14,7 @@
 
       <!-- Title -->
       <h1
-        class="text-2xl font-bold text-gray-900 tracking-tight mb-6 md:text-3xl md:mb-8"
+        class="text-2xl font-bold text-heading tracking-tight mb-6 md:text-3xl md:mb-8"
       >
         Shopping Cart
       </h1>
@@ -28,23 +28,23 @@
         <div class="flex flex-col gap-4 lg:col-span-8">
           <!-- Toolbar -->
           <div
-            class="flex items-center justify-between bg-white rounded-lg border border-gray-100 p-4 md:px-6"
+            class="flex items-center justify-between bg-surface rounded-lg border border-subtle oled:border-strong p-4 md:px-6"
           >
             <label
-              class="flex items-center gap-3 cursor-pointer text-sm font-medium text-gray-700 select-none"
+              class="flex items-center gap-3 cursor-pointer text-sm font-medium text-ink-label select-none"
             >
               <input
                 type="checkbox"
                 :checked="isAllSelected"
                 @change="toggleSelectAll"
-                class="w-4 h-4 rounded accent-gray-900 border-gray-300 focus:ring-gray-900 cursor-pointer"
+                class="w-4 h-4 rounded accent-primary border-input focus:ring-focus cursor-pointer"
               />
               <span>Select All ({{ displayItems.length }} items)</span>
             </label>
             <button
               type="button"
               @click="clearCart"
-              class="text-xs text-red-600 hover:text-red-700 hover:underline cursor-pointer md:text-sm font-medium"
+              class="text-xs text-danger hover:text-hard-danger hover:underline cursor-pointer md:text-sm font-medium"
             >
               Clear Cart
             </button>
@@ -54,7 +54,7 @@
           <div
             v-for="item in displayItems"
             :key="item.id"
-            class="bg-white rounded-lg border border-gray-100 p-4 transition-shadow md:p-6"
+            class="bg-surface rounded-lg border border-subtle oled:border-strong p-4 transition-shadow md:p-6"
           >
             <div
               class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
@@ -66,13 +66,13 @@
                   type="checkbox"
                   :checked="item.isSelected"
                   @change="toggleSelect(item)"
-                  class="w-4 h-4 rounded accent-gray-900 border-gray-300 focus:ring-gray-900 cursor-pointer shrink-0"
+                  class="w-4 h-4 rounded accent-primary border-input focus:ring-focus cursor-pointer shrink-0"
                 />
 
                 <!-- Image -->
                 <Link :href="`/products/${item.slug}`" class="shrink-0">
                   <div
-                    class="w-16 h-16 bg-gray-100 rounded-xl overflow-hidden border border-gray-100 flex items-center justify-center md:w-20 md:h-20"
+                    class="w-16 h-16 bg-elevated rounded-xl overflow-hidden border border-subtle oled:border-strong flex items-center justify-center md:w-20 md:h-20"
                   >
                     <img
                       v-if="item.image && !failedItemImages[item.id]"
@@ -84,7 +84,7 @@
                     <Icon
                       v-else
                       icon="lucide:package"
-                      class="w-8 h-8 text-gray-400"
+                      class="w-8 h-8 text-ink-subtle"
                     />
                   </div>
                 </Link>
@@ -93,19 +93,19 @@
                 <div class="min-w-0 flex-1">
                   <Link
                     :href="`/products/${item.slug}`"
-                    class="font-semibold text-gray-900 hover:text-gray-700 transition-colors text-sm leading-snug line-clamp-2 md:text-base"
+                    class="font-semibold text-heading hover:text-ink-secondary transition-colors text-sm leading-snug line-clamp-2 md:text-base"
                   >
                     {{ item.name }}
                   </Link>
                   <p
                     v-if="item.variantName"
-                    class="text-xs text-gray-500 mt-0.5"
+                    class="text-xs text-ink-muted mt-0.5"
                   >
                     Variant: {{ item.variantName }}
                   </p>
                   <p
                     v-if="item.storeName || item.categoryName"
-                    class="text-xs text-gray-400 mt-0.5"
+                    class="text-xs text-ink-subtle mt-0.5"
                   >
                     <span v-if="item.storeName">{{ item.storeName }}</span>
                     <span v-if="item.storeName && item.categoryName">
@@ -118,12 +118,12 @@
 
                   <!-- Unit price -->
                   <div class="flex flex-wrap items-center gap-2 mt-1.5">
-                    <p class="text-gray-900 font-semibold text-sm md:text-base">
+                    <p class="text-heading font-semibold text-sm md:text-base">
                       {{ formatCurrency(item.finalPriceUnit) }}
                     </p>
                     <p
                       v-if="item.productDiscountUnit > 0"
-                      class="text-xs text-gray-400 line-through"
+                      class="text-xs text-ink-subtle line-through"
                     >
                       {{ formatCurrency(item.basePriceUnit) }}
                     </p>
@@ -132,7 +132,7 @@
                         item.productDiscountUnit > 0 &&
                         item.activeProductDiscount
                       "
-                      class="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded"
+                      class="bg-danger-solid text-danger-ink text-xs font-bold px-1.5 py-0.5 rounded"
                     >
                       {{
                         formatDiscountBadge(
@@ -147,31 +147,31 @@
 
               <!-- Controls -->
               <div
-                class="flex items-center justify-between gap-4 w-full pt-2 border-t border-gray-100 md:w-auto md:pt-0 md:border-t-0 md:justify-end"
+                class="flex items-center justify-between gap-4 w-full pt-2 border-t border-subtle md:w-auto md:pt-0 md:border-t-0 md:justify-end"
               >
                 <!-- Qty -->
                 <div class="flex items-center gap-2">
                   <div
-                    class="inline-flex items-center border border-gray-200 rounded-lg bg-white overflow-hidden shadow-2xs"
+                    class="inline-flex items-center border border-strong rounded-lg bg-surface overflow-hidden shadow-2xs"
                   >
                     <button
                       type="button"
                       @click="decrementQty(item)"
-                      class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      class="w-8 h-8 flex items-center justify-center text-ink-muted hover:bg-hover active:bg-elevated transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       :disabled="item.qty <= 1"
                       aria-label="Decrease quantity"
                     >
                       <Icon icon="lucide:minus" class="w-3.5 h-3.5" />
                     </button>
                     <span
-                      class="w-9 h-8 flex items-center justify-center text-xs font-semibold text-gray-900 border-x border-gray-200 select-none md:text-sm"
+                      class="w-9 h-8 flex items-center justify-center text-xs font-semibold text-heading border-x border-strong select-none md:text-sm"
                     >
                       {{ item.qty }}
                     </span>
                     <button
                       type="button"
                       @click="incrementQty(item)"
-                      class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition-colors cursor-pointer"
+                      class="w-8 h-8 flex items-center justify-center text-ink-muted hover:bg-hover active:bg-elevated transition-colors cursor-pointer"
                       aria-label="Increase quantity"
                     >
                       <Icon icon="lucide:plus" class="w-3.5 h-3.5" />
@@ -182,7 +182,7 @@
                   <button
                     type="button"
                     @click="removeItem(item)"
-                    class="text-red-500 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors cursor-pointer"
+                    class="text-danger hover:bg-danger-surface p-1.5 rounded-lg transition-colors cursor-pointer"
                     title="Remove item"
                     aria-label="Remove item"
                   >
@@ -192,12 +192,12 @@
 
                 <!-- Subtotal -->
                 <div class="text-right min-w-20">
-                  <p class="text-base font-bold text-gray-900 md:text-lg">
+                  <p class="text-base font-bold text-heading md:text-lg">
                     {{ formatCurrency(item.lineSubtotal) }}
                   </p>
                   <p
                     v-if="item.lineProductDiscountTotal > 0"
-                    class="text-xs text-gray-400 line-through"
+                    class="text-xs text-ink-subtle line-through"
                   >
                     {{ formatCurrency(item.lineBaseSubtotal) }}
                   </p>
@@ -212,7 +212,7 @@
           >
             <Link
               href="/products"
-              class="text-gray-900 hover:text-gray-700 hover:underline inline-flex items-center gap-1.5 transition-colors"
+              class="text-ink hover:text-ink-secondary hover:underline inline-flex items-center gap-1.5 transition-colors"
             >
               <span>&larr;</span>
               <span>Continue Shopping</span>
@@ -223,14 +223,14 @@
         <!-- Summary -->
         <div class="lg:col-span-4">
           <div
-            class="bg-white rounded-lg border border-gray-100 p-6 md:p-8 lg:sticky lg:top-24"
+            class="bg-surface rounded-lg border border-subtle oled:border-strong p-6 md:p-8 lg:sticky lg:top-24"
           >
-            <h2 class="text-lg font-bold text-gray-900 mb-6">Order Summary</h2>
+            <h2 class="text-lg font-bold text-heading mb-6">Order Summary</h2>
 
             <!-- Voucher -->
-            <div class="mb-6 pb-6 border-b border-gray-100">
+            <div class="mb-6 pb-6 border-b border-subtle">
               <p
-                class="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2"
+                class="text-xs font-semibold uppercase tracking-wider text-ink-subtle mb-2"
               >
                 Promo / Voucher Code
               </p>
@@ -241,8 +241,8 @@
                   type="text"
                   placeholder="Enter voucher code"
                   :disabled="isApplyingVoucher"
-                  class="flex-1 min-w-0 rounded-lg border bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 uppercase focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                  :class="voucherError ? 'border-red-500' : 'border-gray-300'"
+                  class="flex-1 min-w-0 rounded-lg border bg-input px-3 py-2 text-sm text-ink placeholder-subtle uppercase focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                  :class="voucherError ? 'border-danger' : 'border-input'"
                 />
                 <button
                   type="submit"
@@ -251,12 +251,12 @@
                     (isAuthenticated && !voucherCode.trim()) ||
                     (!isAuthenticated && selectedItemsCount === 0)
                   "
-                  class="bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                  class="bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink font-semibold px-4 py-2 rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                 >
                   {{ isApplyingVoucher ? "..." : "Apply" }}
                 </button>
               </form>
-              <p v-if="voucherError" class="mt-1.5 text-xs text-red-500">
+              <p v-if="voucherError" class="mt-1.5 text-xs text-danger">
                 {{ voucherError }}
               </p>
 
@@ -268,17 +268,17 @@
                   class="rounded-lg border p-3 flex items-start justify-between gap-2"
                   :class="
                     voucher.is_valid
-                      ? 'border-gray-200 bg-gray-50'
-                      : 'border-amber-200 bg-amber-50'
+                      ? 'border-strong bg-elevated'
+                      : 'border-warning-border bg-warning-surface'
                   "
                 >
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="font-mono text-xs font-bold text-gray-900">
+                      <span class="font-mono text-xs font-bold text-heading">
                         {{ voucher.code }}
                       </span>
                       <span
-                        class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600"
+                        class="text-xs font-medium px-1.5 py-0.5 rounded bg-surface border border-strong text-ink-secondary"
                       >
                         {{
                           voucher.scope === "platform"
@@ -289,25 +289,25 @@
                     </div>
                     <p
                       v-if="voucher.categories && voucher.categories.length > 0"
-                      class="text-xs text-gray-500 mt-1"
+                      class="text-xs text-ink-muted mt-1"
                     >
                       Kategori:
                       {{ formatVoucherCategories(voucher.categories) }}
                     </p>
                     <p
                       v-if="voucher.is_valid"
-                      class="text-xs font-semibold text-emerald-600 mt-1"
+                      class="text-xs font-semibold text-success mt-1"
                     >
                       -{{ formatCurrency(voucher.discount_amount) }}
                     </p>
-                    <p v-else class="text-xs text-amber-700 mt-1">
+                    <p v-else class="text-xs text-warning mt-1">
                       {{ voucher.invalid_reason }}
                     </p>
                   </div>
                   <button
                     type="button"
                     @click="removeAppliedVoucher(voucher)"
-                    class="text-gray-400 hover:text-red-600 p-1 rounded transition-colors cursor-pointer shrink-0"
+                    class="text-ink-subtle hover:text-danger p-1 rounded transition-colors cursor-pointer shrink-0"
                     title="Remove voucher"
                     aria-label="Remove voucher"
                   >
@@ -319,15 +319,15 @@
               <!-- Available vouchers -->
               <div
                 v-if="availableVouchers.length > 0"
-                class="mt-4 pt-4 border-t border-gray-100"
+                class="mt-4 pt-4 border-t border-subtle"
               >
                 <div class="mb-2 flex items-baseline justify-between gap-2">
                   <p
-                    class="text-xs font-semibold uppercase tracking-wider text-gray-400"
+                    class="text-xs font-semibold uppercase tracking-wider text-ink-subtle"
                   >
                     Top Vouchers ({{ availableVouchers.length }})
                   </p>
-                  <p class="text-xs text-gray-400">
+                  <p class="text-xs text-ink-subtle">
                     Maks. 15 voucher diskon tertinggi
                   </p>
                 </div>
@@ -335,15 +335,15 @@
                   <div
                     v-for="voucher in availableVouchers"
                     :key="voucher.id_voucher"
-                    class="rounded-lg border border-gray-200 bg-white p-3 flex items-start justify-between gap-2"
+                    class="rounded-lg border border-strong bg-surface p-3 flex items-start justify-between gap-2"
                   >
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="font-mono text-xs font-bold text-gray-900">
+                        <span class="font-mono text-xs font-bold text-heading">
                           {{ voucher.code }}
                         </span>
                         <span
-                          class="text-xs font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-600"
+                          class="text-xs font-medium px-1.5 py-0.5 rounded bg-elevated text-ink-secondary"
                         >
                           {{
                             voucher.scope === "platform"
@@ -352,12 +352,12 @@
                           }}
                         </span>
                       </div>
-                      <p class="text-xs font-medium text-gray-800 mt-1">
+                      <p class="text-xs font-medium text-ink-strong mt-1">
                         {{ formatVoucherOffer(voucher) }}
                       </p>
                       <p
                         v-if="voucher.min_purchase > 0"
-                        class="text-xs text-gray-500 mt-0.5"
+                        class="text-xs text-ink-muted mt-0.5"
                       >
                         Min. spend {{ formatCurrency(voucher.min_purchase) }}
                       </p>
@@ -365,7 +365,7 @@
                         v-if="
                           voucher.categories && voucher.categories.length > 0
                         "
-                        class="text-xs text-gray-500 mt-0.5"
+                        class="text-xs text-ink-muted mt-0.5"
                       >
                         Kategori:
                         {{ formatVoucherCategories(voucher.categories) }}
@@ -373,7 +373,7 @@
                     </div>
                     <span
                       v-if="isVoucherApplied(voucher.code)"
-                      class="text-xs font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-md shrink-0"
+                      class="text-xs font-semibold text-success bg-success-surface border border-success-border px-2 py-1 rounded-md shrink-0"
                     >
                       Applied
                     </span>
@@ -382,7 +382,7 @@
                       type="button"
                       @click="applyVoucherByCode(voucher.code)"
                       :disabled="isApplyingVoucher || selectedItemsCount === 0"
-                      class="text-xs font-semibold text-gray-900 bg-gray-100 hover:bg-gray-200 px-2.5 py-1 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                      class="text-xs font-semibold text-ink bg-elevated hover:bg-hover px-2.5 py-1 rounded-md transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
                     >
                       Use
                     </button>
@@ -394,10 +394,10 @@
             <!-- Breakdown -->
             <div class="space-y-4 text-sm">
               <div class="flex items-center justify-between">
-                <span class="text-gray-500">
+                <span class="text-ink-muted">
                   Subtotal ({{ selectedItemsCount }} selected)
                 </span>
-                <span class="font-medium text-gray-900">
+                <span class="font-medium text-heading">
                   {{ formatCurrency(orderSummary.subtotalBeforeDiscount) }}
                 </span>
               </div>
@@ -406,8 +406,8 @@
                 v-if="orderSummary.productDiscountTotal > 0"
                 class="flex items-center justify-between"
               >
-                <span class="text-gray-500">Product Discount</span>
-                <span class="font-medium text-emerald-600">
+                <span class="text-ink-muted">Product Discount</span>
+                <span class="font-medium text-success">
                   -{{ formatCurrency(orderSummary.productDiscountTotal) }}
                 </span>
               </div>
@@ -416,24 +416,24 @@
                 v-if="orderSummary.voucherDiscountTotal > 0"
                 class="flex items-center justify-between"
               >
-                <span class="text-gray-500">Voucher Discount</span>
-                <span class="font-medium text-emerald-600">
+                <span class="text-ink-muted">Voucher Discount</span>
+                <span class="font-medium text-success">
                   -{{ formatCurrency(orderSummary.voucherDiscountTotal) }}
                 </span>
               </div>
 
               <div class="flex items-center justify-between">
-                <p class="text-gray-500">Shipping</p>
-                <p class="text-xs text-gray-400 md:text-sm">
+                <p class="text-ink-muted">Shipping</p>
+                <p class="text-xs text-ink-subtle md:text-sm">
                   Calculated at checkout
                 </p>
               </div>
 
               <!-- Total -->
-              <div class="border-t border-gray-100 pt-4 mt-4">
+              <div class="border-t border-subtle pt-4 mt-4">
                 <div class="flex items-center justify-between">
-                  <p class="text-base font-bold text-gray-900">Total</p>
-                  <p class="text-xl font-bold text-gray-900">
+                  <p class="text-base font-bold text-heading">Total</p>
+                  <p class="text-xl font-bold text-heading">
                     {{ formatCurrency(orderSummary.grandTotal) }}
                   </p>
                 </div>
@@ -444,19 +444,19 @@
             <div v-if="!isAuthenticated">
               <Link
                 href="/login"
-                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center md:text-base"
+                class="w-full mt-6 bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center md:text-base"
               >
                 Login to Checkout
               </Link>
-              <p class="text-center mt-2 text-xs text-gray-400">
+              <p class="text-center mt-2 text-xs text-ink-subtle">
                 Keranjang dan voucher yang dipilih akan tersimpan otomatis
                 setelah login.
               </p>
-              <p class="text-center mt-3 text-sm text-gray-500">
+              <p class="text-center mt-3 text-sm text-ink-muted">
                 Or
                 <Link
                   href="/register"
-                  class="text-gray-900 hover:text-gray-700 hover:underline font-medium"
+                  class="text-ink hover:text-ink-secondary hover:underline font-medium"
                 >
                   create an account
                 </Link>
@@ -466,7 +466,7 @@
               <Link
                 v-if="selectedItemsCount > 0"
                 href="/checkout"
-                class="w-full mt-6 bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center md:text-base"
+                class="w-full mt-6 bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink font-semibold py-3 px-4 rounded-xl text-sm transition-colors duration-150 flex items-center justify-center gap-2 text-center md:text-base"
               >
                 Proceed to Checkout
               </Link>
@@ -474,7 +474,7 @@
                 v-else
                 type="button"
                 disabled
-                class="w-full mt-6 bg-gray-900 text-white font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 text-center opacity-50 cursor-not-allowed md:text-base"
+                class="w-full mt-6 bg-primary text-primary-ink font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 text-center opacity-50 cursor-not-allowed md:text-base"
               >
                 Proceed to Checkout
               </button>
@@ -482,26 +482,26 @@
 
             <!-- Benefits -->
             <div
-              class="mt-8 pt-6 border-t border-gray-100 space-y-3 text-xs text-gray-600 md:text-sm"
+              class="mt-8 pt-6 border-t border-subtle space-y-3 text-xs text-ink-secondary md:text-sm"
             >
               <div class="flex items-center gap-2">
                 <Icon
                   icon="lucide:check"
-                  class="w-4 h-4 text-emerald-500 shrink-0"
+                  class="w-4 h-4 text-success shrink-0"
                 />
                 <p>Secure Checkout</p>
               </div>
               <div class="flex items-center gap-2">
                 <Icon
                   icon="lucide:check"
-                  class="w-4 h-4 text-emerald-500 shrink-0"
+                  class="w-4 h-4 text-success shrink-0"
                 />
                 <p>Free Shipping on orders over $100</p>
               </div>
               <div class="flex items-center gap-2">
                 <Icon
                   icon="lucide:check"
-                  class="w-4 h-4 text-emerald-500 shrink-0"
+                  class="w-4 h-4 text-success shrink-0"
                 />
                 <p>Easy Returns</p>
               </div>
@@ -513,25 +513,25 @@
       <!-- Empty -->
       <div v-else class="max-w-2xl mx-auto my-6 space-y-6 md:my-10">
         <div
-          class="bg-white rounded-lg border border-gray-100 p-10 text-center md:p-16"
+          class="bg-surface rounded-lg border border-subtle oled:border-strong p-10 text-center md:p-16"
         >
           <div
-            class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-5 text-gray-400"
+            class="w-20 h-20 bg-elevated rounded-full flex items-center justify-center mx-auto mb-5 text-ink-subtle"
           >
             <Icon icon="lucide:shopping-cart" class="w-10 h-10" />
           </div>
 
-          <h2 class="text-xl font-bold text-gray-900 mb-2 md:text-2xl">
+          <h2 class="text-xl font-bold text-heading mb-2 md:text-2xl">
             Your cart is empty
           </h2>
 
-          <p class="text-sm text-gray-500 mb-8 max-w-sm mx-auto">
+          <p class="text-sm text-ink-muted mb-8 max-w-sm mx-auto">
             Add some products to get started!
           </p>
 
           <Link
             href="/products"
-            class="inline-flex items-center justify-center bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-3 px-8 rounded-md text-sm transition-colors md:text-base"
+            class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink font-semibold py-3 px-8 rounded-md text-sm transition-colors md:text-base"
           >
             Start Shopping
           </Link>
@@ -540,15 +540,15 @@
         <!-- Empty vouchers -->
         <div
           v-if="availableVouchers.length > 0"
-          class="bg-white rounded-lg border border-gray-100 p-6"
+          class="bg-surface rounded-lg border border-subtle oled:border-strong p-6"
         >
           <div class="mb-3 flex items-baseline justify-between gap-2">
             <p
-              class="text-xs font-semibold uppercase tracking-wider text-gray-400"
+              class="text-xs font-semibold uppercase tracking-wider text-ink-subtle"
             >
               Top Vouchers ({{ availableVouchers.length }})
             </p>
-            <p class="text-xs text-gray-400">
+            <p class="text-xs text-ink-subtle">
               Maks. 15 voucher diskon tertinggi
             </p>
           </div>
@@ -556,14 +556,14 @@
             <div
               v-for="voucher in availableVouchers"
               :key="voucher.id_voucher"
-              class="rounded-lg border border-gray-200 bg-gray-50 p-3"
+              class="rounded-lg border border-strong bg-elevated p-3"
             >
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="font-mono text-xs font-bold text-gray-900">
+                <span class="font-mono text-xs font-bold text-heading">
                   {{ voucher.code }}
                 </span>
                 <span
-                  class="text-xs font-medium px-1.5 py-0.5 rounded bg-white border border-gray-200 text-gray-600"
+                  class="text-xs font-medium px-1.5 py-0.5 rounded bg-surface border border-strong text-ink-secondary"
                 >
                   {{
                     voucher.scope === "platform"
@@ -572,18 +572,18 @@
                   }}
                 </span>
               </div>
-              <p class="text-xs font-medium text-gray-800 mt-1">
+              <p class="text-xs font-medium text-ink-strong mt-1">
                 {{ formatVoucherOffer(voucher) }}
               </p>
               <p
                 v-if="voucher.min_purchase > 0"
-                class="text-xs text-gray-500 mt-0.5"
+                class="text-xs text-ink-muted mt-0.5"
               >
                 Min. spend {{ formatCurrency(voucher.min_purchase) }}
               </p>
               <p
                 v-if="voucher.categories && voucher.categories.length > 0"
-                class="text-xs text-gray-500 mt-0.5"
+                class="text-xs text-ink-muted mt-0.5"
               >
                 Kategori: {{ formatVoucherCategories(voucher.categories) }}
               </p>
@@ -665,7 +665,11 @@ function showFlashSuccess(message: any) {
       ? "Pesanan Berhasil"
       : "Berhasil",
     text: String(message),
-    confirmButtonColor: "#111827",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+    },
   });
 }
 

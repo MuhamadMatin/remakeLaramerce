@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 font-sans">
+  <div class="min-h-screen bg-canvas font-sans">
     <!-- Navbar -->
     <Navbar />
 
@@ -10,14 +10,14 @@
 
       <!-- Detail -->
       <div
-        class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm md:p-6 lg:p-10"
+        class="rounded-2xl border border-subtle oled:border-strong bg-surface p-4 shadow-sm md:p-6 lg:p-10"
       >
         <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
           <!-- Gallery -->
           <div class="flex flex-col">
             <!-- Main image -->
             <div
-              class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-100"
+              class="mb-4 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-subtle oled:border-strong bg-elevated"
             >
               <ZoomImg
                 v-if="selectedImage && !mainImageError"
@@ -30,9 +30,9 @@
               />
               <div
                 v-else
-                class="flex flex-col items-center justify-center gap-2 text-gray-400"
+                class="flex flex-col items-center justify-center gap-2 text-ink-subtle"
               >
-                <Icon icon="lucide:package" class="h-14 w-14 text-gray-300" />
+                <Icon icon="lucide:package" class="h-14 w-14 text-ink-subtle" />
                 <p class="text-sm">No Image Available</p>
               </div>
             </div>
@@ -49,11 +49,11 @@
                 :key="id"
                 type="button"
                 @click="selectedImage = resolveImageUrl(img.image_path)"
-                class="relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-gray-100 transition-all md:h-20 md:w-20"
+                class="relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-elevated transition-all md:h-20 md:w-20"
                 :class="
                   selectedImage === resolveImageUrl(img.image_path)
-                    ? 'border-2 border-gray-900 shadow-sm'
-                    : 'border border-gray-200 opacity-75 hover:border-gray-300 hover:opacity-100'
+                    ? 'border-2 border-primary shadow-sm'
+                    : 'border border-strong opacity-75 hover:border-focus hover:opacity-100'
                 "
               >
                 <img
@@ -65,9 +65,9 @@
                 />
                 <div
                   v-else
-                  class="flex h-full w-full items-center justify-center text-gray-400"
+                  class="flex h-full w-full items-center justify-center text-ink-subtle"
                 >
-                  <Icon icon="lucide:package" class="h-6 w-6 text-gray-300" />
+                  <Icon icon="lucide:package" class="h-6 w-6 text-ink-subtle" />
                 </div>
               </button>
             </div>
@@ -76,7 +76,7 @@
           <div class="flex flex-col justify-start">
             <!-- Title -->
             <h1
-              class="mb-3 text-2xl leading-tight font-bold text-gray-900 md:text-3xl"
+              class="mb-3 text-2xl leading-tight font-bold text-heading md:text-3xl"
             >
               {{ product.name }}
             </h1>
@@ -102,23 +102,25 @@
               </template>
               <span
                 v-else
-                class="text-lg font-medium text-gray-400 md:text-xl"
+                class="text-lg font-medium text-ink-subtle md:text-xl"
               >
                 Price unavailable
               </span>
             </div>
 
             <!-- Divider -->
-            <div class="my-2 border-t border-gray-100"></div>
+            <div class="my-2 border-t border-subtle"></div>
 
             <!-- Description -->
-            <p class="mb-6 text-sm leading-relaxed text-gray-600 md:text-base">
+            <p
+              class="mb-6 text-sm leading-relaxed text-ink-secondary md:text-base"
+            >
               {{ product.description }}
             </p>
 
             <!-- Variants -->
             <div class="mb-6">
-              <label class="mb-2 block text-sm font-semibold text-gray-700">
+              <label class="mb-2 block text-sm font-semibold text-ink-label">
                 Variant:
               </label>
               <div
@@ -134,8 +136,8 @@
                   :class="
                     selectedVariant?.id_product_variant ===
                     variant.id_product_variant
-                      ? 'border-gray-900 bg-gray-900 text-white shadow-xs'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                      ? 'border-primary bg-primary text-primary-ink shadow-xs'
+                      : 'border-strong bg-surface text-ink-label hover:bg-hover'
                   "
                 >
                   {{
@@ -146,31 +148,31 @@
                   }}
                 </button>
               </div>
-              <p v-else class="text-sm text-gray-400">
+              <p v-else class="text-sm text-ink-subtle">
                 No variants available
               </p>
             </div>
 
-            <p class="mb-4 block text-sm font-semibold text-gray-700">
+            <p class="mb-4 block text-sm font-semibold text-ink-label">
               Available: {{ maxStock }}
             </p>
 
             <!-- Quantity -->
             <div class="mb-6 flex items-center gap-4">
               <div
-                class="flex items-center overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs"
+                class="flex items-center overflow-hidden rounded-lg border border-strong bg-surface shadow-xs"
               >
                 <button
                   type="button"
                   @click="decrementQty"
-                  class="flex h-10 w-10 cursor-pointer items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="flex h-10 w-10 cursor-pointer items-center justify-center text-ink-secondary transition-colors hover:bg-hover active:bg-elevated disabled:cursor-not-allowed disabled:opacity-40"
                   :disabled="quantity <= 1 || !inStock"
                 >
                   <Icon icon="lucide:minus" class="h-4 w-4" />
                 </button>
 
                 <p
-                  class="w-12 text-center text-sm font-semibold text-gray-900 select-none"
+                  class="w-12 text-center text-sm font-semibold text-heading select-none"
                 >
                   {{ inStock ? quantity : 0 }}
                 </p>
@@ -178,7 +180,7 @@
                 <button
                   type="button"
                   @click="incrementQty"
-                  class="flex h-10 w-10 cursor-pointer items-center justify-center text-gray-600 transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="flex h-10 w-10 cursor-pointer items-center justify-center text-ink-secondary transition-colors hover:bg-hover active:bg-elevated disabled:cursor-not-allowed disabled:opacity-40"
                   :disabled="quantity >= maxStock || !inStock"
                 >
                   <Icon icon="lucide:plus" class="h-4 w-4" />
@@ -192,38 +194,46 @@
                 type="button"
                 @click="buyNow"
                 :disabled="!inStock || isBuyingNow"
-                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-gray-800 px-6 py-3.5 font-semibold text-gray-800 shadow-sm transition-all duration-150 hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
+                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-strong bg-surface px-6 py-3.5 font-semibold text-ink-strong shadow-sm transition-all duration-150 hover:bg-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-ink-subtle disabled:shadow-none"
               >
                 <Icon icon="lucide:zap" class="h-5 w-5" />
-                <p>{{ isBuyingNow ? "Processing..." : inStock ? "Buy Now" : "Out of Stock" }}</p>
+                <p>
+                  {{
+                    isBuyingNow
+                      ? "Processing..."
+                      : inStock
+                        ? "Buy Now"
+                        : "Out of Stock"
+                  }}
+                </p>
               </button>
               <button
                 type="button"
                 @click="addToCart"
                 :disabled="!inStock"
-                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gray-900 px-6 py-3.5 font-semibold text-white shadow-sm transition-all duration-150 hover:bg-gray-700 active:bg-black disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
+                class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-semibold text-primary-ink shadow-sm transition-all duration-150 hover:bg-primary-hover active:bg-primary-active disabled:cursor-not-allowed disabled:bg-disabled disabled:text-ink-subtle disabled:shadow-none"
               >
                 <Icon icon="lucide:shopping-cart" class="h-5 w-5" />
                 <p>{{ inStock ? "Add Cart" : "Out of Stock" }}</p>
               </button>
             </div>
 
-            <div class="space-y-2 border-t border-gray-100 pt-4">
+            <div class="space-y-2 border-t border-subtle pt-4">
               <div class="flex items-center justify-between text-sm">
-                <p class="font-medium text-gray-500">SKU:</p>
-                <p class="font-mono text-gray-700">
+                <p class="font-medium text-ink-muted">SKU:</p>
+                <p class="font-mono text-ink-label">
                   {{ selectedVariant?.sku || "-" }}
                 </p>
               </div>
               <div class="flex items-center justify-between text-sm">
-                <p class="font-medium text-gray-500">Category:</p>
-                <p class="font-medium text-gray-900">
+                <p class="font-medium text-ink-muted">Category:</p>
+                <p class="font-medium text-heading">
                   {{ product.category?.name || "-" }}
                 </p>
               </div>
               <div class="flex items-center justify-between text-sm">
-                <p class="font-medium text-gray-500">Store:</p>
-                <p class="font-medium text-gray-900">
+                <p class="font-medium text-ink-muted">Store:</p>
+                <p class="font-medium text-heading">
                   {{ product.store?.name || "-" }}
                 </p>
               </div>
@@ -235,11 +245,11 @@
       <!-- Description & Reviews -->
       <section class="mt-8 sm:mt-10 lg:mt-12">
         <div
-          class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden"
+          class="bg-surface rounded-2xl border border-subtle oled:border-strong shadow-sm overflow-hidden"
         >
           <!-- Tab Headers -->
           <div
-            class="border-b border-gray-200 px-4 sm:px-6 lg:px-8 flex gap-6 sm:gap-8"
+            class="border-b border-strong px-4 sm:px-6 lg:px-8 flex gap-6 sm:gap-8"
           >
             <button
               type="button"
@@ -247,8 +257,8 @@
               class="py-4 text-sm sm:text-base font-semibold transition-colors cursor-pointer border-b-2 -mb-px"
               :class="
                 activeTab === 'description'
-                  ? 'border-gray-900 text-gray-900'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-primary text-heading'
+                  : 'border-transparent text-ink-muted hover:text-ink-label'
               "
             >
               Description
@@ -259,8 +269,8 @@
               class="py-4 text-sm sm:text-base font-semibold transition-colors cursor-pointer border-b-2 -mb-px"
               :class="
                 activeTab === 'reviews'
-                  ? 'border-gray-900 text-gray-900'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  ? 'border-primary text-heading'
+                  : 'border-transparent text-ink-muted hover:text-ink-label'
               "
             >
               Reviews (0)
@@ -271,7 +281,7 @@
           <div class="p-5 sm:p-6 lg:p-8">
             <div
               v-show="activeTab === 'description'"
-              class="text-sm sm:text-base text-gray-600 leading-relaxed space-y-4"
+              class="text-sm sm:text-base text-ink-secondary leading-relaxed space-y-4"
             >
               <p>
                 {{
@@ -283,14 +293,14 @@
 
             <div
               v-show="activeTab === 'reviews'"
-              class="text-center py-8 text-gray-500"
+              class="text-center py-8 text-ink-muted"
             >
               <Icon
                 icon="lucide:message-square"
-                class="w-10 h-10 text-gray-300 mx-auto mb-2"
+                class="w-10 h-10 text-ink-subtle mx-auto mb-2"
               />
-              <p class="font-medium text-gray-700">No reviews yet</p>
-              <p class="text-xs sm:text-sm text-gray-400 mt-1">
+              <p class="font-medium text-ink-label">No reviews yet</p>
+              <p class="text-xs sm:text-sm text-ink-subtle mt-1">
                 Be the first to review this product!
               </p>
             </div>
@@ -300,7 +310,7 @@
 
       <!-- Related Products -->
       <section class="mt-10 sm:mt-14 lg:mt-16">
-        <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-heading mb-6">
           Related Products
         </h2>
 
@@ -317,7 +327,7 @@
         </div>
         <div
           v-else
-          class="text-center py-8 text-gray-400 bg-white rounded-xl border border-gray-100"
+          class="text-center py-8 text-ink-subtle bg-surface rounded-xl border border-subtle oled:border-strong"
         >
           <p class="text-sm">No related products found.</p>
         </div>
@@ -482,7 +492,11 @@ function addToCart() {
 }
 
 function buyNow() {
-  if (!selectedVariant.value?.id_product_variant || !inStock.value || isBuyingNow.value) {
+  if (
+    !selectedVariant.value?.id_product_variant ||
+    !inStock.value ||
+    isBuyingNow.value
+  ) {
     return;
   }
 
@@ -505,7 +519,11 @@ function buyNow() {
           icon: "error",
           title: "Gagal Buy Now",
           text: String(firstError),
-          confirmButtonColor: "#111827",
+          buttonsStyling: false,
+          customClass: {
+            confirmButton:
+              "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+          },
         });
       },
       onFinish: () => {
