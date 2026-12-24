@@ -32,10 +32,10 @@ services:
       - SERVER_NAME=:80
       - SESSION_DRIVER=file
       - CACHE_STORE=file
-      - INERTIA_SSR_ENABLED=false
-      - INERTIA_DEVTOOLS_ENABLED=false
+      - INERTIA_SSR_ENABLED=${APP_DEBUG}
+      - INERTIA_DEVTOOLS_ENABLED=${APP_DEBUG}
       # debug bar
-      - DEBUGBAR_ENABLED=false
+      - DEBUGBAR_ENABLED=${DEBUGBAR_ENABLED}
       - DB_CONNECTION=mysql
       - DB_HOST=db
       - DB_PORT=${DB_PORT}
