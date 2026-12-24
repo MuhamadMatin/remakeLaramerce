@@ -82,13 +82,24 @@
             </h1>
 
             <!-- Price -->
-            <div class="mb-4 flex items-baseline gap-3">
-              <span
-                v-if="hasPrice"
-                class="text-2xl font-bold text-heading md:text-3xl"
-              >
-                {{ formatCurrency(selectedVariant.price) }}
-              </span>
+            <div class="mb-4 flex flex-wrap items-center gap-2.5">
+              <template v-if="hasPrice">
+                <span class="text-2xl font-bold text-heading md:text-3xl">
+                  {{ formatCurrency(finalPrice) }}
+                </span>
+                <span
+                  v-if="hasDiscount"
+                  class="text-base text-ink-subtle line-through md:text-lg"
+                >
+                  {{ formatCurrency(basePrice) }}
+                </span>
+                <span
+                  v-if="hasDiscount"
+                  class="rounded bg-danger-solid px-2 py-0.5 text-xs font-bold text-danger-ink md:text-sm"
+                >
+                  {{ discountBadgeLabel }}
+                </span>
+              </template>
               <span
                 v-else
                 class="text-lg font-medium text-ink-subtle md:text-xl"
@@ -101,7 +112,9 @@
             <div class="my-2 border-t border-subtle"></div>
 
             <!-- Description -->
-            <p class="mb-6 text-sm leading-relaxed text-ink-secondary md:text-base">
+            <p
+              class="mb-6 text-sm leading-relaxed text-ink-secondary md:text-base"
+            >
               {{ product.description }}
             </p>
 
@@ -184,7 +197,15 @@
                 class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-strong bg-surface px-6 py-3.5 font-semibold text-ink-strong shadow-sm transition-all duration-150 hover:bg-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-ink-subtle disabled:shadow-none"
               >
                 <Icon icon="lucide:zap" class="h-5 w-5" />
-                <p>{{ isBuyingNow ? "Processing..." : inStock ? "Buy Now" : "Out of Stock" }}</p>
+                <p>
+                  {{
+                    isBuyingNow
+                      ? "Processing..."
+                      : inStock
+                        ? "Buy Now"
+                        : "Out of Stock"
+                  }}
+                </p>
               </button>
               <button
                 type="button"
@@ -329,7 +350,7 @@ import Footer from "../Components/footer.vue";
 import Breadcrumb from "../Components/breadcrumb.vue";
 import Card from "../Components/card.vue";
 import { useCart } from "../../useCart.js";
-import { formatCurrency } from "../../formatCurrency.js";
+import { formatCurrency, formatDiscountBadge } from "../../formatCurrency.js";
 import { resolveImageUrl } from "../../resolveImageUrl.js";
 
 const { addToCart: handleAddToCart } = useCart();
@@ -405,6 +426,37 @@ const hasPrice = computed(() => {
   );
 });
 
+const discountAmount = computed(() => {
+  return Number(selectedVariant.value?.discount_amount ?? 0);
+});
+
+const activeDiscount = computed(() => {
+  return selectedVariant.value?.active_discount ?? null;
+});
+
+const hasDiscount = computed(() => {
+  return discountAmount.value > 0 && Boolean(activeDiscount.value);
+});
+
+const discountBadgeLabel = computed(() => {
+  if (!hasDiscount.value) {
+    return "";
+  }
+  return formatDiscountBadge(activeDiscount.value, discountAmount.value);
+});
+
+const basePrice = computed(() => {
+  return Number(
+    selectedVariant.value?.base_price ?? selectedVariant.value?.price ?? 0,
+  );
+});
+
+const finalPrice = computed(() => {
+  return Number(
+    selectedVariant.value?.final_price ?? selectedVariant.value?.price ?? 0,
+  );
+});
+
 const inStock = computed(() => {
   return (selectedVariant.value?.stock ?? 0) > 0;
 });
@@ -440,7 +492,11 @@ function addToCart() {
 }
 
 function buyNow() {
-  if (!selectedVariant.value?.id_product_variant || !inStock.value || isBuyingNow.value) {
+  if (
+    !selectedVariant.value?.id_product_variant ||
+    !inStock.value ||
+    isBuyingNow.value
+  ) {
     return;
   }
 

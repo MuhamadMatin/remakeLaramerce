@@ -33,6 +33,63 @@
             />
           </button>
 
+          <!-- Promo -->
+          <div
+            class="mb-6 overflow-hidden rounded-lg border border-strong bg-surface shadow-sm"
+            :class="showCategoryFilter ? 'block' : 'hidden lg:block'"
+          >
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-sm font-bold text-heading transition-colors hover:bg-hover"
+              :class="{ 'border-b border-subtle': isPromoOpen }"
+              @click="isPromoOpen = !isPromoOpen"
+            >
+              <span class="flex items-center gap-2">
+                <Icon icon="lucide:percent" class="h-4 w-4 text-danger" />
+                <span>On Sale</span>
+              </span>
+              <Icon
+                :icon="
+                  isPromoOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'
+                "
+                class="h-4 w-4 text-ink-muted"
+              />
+            </button>
+            <ul v-show="isPromoOpen" class="py-2">
+              <li>
+                <span
+                  @click="onSaleFilter(false)"
+                  class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors hover:bg-hover hover:text-heading"
+                  :class="
+                    !onlyOnSale
+                      ? 'bg-elevated font-semibold text-heading'
+                      : 'text-ink-secondary'
+                  "
+                >
+                  <p>All Products</p>
+                </span>
+              </li>
+              <li>
+                <span
+                  @click="onSaleFilter(true)"
+                  class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors hover:bg-hover hover:text-heading"
+                  :class="
+                    onlyOnSale
+                      ? 'bg-danger-surface font-semibold text-danger'
+                      : 'text-ink-secondary'
+                  "
+                >
+                  <p>On Sale Only</p>
+                  <span
+                    class="rounded bg-danger-solid px-1.5 py-0.5 text-xs font-bold text-danger-ink"
+                  >
+                    Promo
+                  </span>
+                </span>
+              </li>
+            </ul>
+          </div>
+
           <!-- Category -->
           <div
             class="bg-surface border border-strong rounded-lg shadow-sm overflow-hidden"
@@ -265,6 +322,10 @@ const props = defineProps({
     type: Object,
     default: () => ({ data: [] }),
   },
+  filters: {
+    type: Object,
+    default: () => ({}),
+  },
 });
 
 const sortArray = ref([
@@ -278,12 +339,29 @@ const sortArray = ref([
 
 const showBrandFilter = ref(false);
 const showCategoryFilter = ref(false);
+const isPromoOpen = ref(true);
 const isCategoryOpen = ref(true);
 const isBrandOpen = ref(true);
 const isSortingOpen = ref(true);
-const selectedCategory = ref("");
-const selectedBrand = ref("");
-const selectedSort = ref("newest");
+const selectedCategory = ref(String(props.filters?.category ?? ""));
+const selectedBrand = ref(String(props.filters?.brand ?? ""));
+const selectedSort = ref(String(props.filters?.sorting ?? "newest"));
+const onlyOnSale = ref(Boolean(props.filters?.on_sale));
+
+watch(
+  () => props.filters,
+  (nextFilters: any) => {
+    selectedCategory.value = String(nextFilters?.category ?? "");
+    selectedBrand.value = String(nextFilters?.brand ?? "");
+    selectedSort.value = String(nextFilters?.sorting ?? "newest");
+    onlyOnSale.value = Boolean(nextFilters?.on_sale);
+  },
+);
+
+function onSaleFilter(enabled: boolean) {
+  onlyOnSale.value = enabled;
+  applyFilter();
+}
 
 function brandFilter(slug: string) {
   selectedBrand.value = slug;
@@ -304,7 +382,8 @@ function clearAllFilterSearch() {
   searchProducts.value = "";
   selectedCategory.value = "";
   selectedBrand.value = "";
-  selectedSort.value = "";
+  selectedSort.value = "newest";
+  onlyOnSale.value = false;
   applyFilter();
 }
 
@@ -321,12 +400,13 @@ const applyFilter = debounce(() => {
       category: selectedCategory.value,
       brand: selectedBrand.value,
       sorting: selectedSort.value,
+      on_sale: onlyOnSale.value ? 1 : "",
     },
     {
       preserveState: true,
       preserveScroll: true,
       replace: true,
-      only: ["products"],
+      only: ["products", "filters"],
     },
   );
 }, 500);

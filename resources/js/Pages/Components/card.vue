@@ -1,10 +1,10 @@
 <template>
   <div
-    class="flex flex-col overflow-hidden rounded-lg border border-subtle bg-surface shadow-sm transition-shadow duration-200 hover:shadow-md"
+    class="flex flex-col overflow-hidden rounded-lg border border-subtle oled:border-strong bg-surface shadow-sm transition-shadow duration-200 hover:shadow-md"
   >
     <!-- Image -->
     <div
-      class="relative flex h-48 w-full items-center justify-center overflow-hidden border-b border-subtle bg-elevated"
+      class="relative flex h-48 w-full items-center justify-center overflow-hidden border-b border-subtle oled:border-strong bg-elevated"
     >
       <img
         v-if="primaryImage && !imageError"
@@ -25,15 +25,15 @@
       <div class="absolute top-2 left-2 flex flex-col gap-1">
         <p
           v-if="product.is_featured ?? product.featured"
-          class="rounded bg-highlight-solid px-1.5 py-0.5 text-xs font-bold text-highlight-ink"
+          class="w-fit rounded bg-highlight-solid px-1.5 py-0.5 text-xs font-bold text-highlight-ink"
         >
           Featured
         </p>
         <p
-          v-if="product.discount"
-          class="rounded bg-danger-solid px-1.5 py-0.5 text-xs font-bold text-danger-ink"
+          v-if="hasDiscount"
+          class="w-fit rounded bg-danger-solid px-1.5 py-0.5 text-xs font-bold text-danger-ink"
         >
-          -{{ product.discount }}%
+          {{ discountBadgeLabel }}
         </p>
       </div>
 
@@ -80,13 +80,15 @@
       </div>
 
       <!-- Price -->
-      <div class="mt-auto mb-3 flex items-center gap-2">
-        <p
-          v-if="hasPrice"
-          class="text-base font-bold text-ink md:text-lg"
-        >
-          {{ formatCurrency(activeVariant.price) }}
-        </p>
+      <div class="mt-auto mb-3 flex flex-wrap items-baseline gap-2">
+        <template v-if="hasPrice">
+          <p class="text-base font-bold text-ink md:text-lg">
+            {{ formatCurrency(finalPrice) }}
+          </p>
+          <p v-if="hasDiscount" class="text-xs text-ink-subtle line-through">
+            {{ formatCurrency(basePrice) }}
+          </p>
+        </template>
         <p v-else class="text-sm font-medium text-ink-subtle">
           Price unavailable
         </p>
@@ -115,7 +117,7 @@
 import { computed, ref, watch } from "vue";
 import { Icon } from "@iconify/vue";
 import { Link } from "@inertiajs/vue3";
-import { formatCurrency } from "../../formatCurrency.js";
+import { formatCurrency, formatDiscountBadge } from "../../formatCurrency.js";
 import { resolveImageUrl } from "../../resolveImageUrl.js";
 
 // Props
@@ -151,8 +153,41 @@ const hasPrice = computed(() => {
   );
 });
 
+const discountAmount = computed(() => {
+  return Number(activeVariant.value?.discount_amount ?? 0);
+});
+
+const activeDiscount = computed(() => {
+  return activeVariant.value?.active_discount ?? null;
+});
+
+const hasDiscount = computed(() => {
+  return discountAmount.value > 0 && Boolean(activeDiscount.value);
+});
+
+const discountBadgeLabel = computed(() => {
+  if (!hasDiscount.value) {
+    return "";
+  }
+  return formatDiscountBadge(activeDiscount.value, discountAmount.value);
+});
+
+const basePrice = computed(() => {
+  return Number(
+    activeVariant.value?.base_price ?? activeVariant.value?.price ?? 0,
+  );
+});
+
+const finalPrice = computed(() => {
+  return Number(
+    activeVariant.value?.final_price ?? activeVariant.value?.price ?? 0,
+  );
+});
+
 const inStock = computed(() => {
-  return Boolean(activeVariant.value) && Number(activeVariant.value.stock ?? 0) > 0;
+  return (
+    Boolean(activeVariant.value) && Number(activeVariant.value.stock ?? 0) > 0
+  );
 });
 
 // Watch
