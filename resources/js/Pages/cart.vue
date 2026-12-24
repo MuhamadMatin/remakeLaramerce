@@ -607,7 +607,7 @@ import Navbar from "./Components/navbar.vue";
 import Footer from "./Components/footer.vue";
 import Breadcrumb from "./Components/breadcrumb.vue";
 import { useCart } from "../useCart.js";
-import { formatCurrency } from "../formatCurrency.js";
+import { formatCurrency, formatDiscountBadge } from "../formatCurrency.js";
 import { resolveImageUrl } from "../resolveImageUrl.js";
 
 // Props
@@ -699,13 +699,6 @@ function resetGuestCalculation() {
 // Image fallback
 function markItemImageFailed(itemId: string) {
   failedItemImages.value = { ...failedItemImages.value, [itemId]: true };
-}
-
-function formatDiscountBadge(discount: any, unitAmount: number) {
-  if (discount?.discount_type === "percentage") {
-    return `-${Number(discount.discount_value)}%`;
-  }
-  return `-${formatCurrency(unitAmount)}`;
 }
 
 function formatVoucherCategories(categories: any[]) {
