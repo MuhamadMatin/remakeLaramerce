@@ -1,24 +1,24 @@
 <template>
   <Head :title="`${props.status} - ${errorContent.title}`" />
 
-  <div class="bg-gray-100 text-center">
+  <div class="bg-canvas text-center">
     <div class="flex flex-col justify-center items-center h-full">
       <!-- Status -->
-      <h1 class="text-8xl font-extrabold text-gray-900">
+      <h1 class="text-8xl font-extrabold text-heading">
         {{ props.status }}
       </h1>
 
       <!-- Message -->
-      <p class="text-4xl font-medium text-gray-800 mt-2">
+      <p class="text-4xl font-medium text-ink-strong mt-2">
         {{ errorContent.title }}
       </p>
-      <p class="text-xl text-gray-800 mt-4">
+      <p class="text-xl text-ink-secondary mt-4">
         {{ errorContent.description }}
       </p>
 
       <Link
         href="/"
-        class="mt-4 inline-flex items-center gap-1.5 text-sm md:text-base font-medium text-gray-900 hover:text-gray-700 hover:underline transition-colors"
+        class="mt-4 inline-flex items-center gap-1.5 text-sm md:text-base font-medium text-ink hover:text-ink-secondary hover:underline transition-colors"
       >
         <p>&larr;</p>
         <p>Back to Home</p>

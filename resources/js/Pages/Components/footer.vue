@@ -1,111 +1,95 @@
 <template>
-  <footer class="bg-white border-t border-gray-100">
-    <!-- Main Footer -->
+  <footer class="bg-surface border-t border-subtle">
+    <!-- Main -->
     <div
-      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-8 sm:pb-12"
+      class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 pt-12 md:pt-16 pb-8 md:pb-12"
     >
       <div class="flex flex-col lg:flex-row lg:gap-16 xl:gap-24">
-        <!-- Branding, Newsletter & Social -->
+        <!-- Brand -->
         <div class="flex-shrink-0 w-full lg:w-72 xl:w-80 mb-12 lg:mb-0">
-          <!-- Logo icon -->
+          <!-- Logo -->
           <div class="mb-4">
-            <Icon icon="lucide:store" class="w-10 h-10 text-gray-900" />
+            <Icon icon="lucide:store" class="w-10 h-10 text-ink" />
           </div>
 
           <!-- Tagline -->
           <p
-            class="text-gray-900 font-semibold text-base sm:text-lg leading-snug mb-6 max-w-xs"
+            class="text-ink font-semibold text-base md:text-lg leading-snug mb-6 max-w-xs"
           >
             E-Commerce Store is the most productive way to shop for amazing
             products at unbeatable prices.
           </p>
 
-          <!-- Newsletter Form -->
-          <form
-            id="newsletter-form"
-            @submit.prevent="subscribeNewsletter"
-            class="mb-6"
-          >
-            <!-- Name row -->
+          <!-- Newsletter -->
+          <form @submit.prevent="subscribeNewsletter" class="mb-6">
+            <!-- Name -->
             <div class="flex gap-2 mb-2">
               <input
-                id="footer-first-name"
                 type="text"
                 placeholder="First name"
-                class="flex-1 min-w-0 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                class="flex-1 min-w-0 border border-input bg-input text-ink placeholder-subtle rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
               />
               <input
-                id="footer-last-name"
                 type="text"
                 placeholder="Last name"
-                class="flex-1 min-w-0 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                class="flex-1 min-w-0 border border-input bg-input text-ink placeholder-subtle rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
               />
             </div>
             <!-- Email -->
             <input
-              id="footer-email"
               type="email"
               v-model="newsletterEmail"
               placeholder="Email address"
-              class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent mb-2"
+              class="w-full border border-input bg-input text-ink placeholder-subtle rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent mb-2"
             />
             <!-- Submit -->
             <button
-              id="footer-subscribe-btn"
               type="submit"
-              class="w-full bg-gray-900 hover:bg-gray-700 text-white font-medium py-2.5 rounded text-sm transition-colors duration-150 hover:cursor-pointer"
+              class="w-full bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink font-medium py-2.5 rounded text-sm transition-colors duration-150 hover:cursor-pointer"
             >
               Stay updated
             </button>
-            <p class="text-xs text-gray-400 mt-2 leading-relaxed">
+            <p class="text-xs text-ink-muted mt-2 leading-relaxed">
               By submitting this form, you agree to our
-              <a href="/terms" class="underline hover:text-gray-600">terms</a>.
+              <a href="/terms" class="underline hover:text-ink">terms</a>.
               You can opt-out anytime.
             </p>
           </form>
 
-          <!-- Social Icons -->
+          <!-- Social -->
           <div class="flex items-center gap-5">
-            <!-- GitHub -->
             <a
-              id="social-github"
               href="https://github.com"
               target="_blank"
               rel="noopener"
-              class="text-gray-500 hover:text-gray-900 transition-colors"
+              class="text-ink-muted hover:text-ink transition-colors"
               aria-label="GitHub"
             >
               <Icon icon="mdi:github" class="w-6 h-6" />
             </a>
-            <!-- X / Twitter -->
             <a
-              id="social-x"
               href="https://x.com"
               target="_blank"
               rel="noopener"
-              class="text-gray-500 hover:text-gray-900 transition-colors"
+              class="text-ink-muted hover:text-ink transition-colors"
               aria-label="X (Twitter)"
             >
               <Icon icon="ri:twitter-x-fill" class="w-5 h-5" />
             </a>
-            <!-- YouTube -->
             <a
-              id="social-youtube"
               href="https://youtube.com"
               target="_blank"
               rel="noopener"
-              class="text-gray-500 hover:text-gray-900 transition-colors"
+              class="text-ink-muted hover:text-ink transition-colors"
               aria-label="YouTube"
             >
               <Icon icon="mdi:youtube" class="w-6 h-6" />
             </a>
-            <!-- Discord -->
             <a
-              id="social-discord"
               href="https://discord.com"
               target="_blank"
               rel="noopener"
-              class="text-gray-500 hover:text-gray-900 transition-colors"
+              class="text-ink-muted hover:text-ink transition-colors"
               aria-label="Discord"
             >
               <Icon icon="ic:baseline-discord" class="w-6 h-6" />
@@ -113,14 +97,14 @@
           </div>
         </div>
 
-        <!-- Link Columns -->
+        <!-- Links -->
         <div
-          class="flex-1 grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 lg:gap-x-8"
+          class="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 lg:gap-x-8"
         >
-          <!-- Column 1: Categories -->
+          <!-- Categories -->
           <div>
             <h3
-              class="text-xs font-semibold text-gray-900 uppercase tracking-widest mb-4"
+              class="text-xs font-semibold text-heading uppercase tracking-widest mb-4"
             >
               Categories
             </h3>
@@ -128,7 +112,7 @@
               <li v-for="link in footerLinks.categories" :key="link.label">
                 <a
                   :href="link.href"
-                  class="text-sm text-gray-500 hover:text-gray-900 transition-colors"
+                  class="text-sm text-ink-muted hover:text-ink transition-colors"
                 >
                   {{ link.label }}
                 </a>
@@ -136,10 +120,10 @@
             </ul>
           </div>
 
-          <!-- Column 2: Customer Service -->
+          <!-- Customer Service -->
           <div>
             <h3
-              class="text-xs font-semibold text-gray-900 uppercase tracking-widest mb-4"
+              class="text-xs font-semibold text-heading uppercase tracking-widest mb-4"
             >
               Customer Service
             </h3>
@@ -147,7 +131,7 @@
               <li v-for="link in footerLinks.customerService" :key="link.label">
                 <a
                   :href="link.href"
-                  class="text-sm text-gray-500 hover:text-gray-900 transition-colors"
+                  class="text-sm text-ink-muted hover:text-ink transition-colors"
                 >
                   {{ link.label }}
                 </a>
@@ -155,10 +139,10 @@
             </ul>
           </div>
 
-          <!-- Column 3: Resources -->
+          <!-- Resources -->
           <div>
             <h3
-              class="text-xs font-semibold text-gray-900 uppercase tracking-widest mb-4"
+              class="text-xs font-semibold text-heading uppercase tracking-widest mb-4"
             >
               Resources
             </h3>
@@ -166,7 +150,7 @@
               <li v-for="link in footerLinks.resources" :key="link.label">
                 <a
                   :href="link.href"
-                  class="text-sm text-gray-500 hover:text-gray-900 transition-colors"
+                  class="text-sm text-ink-muted hover:text-ink transition-colors"
                 >
                   {{ link.label }}
                 </a>
@@ -174,10 +158,10 @@
             </ul>
           </div>
 
-          <!-- Column 4: Company -->
+          <!-- Company -->
           <div>
             <h3
-              class="text-xs font-semibold text-gray-900 uppercase tracking-widest mb-4"
+              class="text-xs font-semibold text-heading uppercase tracking-widest mb-4"
             >
               Company
             </h3>
@@ -185,7 +169,7 @@
               <li v-for="link in footerLinks.company" :key="link.label">
                 <a
                   :href="link.href"
-                  class="text-sm text-gray-500 hover:text-gray-900 transition-colors"
+                  class="text-sm text-ink-muted hover:text-ink transition-colors"
                 >
                   {{ link.label }}
                 </a>
@@ -196,20 +180,19 @@
       </div>
     </div>
 
-    <!-- Giant Brand Text -->
+    <!-- Watermark -->
     <div
-      class="overflow-hidden select-none -pb-4 sm:-pb-6 lg:-pb-8"
+      class="overflow-hidden select-none -pb-4 md:-pb-6 lg:-pb-8"
       aria-hidden="true"
     >
       <p
-        class="text-gray-900 text-center font-black leading-none text-8xl sm:text-9xl leading-none tracking-tighter whitespace-nowrap"
+        class="text-watermark text-center font-black leading-none text-8xl md:text-9xl tracking-tighter whitespace-nowrap"
       >
         Store
       </p>
     </div>
   </footer>
 </template>
-
 
 <script setup lang="ts">
 import { Icon } from "@iconify/vue";

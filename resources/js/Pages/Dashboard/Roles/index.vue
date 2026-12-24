@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -13,11 +13,11 @@
         >
           <div class="flex flex-col gap-1">
             <h1
-              class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+              class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
             >
               Roles
             </h1>
-            <p class="text-xs text-gray-500 md:text-sm">
+            <p class="text-xs text-ink-muted md:text-sm">
               Kelola role pengguna dan matriks permission aplikasi.
             </p>
           </div>

@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -13,11 +13,11 @@
         >
           <div class="flex flex-col gap-1">
             <h1
-              class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+              class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
             >
               Customers
             </h1>
-            <p class="text-xs text-gray-500 md:text-sm">
+            <p class="text-xs text-ink-muted md:text-sm">
               {{
                 isAdmin
                   ? "Kelola daftar pelanggan, alamat pengiriman, dan ringkasan transaksi."
@@ -77,14 +77,14 @@
             <!-- Provider filter -->
             <div class="space-y-1.5">
               <label
-                class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
                 Login Provider
               </label>
               <div class="relative">
                 <select
                   v-model="form.provider_auth"
-                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                 >
                   <option value="">All providers</option>
                   <option value="email">Email</option>
@@ -92,7 +92,7 @@
                 </select>
                 <Icon
                   icon="lucide:chevron-down"
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                 />
               </div>
             </div>
@@ -102,7 +102,7 @@
           <template #cell-name="{ row }">
             <Link
               :href="`/dashboard/customers/detail/${row.username}`"
-              class="font-semibold text-gray-900 hover:text-gray-600 transition-colors"
+              class="font-semibold text-ink hover:text-ink-secondary transition-colors"
             >
               {{ row.name }}
             </Link>
@@ -118,14 +118,14 @@
 
           <!-- Orders cell -->
           <template #cell-orders_count="{ value }">
-            <span class="font-medium text-gray-800">
+            <span class="font-medium text-ink-strong">
               {{ value ?? 0 }}
             </span>
           </template>
 
           <!-- Total spent cell -->
           <template #cell-total_spent="{ value }">
-            <span class="font-semibold text-gray-900">
+            <span class="font-semibold text-ink">
               {{ formatCurrency(value ?? 0) }}
             </span>
           </template>
@@ -134,7 +134,7 @@
           <template #row-actions="{ row }">
             <Link
               :href="`/dashboard/customers/detail/${row.username}`"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 whitespace-nowrap transition hover:bg-gray-100 hover:text-gray-900"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-secondary whitespace-nowrap transition hover:bg-hover hover:text-ink"
               title="Detail Customer"
             >
               <Icon icon="lucide:eye" class="h-4 w-4 shrink-0" />
@@ -143,7 +143,7 @@
             <button
               v-if="can('customers.reset_password') && !row.deleted_at"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-amber-600 whitespace-nowrap transition hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-warning whitespace-nowrap transition hover:bg-warning-surface cursor-pointer"
               title="Reset Password"
               @click="confirmResetPassword(row)"
             >
@@ -153,7 +153,7 @@
             <button
               v-if="can('customers.delete') && !row.deleted_at"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-500 whitespace-nowrap transition hover:bg-red-50 hover:text-red-700 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger whitespace-nowrap transition hover:bg-danger-surface cursor-pointer"
               title="Delete"
               @click="confirmDelete(row)"
             >
@@ -163,7 +163,7 @@
             <button
               v-if="can('customers.hard_delete')"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-red-600 whitespace-nowrap transition hover:bg-red-100 hover:text-red-800 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-hard-danger whitespace-nowrap transition hover:bg-hard-danger-surface cursor-pointer"
               title="Hard Delete (Permanen)"
               @click="confirmHardDelete(row)"
             >
@@ -176,7 +176,7 @@
           <template #row-actions-mobile="{ row }">
             <Link
               :href="`/dashboard/customers/detail/${row.username}`"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-gray-200 whitespace-nowrap transition-colors hover:bg-white/10 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-ink-label whitespace-nowrap transition-colors hover:bg-hover hover:text-ink cursor-pointer"
             >
               <Icon icon="lucide:eye" class="h-4 w-4" />
               Detail
@@ -184,7 +184,7 @@
             <button
               v-if="can('customers.reset_password') && !row.deleted_at"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-amber-400 whitespace-nowrap transition-colors hover:bg-amber-400/10 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-warning whitespace-nowrap transition-colors hover:bg-warning-surface cursor-pointer"
               @click="confirmResetPassword(row)"
             >
               <Icon icon="lucide:key-round" class="h-4 w-4" />
@@ -193,7 +193,7 @@
             <button
               v-if="can('customers.delete') && !row.deleted_at"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-red-400 whitespace-nowrap transition-colors hover:bg-red-400/10 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-danger whitespace-nowrap transition-colors hover:bg-danger-surface cursor-pointer"
               @click="confirmDelete(row)"
             >
               <Icon icon="lucide:trash-2" class="h-4 w-4" />
@@ -202,7 +202,7 @@
             <button
               v-if="can('customers.hard_delete')"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-rose-400 whitespace-nowrap transition-colors hover:bg-rose-500/20 cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface cursor-pointer"
               @click="confirmHardDelete(row)"
             >
               <Icon icon="lucide:shield-x" class="h-4 w-4" />
@@ -306,8 +306,13 @@ async function confirmResetPassword(row) {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#111827",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, reset",
     cancelButtonText: "Batal",
   });
@@ -324,8 +329,13 @@ async function confirmDelete(row) {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, hapus",
     cancelButtonText: "Batal",
   });
@@ -342,8 +352,13 @@ async function confirmHardDelete(row) {
     icon: "error",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#b91c1c",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-hard-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-hard-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, hapus permanen",
     cancelButtonText: "Batal",
   });

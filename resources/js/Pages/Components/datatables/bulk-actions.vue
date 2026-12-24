@@ -3,22 +3,22 @@
   <div v-if="selectedKeys.length > 0" ref="wrapperRef" class="relative">
     <button
       type="button"
-      class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-xs transition hover:bg-gray-50 cursor-pointer"
+      class="inline-flex items-center gap-2 rounded-lg border border-strong bg-surface px-4 py-2 text-sm font-medium text-ink-label shadow-xs transition hover:bg-hover cursor-pointer"
       @click="emit('toggle')"
     >
-      <Icon icon="lucide:ellipsis-vertical" class="h-4 w-4 text-gray-400" />
+      <Icon icon="lucide:ellipsis-vertical" class="h-4 w-4 text-ink-subtle" />
       <p>Bulk actions</p>
     </button>
 
     <!-- Popup -->
     <div
       v-show="isOpen"
-      class="absolute left-0 z-30 mt-2 w-56 origin-top-left rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"
+      class="absolute left-0 z-30 mt-2 w-56 origin-top-left rounded-xl border border-strong bg-surface p-1.5 shadow-xl"
     >
       <button
         v-if="deletable"
         type="button"
-        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 cursor-pointer"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-danger transition hover:bg-danger-surface cursor-pointer"
         @click="handleBulkDelete"
       >
         <Icon icon="lucide:trash-2" class="h-4 w-4" />
@@ -28,7 +28,7 @@
       <button
         v-if="canHardDelete"
         type="button"
-        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100 cursor-pointer"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger transition hover:bg-hard-danger-surface cursor-pointer"
         @click="handleBulkHardDelete"
       >
         <Icon icon="lucide:shield-x" class="h-4 w-4" />
@@ -38,7 +38,7 @@
       <button
         v-if="hasBulkResetPassword"
         type="button"
-        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-amber-600 transition hover:bg-amber-50 cursor-pointer"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-warning transition hover:bg-warning-surface cursor-pointer"
         @click="handleBulkResetPassword"
       >
         <Icon icon="lucide:key-round" class="h-4 w-4" />

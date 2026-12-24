@@ -1,14 +1,14 @@
 <template>
   <!-- Pagination -->
   <nav
-    class="inline-flex shrink-0 items-center divide-x divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs"
+    class="inline-flex shrink-0 items-center divide-x divide-strong overflow-hidden rounded-lg border border-strong bg-surface shadow-xs"
     aria-label="Pagination"
   >
     <!-- Prev -->
     <button
       type="button"
       :disabled="currentPage <= 1"
-      class="flex h-9 w-9 items-center justify-center text-gray-500 transition hover:bg-gray-50 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+      class="flex h-9 w-9 items-center justify-center text-ink-muted transition hover:bg-hover enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
       title="Previous"
       @click="goToPage(currentPage - 1)"
     >
@@ -19,7 +19,7 @@
     <template v-for="(pageItem, pageIndex) in pageItems" :key="pageIndex">
       <span
         v-if="pageItem === '…'"
-        class="flex h-9 min-w-9 items-center justify-center px-2.5 text-sm text-gray-400 select-none"
+        class="flex h-9 min-w-9 items-center justify-center px-2.5 text-sm text-ink-subtle select-none"
       >
         …
       </span>
@@ -29,8 +29,8 @@
         class="flex h-9 min-w-9 items-center justify-center px-3 text-sm font-medium transition cursor-pointer"
         :class="
           pageItem === currentPage
-            ? 'bg-gray-900 font-semibold text-white shadow-xs'
-            : 'text-gray-700 hover:bg-gray-50'
+            ? 'bg-primary font-semibold text-primary-ink shadow-xs'
+            : 'text-ink-label hover:bg-hover'
         "
         @click="goToPage(pageItem)"
       >
@@ -42,7 +42,7 @@
     <button
       type="button"
       :disabled="currentPage >= lastPage"
-      class="flex h-9 w-9 items-center justify-center text-gray-500 transition hover:bg-gray-50 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+      class="flex h-9 w-9 items-center justify-center text-ink-muted transition hover:bg-hover enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
       title="Next"
       @click="goToPage(currentPage + 1)"
     >
