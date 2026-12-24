@@ -7,7 +7,7 @@
 
     <!-- Controls -->
     <div
-      class="flex w-full items-center justify-between gap-3 md:w-auto md:justify-end md:gap-4"
+      class="flex w-full flex-wrap items-center justify-end gap-3 md:w-auto md:gap-4"
     >
       <PerPage
         :per-page="perPage"

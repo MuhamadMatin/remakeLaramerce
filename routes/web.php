@@ -4,10 +4,10 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\HistoryCheckoutController;
 use App\Http\Controllers\Dashboard\BrandController;
 use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\CheckoutController as DashboardCheckoutController;
+use App\Http\Controllers\Dashboard\CustomerController;
 use App\Http\Controllers\Dashboard\HomeController;
 use App\Http\Controllers\Dashboard\PermissionController;
 use App\Http\Controllers\Dashboard\ProductController;
@@ -17,6 +17,7 @@ use App\Http\Controllers\Dashboard\SettingController;
 use App\Http\Controllers\Dashboard\StaffController;
 use App\Http\Controllers\Dashboard\StoreController;
 use App\Http\Controllers\Dashboard\UserController;
+use App\Http\Controllers\HistoryCheckoutController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DashboardController::class, 'home'])->name('index');
@@ -96,10 +97,6 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::delete('/hard-delete/{product:slug}', [ProductController::class, 'hard_destroy'])->withTrashed()->middleware('permission:products.hard_delete')->name('hardDelete');
     Route::delete('/bulk-hard-delete', [ProductController::class, 'bulk_hard_destroy'])->middleware('permission:products.hard_delete')->name('bulkHardDelete');
 
-    Route::prefix('sales')->name('sales.')->group(function () {
-      // product discount
-    });
-
     Route::prefix('{product:slug}/variants')->name('variants.')->group(function () {
       Route::get('/', [ProductVariantController::class, 'index'])->middleware('permission:product_variants.view')->name('index');
       Route::get('/add', [ProductVariantController::class, 'create'])->middleware('permission:product_variants.create')->name('create');
@@ -110,6 +107,10 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
       Route::delete('/bulk-destroy', [ProductVariantController::class, 'bulk_destroy'])->middleware('permission:product_variants.delete')->name('bulkDestroy');
       Route::delete('/hard-delete/{variant:slug}', [ProductVariantController::class, 'hard_destroy'])->withTrashed()->middleware('permission:product_variants.hard_delete')->name('hardDelete');
       Route::delete('/bulk-hard-delete', [ProductVariantController::class, 'bulk_hard_destroy'])->middleware('permission:product_variants.hard_delete')->name('bulkHardDelete');
+    });
+
+    Route::prefix('sales')->name('sales.')->group(function () {
+      // product discount
     });
   });
 
@@ -125,6 +126,22 @@ Route::prefix('dashboard')->name('dashboard.')->middleware('auth')->group(functi
     Route::delete('/bulk-hard-delete', [UserController::class, 'bulk_hard_destroy'])->middleware('permission:users.hard_delete')->name('bulkHardDelete');
     Route::put('/reset-password/{user:username}', [UserController::class, 'resetPassword'])->middleware('permission:users.reset_password')->name('resetPassword');
     Route::put('/bulk-reset-password', [UserController::class, 'bulkResetPassword'])->middleware('permission:users.reset_password')->name('bulkResetPassword');
+  });
+
+  Route::prefix('customers')->name('customers.')->group(function () {
+    Route::get('/', [CustomerController::class, 'index'])->middleware('permission:customers.view')->name('index');
+    Route::get('/add', [CustomerController::class, 'create'])->middleware('permission:customers.create')->name('create');
+    Route::post('/store', [CustomerController::class, 'store'])->middleware('permission:customers.create')->name('store');
+    Route::get('/detail/{customer:username}', [CustomerController::class, 'show'])->withTrashed()->middleware('permission:customers.view')->name('show');
+    Route::post('/{customer:username}/addresses', [CustomerController::class, 'store_address'])->middleware('permission:customers.update')->name('addresses.store');
+    Route::put('/{customer:username}/addresses/{address:id_user_address}', [CustomerController::class, 'update_address'])->middleware('permission:customers.update')->name('addresses.update');
+    Route::delete('/{customer:username}/addresses/{address:id_user_address}', [CustomerController::class, 'destroy_address'])->middleware('permission:customers.update')->name('addresses.delete');
+    Route::delete('/delete/{customer:username}', [CustomerController::class, 'destroy'])->middleware('permission:customers.delete')->name('delete');
+    Route::delete('/bulk-destroy', [CustomerController::class, 'bulk_destroy'])->middleware('permission:customers.delete')->name('bulkDestroy');
+    Route::delete('/hard-delete/{customer:username}', [CustomerController::class, 'hard_destroy'])->withTrashed()->middleware('permission:customers.hard_delete')->name('hardDelete');
+    Route::delete('/bulk-hard-delete', [CustomerController::class, 'bulk_hard_destroy'])->middleware('permission:customers.hard_delete')->name('bulkHardDelete');
+    Route::put('/reset-password/{customer:username}', [CustomerController::class, 'reset_password'])->middleware('permission:customers.reset_password')->name('resetPassword');
+    Route::put('/bulk-reset-password', [CustomerController::class, 'bulk_reset_password'])->middleware('permission:customers.reset_password')->name('bulkResetPassword');
   });
 
   Route::prefix('staff')->name('staff.')->group(function () {

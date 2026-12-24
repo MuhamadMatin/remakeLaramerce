@@ -43,7 +43,7 @@
                   type="text"
                   required
                   placeholder="Contoh: Export Reports"
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.name }"
                 />
                 <p class="mt-1 text-xs text-red-500" v-if="form.errors.name">
@@ -60,7 +60,7 @@
                   type="text"
                   required
                   placeholder="reports.export"
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.slug }"
                 />
                 <p class="mt-1 text-xs text-red-500" v-if="form.errors.slug">
@@ -77,7 +77,7 @@
                   type="text"
                   required
                   placeholder="products"
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.module }"
                 />
                 <p class="mt-1 text-xs text-red-500" v-if="form.errors.module">
@@ -95,7 +95,7 @@
                   v-model="form.description"
                   rows="3"
                   placeholder="Deskripsi fungsi permission..."
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                 ></textarea>
               </div>
             </div>
@@ -103,14 +103,22 @@
 
           <!-- Actions -->
           <div
-            class="flex flex-col gap-3 md:flex-row md:justify-end md:items-center"
+            class="flex flex-wrap items-center justify-end gap-2"
           >
+            <Button
+              href="/dashboard/permissions"
+              variant="third"
+              size="md"
+              class="w-auto"
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
               variant="second"
               size="md"
               :loading="form.processing"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Create
             </Button>
@@ -119,18 +127,10 @@
               variant="third"
               size="md"
               :disabled="form.processing"
-              class="w-full md:w-auto"
+              class="w-auto"
               @click="submit(true)"
             >
               Create & create another
-            </Button>
-            <Button
-              href="/dashboard/permissions"
-              variant="third"
-              size="md"
-              class="w-full md:w-auto"
-            >
-              Cancel
             </Button>
           </div>
         </form>

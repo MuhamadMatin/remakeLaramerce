@@ -43,7 +43,7 @@
                     v-model="form.name"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.name }"
                   />
                 </div>
@@ -63,7 +63,7 @@
                     v-model="form.username"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.username }"
                   />
                 </div>
@@ -84,7 +84,7 @@
                     v-model="form.email"
                     type="email"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.email }"
                   />
                 </div>
@@ -103,7 +103,7 @@
                     name="number_phone"
                     v-model="form.number_phone"
                     type="text"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.number_phone }"
                   />
                 </div>
@@ -124,7 +124,7 @@
                     v-model="form.role_id"
                     :disabled="isStaffMode"
                     required
-                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
                     :class="{ 'border-red-500': form.errors.role_id }"
                   >
                     <option value="">Pilih role</option>
@@ -156,8 +156,18 @@
 
           <!-- Actions -->
           <div
-            class="flex flex-col gap-3 mt-4 md:flex-row md:justify-end md:items-center"
+            class="flex flex-wrap items-center justify-end gap-2 mt-4"
           >
+            <!-- Cancel -->
+            <Button
+              href="/dashboard/users"
+              variant="third"
+              size="md"
+              class="w-auto"
+            >
+              Cancel
+            </Button>
+
             <!-- Create -->
             <Button
               type="submit"
@@ -179,16 +189,6 @@
               @click="submit(true)"
             >
               Create & create another
-            </Button>
-
-            <!-- Cancel -->
-            <Button
-              href="/dashboard/users"
-              variant="third"
-              size="md"
-              class="w-auto"
-            >
-              Cancel
             </Button>
           </div>
         </form>

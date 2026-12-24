@@ -67,7 +67,7 @@
       <th
         v-if="showActions"
         scope="col"
-        class="sticky right-0 z-10 w-14 bg-white px-3 py-3 text-right font-semibold text-gray-800 shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] md:w-20 md:px-4 md:py-3.5 lg:px-6"
+        class="sticky right-0 z-10 w-14 bg-white px-3 py-3 text-right font-semibold text-gray-800 shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] md:w-auto md:px-4 md:py-3.5 lg:px-6"
       >
         <span class="sr-only">Actions</span>
       </th>

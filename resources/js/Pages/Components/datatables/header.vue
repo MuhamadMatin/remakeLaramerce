@@ -4,7 +4,7 @@
     class="flex flex-col gap-3 p-3.5 md:flex-row md:items-center md:justify-between md:p-4 lg:p-5"
   >
     <!-- Left -->
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center justify-end gap-2 md:justify-start">
       <BulkActions
         :selected-keys="selectedKeys"
         :is-open="activePanel === 'bulkActions'"

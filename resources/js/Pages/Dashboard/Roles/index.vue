@@ -21,14 +21,14 @@
               Kelola role pengguna dan matriks permission aplikasi.
             </p>
           </div>
-          <div class="flex flex-col gap-2 md:flex-row md:items-center">
+          <div class="flex flex-wrap items-center justify-end gap-2">
             <Button
               v-if="can('permissions.view')"
               href="/dashboard/permissions"
               variant="third"
               size="md"
               icon="lucide:key-round"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Permissions
             </Button>
@@ -38,7 +38,7 @@
               variant="second"
               size="md"
               icon="lucide:plus"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               New Role
             </Button>

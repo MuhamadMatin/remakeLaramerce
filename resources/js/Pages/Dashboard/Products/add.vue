@@ -56,7 +56,7 @@
                     type="text"
                     required
                     placeholder="Contoh: Wireless Mechanical Keyboard"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.name }"
                   />
                 </div>
@@ -86,7 +86,7 @@
                     type="text"
                     required
                     placeholder="wireless-mechanical-keyboard"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.slug }"
                     @input="isSlugEdited = true"
                   />
@@ -106,7 +106,7 @@
                     name="category_id"
                     v-model="form.category_id"
                     required
-                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.category_id }"
                   >
                     <option value="">Pilih category</option>
@@ -140,7 +140,7 @@
                   <select
                     name="brand_id"
                     v-model="form.brand_id"
-                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.brand_id }"
                   >
                     <option value="">Tanpa brand</option>
@@ -182,7 +182,7 @@
                     v-model="form.store_id"
                     required
                     :disabled="!hasAvailableStores"
-                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all disabled:bg-gray-100 disabled:text-gray-400"
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all disabled:bg-gray-100 disabled:text-gray-400"
                     :class="{ 'border-red-500': form.errors.store_id }"
                   >
                     <option value="">Pilih store</option>
@@ -216,7 +216,7 @@
                   Status & Visibility
                 </label>
                 <div
-                  class="flex flex-wrap items-center gap-6 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5"
+                  class="flex flex-wrap items-center gap-6 rounded-lg border border-gray-300 bg-white px-3.5 py-2"
                 >
                   <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input
@@ -248,7 +248,7 @@
                     name="description"
                     v-model="form.description"
                     placeholder="Tulis deskripsi produk..."
-                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-36"
+                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-36"
                     :class="{ 'border-red-500': form.errors.description }"
                   />
                 </div>
@@ -264,8 +264,19 @@
 
           <!-- Actions -->
           <div
-            class="flex flex-col gap-3 mt-4 md:flex-row md:justify-end md:items-center"
+            class="flex flex-wrap items-center justify-end gap-2 mt-4"
           >
+            <!-- Cancel -->
+            <Button
+              href="/dashboard/products"
+              variant="third"
+              size="md"
+              :disabled="form.processing"
+              class="w-auto"
+            >
+              Cancel
+            </Button>
+
             <!-- Create -->
             <Button
               type="submit"
@@ -273,9 +284,22 @@
               size="md"
               :loading="form.processing && submitMode === 'default'"
               :disabled="form.processing || !hasAvailableStores"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Create
+            </Button>
+
+            <!-- Create & create another -->
+            <Button
+              type="button"
+              variant="third"
+              size="md"
+              :loading="form.processing && submitMode === 'another'"
+              :disabled="form.processing || !hasAvailableStores"
+              class="w-auto"
+              @click="submitProduct('another')"
+            >
+              Create & create another
             </Button>
 
             <!-- Create & manage variants -->
@@ -286,34 +310,10 @@
               icon="lucide:layers"
               :loading="form.processing && submitMode === 'variants'"
               :disabled="form.processing || !hasAvailableStores"
-              class="w-full md:w-auto"
+              class="w-auto"
               @click="submitProduct('variants')"
             >
               Create & manage variants
-            </Button>
-
-            <!-- Create & create another -->
-            <Button
-              type="button"
-              variant="third"
-              size="md"
-              :loading="form.processing && submitMode === 'another'"
-              :disabled="form.processing || !hasAvailableStores"
-              class="w-full md:w-auto"
-              @click="submitProduct('another')"
-            >
-              Create & create another
-            </Button>
-
-            <!-- Cancel -->
-            <Button
-              href="/dashboard/products"
-              variant="third"
-              size="md"
-              :disabled="form.processing"
-              class="w-full md:w-auto"
-            >
-              Cancel
             </Button>
           </div>
         </form>

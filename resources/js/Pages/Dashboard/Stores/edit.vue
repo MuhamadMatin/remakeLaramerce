@@ -56,7 +56,7 @@
                   v-model="form.name"
                   type="text"
                   required
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.name }"
                 />
                 <p class="mt-1 text-xs text-red-500" v-if="form.errors.name">
@@ -72,7 +72,7 @@
                   v-model="form.email"
                   type="email"
                   required
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.email }"
                 />
                 <p class="mt-1 text-xs text-red-500" v-if="form.errors.email">
@@ -90,7 +90,7 @@
                   v-model="form.phone_number"
                   type="text"
                   required
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.phone_number }"
                 />
                 <p
@@ -116,7 +116,7 @@
                     name="owner_id"
                     v-model="form.owner_id"
                     required
-                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.owner_id }"
                   >
                     <option value="">Pilih owner</option>
@@ -147,7 +147,7 @@
               <div v-else class="flex flex-col gap-1.5">
                 <label class="text-sm font-medium text-gray-800"> Owner </label>
                 <div
-                  class="rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm text-gray-700"
+                  class="rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-sm text-gray-700"
                 >
                   <p class="font-medium text-gray-900">
                     {{ store.owner?.user?.name || "-" }}
@@ -175,7 +175,7 @@
                   />
                   <button
                     type="button"
-                    class="text-xs font-medium text-gray-600 hover:text-gray-950 underline"
+                    class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
                     @click="removeLogo"
                   >
                     Hapus logo
@@ -187,7 +187,7 @@
                   name="logo"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.logo }"
                   @change="handleLogoChange"
                 />
@@ -208,7 +208,7 @@
                   name="description"
                   v-model="form.description"
                   required
-                  class="resize-none w-full min-h-36 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="resize-none w-full min-h-36 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': form.errors.description }"
                 />
                 <p
@@ -223,14 +223,14 @@
 
           <!-- Actions -->
           <div
-            class="flex flex-col gap-3 mt-4 md:flex-row md:justify-end md:items-center"
+            class="flex flex-wrap items-center justify-end gap-2 mt-4"
           >
             <Button
               href="/dashboard/stores"
               variant="third"
               size="md"
               :disabled="form.processing"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Cancel
             </Button>
@@ -240,7 +240,7 @@
               variant="second"
               size="md"
               :loading="form.processing"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Save Changes
             </Button>

@@ -240,6 +240,14 @@ class RolePermissionSeeder extends Seeder
       $this->make_permission('staff.delete', 'Soft Delete Staff', 'staff', 'Soft delete staff store assignments'),
       $this->make_permission('staff.hard_delete', 'Hard Delete Staff', 'staff', 'Permanently delete staff store assignments'),
 
+      // Customers
+      $this->make_permission('customers.view', 'View Customers', 'customers', 'View customer accounts and order summaries'),
+      $this->make_permission('customers.create', 'Create Customers', 'customers', 'Create new customer accounts'),
+      $this->make_permission('customers.update', 'Manage Customer Addresses', 'customers', 'Add, edit, delete, and set primary customer addresses'),
+      $this->make_permission('customers.delete', 'Soft Delete Customers', 'customers', 'Soft delete customer accounts'),
+      $this->make_permission('customers.hard_delete', 'Hard Delete Customers', 'customers', 'Permanently delete customer accounts'),
+      $this->make_permission('customers.reset_password', 'Reset Customer Passwords', 'customers', 'Reset customer account passwords'),
+
       // Checkouts
       $this->make_permission('checkouts.view', 'View Checkouts', 'checkouts', 'View checkout and order transactions'),
       $this->make_permission('checkouts.create', 'Create Checkouts', 'checkouts', 'Submit new checkout transactions'),
@@ -308,6 +316,7 @@ class RolePermissionSeeder extends Seeder
         'staff.create',
         'staff.update',
         'staff.delete',
+        'customers.view',
         'checkouts.view',
         'checkouts.create',
         'checkouts.update',

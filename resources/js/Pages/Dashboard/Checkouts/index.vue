@@ -27,7 +27,7 @@
             variant="second"
             size="md"
             icon="lucide:plus"
-            class="w-full md:w-auto"
+            class="self-end md:self-auto"
           >
             New Checkout
           </Button>
@@ -119,7 +119,7 @@
                 <input
                   v-model="filterState.date_from"
                   type="date"
-                  class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                   @change="applyFilters(1)"
                 />
               </div>
@@ -128,7 +128,7 @@
                 <input
                   v-model="filterState.date_to"
                   type="date"
-                  class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                   @change="applyFilters(1)"
                 />
               </div>
@@ -137,7 +137,7 @@
             <button
               v-if="hasActiveFilters"
               type="button"
-              class="text-xs font-medium text-gray-600 underline hover:text-gray-950 w-fit"
+              class="self-end rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-xs transition-colors hover:bg-gray-50 cursor-pointer md:self-auto"
               @click="resetFilters"
             >
               Reset filter
@@ -151,7 +151,7 @@
             v-for="pill in statusPills"
             :key="pill.value"
             type="button"
-            class="whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium transition-colors md:text-sm"
+            class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer"
             :class="
               filterState.status === pill.value
                 ? 'bg-gray-950 text-white'
@@ -180,11 +180,11 @@
             </span>
           </label>
 
-          <div v-if="selectedIds.length > 0" class="flex flex-wrap items-center gap-2">
+          <div v-if="selectedIds.length > 0" class="flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"
               variant="third"
-              size="sm"
+              size="md"
               icon="lucide:trash-2"
               @click="confirmBulkDelete"
             >
@@ -193,7 +193,7 @@
             <Button
               type="button"
               variant="third"
-              size="sm"
+              size="md"
               icon="lucide:x-circle"
               class="border-rose-300 text-rose-700 hover:bg-rose-50"
               @click="confirmBulkHardDelete"
@@ -232,7 +232,7 @@
             <div
               class="flex flex-col gap-3 pb-4 border-b border-gray-100 md:flex-row md:items-center md:justify-between"
             >
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs md:text-sm">
+              <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-xs md:text-sm">
                 <input
                   v-if="is_admin"
                   type="checkbox"
@@ -256,7 +256,7 @@
                 </span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex shrink-0 items-center justify-end gap-2 whitespace-nowrap">
                 <Badge
                   v-if="checkoutItem.deleted_at"
                   label="Deleted"
@@ -366,11 +366,11 @@
                 </span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center justify-end gap-2">
                 <Button
                   :href="`/dashboard/checkouts/detail/${checkoutItem.id_checkout}`"
                   variant="third"
-                  size="sm"
+                  size="md"
                 >
                   View Details
                 </Button>
@@ -378,7 +378,7 @@
                   v-if="can('checkouts.update') && !checkoutItem.deleted_at"
                   :href="`/dashboard/checkouts/edit/${checkoutItem.id_checkout}`"
                   variant="second"
-                  size="sm"
+                  size="md"
                 >
                   Edit
                 </Button>
@@ -386,7 +386,7 @@
                   v-if="is_admin && !checkoutItem.deleted_at"
                   type="button"
                   variant="third"
-                  size="sm"
+                  size="md"
                   icon="lucide:trash-2"
                   @click="confirmDelete(checkoutItem)"
                 >
@@ -396,7 +396,7 @@
                   v-if="is_admin && checkoutItem.deleted_at"
                   type="button"
                   variant="third"
-                  size="sm"
+                  size="md"
                   icon="lucide:x-circle"
                   class="border-rose-300 text-rose-700 hover:bg-rose-50"
                   @click="confirmHardDelete(checkoutItem)"
@@ -420,7 +420,7 @@
             </span>
             <select
               v-model.number="filterState.per_page"
-              class="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs text-gray-900 focus:border-gray-900 focus:outline-none"
+              class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
               @change="applyFilters(1)"
             >
               <option :value="10">10 / halaman</option>
@@ -429,11 +429,11 @@
             </select>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"
               variant="third"
-              size="sm"
+              size="md"
               :disabled="checkouts.current_page <= 1"
               @click="applyFilters(checkouts.current_page - 1)"
             >
@@ -445,7 +445,7 @@
             <Button
               type="button"
               variant="third"
-              size="sm"
+              size="md"
               :disabled="checkouts.current_page >= checkouts.last_page"
               @click="applyFilters(checkouts.current_page + 1)"
             >
@@ -617,6 +617,7 @@ async function confirmDelete(checkoutItem) {
     text: `Checkout #${checkoutItem.checkout_code} akan dibatalkan (stok dikembalikan) dan dipindahkan ke daftar terhapus.`,
     icon: "warning",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#111827",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Ya, hapus",
@@ -636,6 +637,7 @@ async function confirmHardDelete(checkoutItem) {
     text: `Checkout #${checkoutItem.checkout_code} beserta item dan vouchernya akan dihapus permanen.`,
     icon: "error",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#dc2626",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Hapus permanen",
@@ -655,6 +657,7 @@ async function confirmBulkDelete() {
     text: "Checkout yang belum dibatalkan akan otomatis dibatalkan dan stok dikembalikan.",
     icon: "warning",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#111827",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Ya, hapus semua",
@@ -678,6 +681,7 @@ async function confirmBulkHardDelete() {
     text: "Tindakan ini tidak dapat dibatalkan.",
     icon: "error",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#dc2626",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Hapus permanen",

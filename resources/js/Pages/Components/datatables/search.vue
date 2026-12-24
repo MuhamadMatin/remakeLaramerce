@@ -9,7 +9,7 @@
       :value="localValue"
       type="text"
       :placeholder="placeholder"
-      class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 pl-9 pr-3 text-xs text-gray-800 placeholder-gray-400 shadow-xs transition focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-700 md:text-sm"
+      class="w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3.5 py-2 text-sm text-gray-800 placeholder-gray-400 shadow-xs transition focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-700"
       @input="handleInput"
     />
   </div>

@@ -8,7 +8,7 @@
     <button
       type="button"
       :disabled="currentPage <= 1"
-      class="flex h-8 w-8 items-center justify-center text-gray-500 transition hover:bg-gray-50 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9"
+      class="flex h-9 w-9 items-center justify-center text-gray-500 transition hover:bg-gray-50 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
       title="Previous"
       @click="goToPage(currentPage - 1)"
     >
@@ -19,14 +19,14 @@
     <template v-for="(pageItem, pageIndex) in pageItems" :key="pageIndex">
       <span
         v-if="pageItem === '…'"
-        class="flex h-8 min-w-8 items-center justify-center px-2 text-xs text-gray-400 select-none md:h-9 md:min-w-9 md:text-sm"
+        class="flex h-9 min-w-9 items-center justify-center px-2.5 text-sm text-gray-400 select-none"
       >
         …
       </span>
       <button
         v-else
         type="button"
-        class="flex h-8 min-w-8 items-center justify-center px-2.5 text-xs font-medium transition cursor-pointer md:h-9 md:min-w-9 md:px-3 md:text-sm"
+        class="flex h-9 min-w-9 items-center justify-center px-3 text-sm font-medium transition cursor-pointer"
         :class="
           pageItem === currentPage
             ? 'bg-gray-900 font-semibold text-white shadow-xs'
@@ -42,7 +42,7 @@
     <button
       type="button"
       :disabled="currentPage >= lastPage"
-      class="flex h-8 w-8 items-center justify-center text-gray-500 transition hover:bg-gray-50 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 md:h-9 md:w-9"
+      class="flex h-9 w-9 items-center justify-center text-gray-500 transition hover:bg-gray-50 enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
       title="Next"
       @click="goToPage(currentPage + 1)"
     >
