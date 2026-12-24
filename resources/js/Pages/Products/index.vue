@@ -35,35 +35,35 @@
 
           <!-- Promo -->
           <div
-            class="mb-6 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm"
+            class="mb-6 overflow-hidden rounded-lg border border-strong bg-surface shadow-sm"
             :class="showCategoryFilter ? 'block' : 'hidden lg:block'"
           >
             <button
               type="button"
-              class="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-50"
-              :class="{ 'border-b border-gray-100': isPromoOpen }"
+              class="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-sm font-bold text-heading transition-colors hover:bg-hover"
+              :class="{ 'border-b border-subtle': isPromoOpen }"
               @click="isPromoOpen = !isPromoOpen"
             >
               <span class="flex items-center gap-2">
-                <Icon icon="lucide:percent" class="h-4 w-4 text-red-500" />
+                <Icon icon="lucide:percent" class="h-4 w-4 text-danger" />
                 <span>On Sale</span>
               </span>
               <Icon
                 :icon="
                   isPromoOpen ? 'lucide:chevron-up' : 'lucide:chevron-down'
                 "
-                class="h-4 w-4 text-gray-500"
+                class="h-4 w-4 text-ink-muted"
               />
             </button>
             <ul v-show="isPromoOpen" class="py-2">
               <li>
                 <span
                   @click="onSaleFilter(false)"
-                  class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors hover:bg-gray-50 hover:text-gray-900"
+                  class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors hover:bg-hover hover:text-heading"
                   :class="
                     !onlyOnSale
-                      ? 'bg-gray-100 font-semibold text-gray-900'
-                      : 'text-gray-600'
+                      ? 'bg-elevated font-semibold text-heading'
+                      : 'text-ink-secondary'
                   "
                 >
                   <p>All Products</p>
@@ -72,16 +72,16 @@
               <li>
                 <span
                   @click="onSaleFilter(true)"
-                  class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors hover:bg-gray-50 hover:text-gray-900"
+                  class="flex w-full cursor-pointer items-center justify-between px-4 py-2 text-left text-sm transition-colors hover:bg-hover hover:text-heading"
                   :class="
                     onlyOnSale
-                      ? 'bg-red-50 font-semibold text-red-600'
-                      : 'text-gray-600'
+                      ? 'bg-danger-surface font-semibold text-danger'
+                      : 'text-ink-secondary'
                   "
                 >
                   <p>On Sale Only</p>
                   <span
-                    class="rounded bg-red-500 px-1.5 py-0.5 text-xs font-bold text-white"
+                    class="rounded bg-danger-solid px-1.5 py-0.5 text-xs font-bold text-danger-ink"
                   >
                     Promo
                   </span>

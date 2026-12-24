@@ -225,7 +225,7 @@
           <template #cell-discount="{ row }">
             <span
               v-if="row.active_discount_summary"
-              class="inline-flex items-center rounded bg-red-500 px-2 py-0.5 text-xs font-semibold text-white"
+              class="inline-flex items-center rounded bg-danger-solid px-2 py-0.5 text-xs font-semibold text-danger-ink"
             >
               {{
                 formatDiscountBadge(

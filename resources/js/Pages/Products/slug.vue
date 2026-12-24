@@ -84,18 +84,18 @@
             <!-- Price -->
             <div class="mb-4 flex flex-wrap items-center gap-2.5">
               <template v-if="hasPrice">
-                <span class="text-2xl font-bold text-gray-900 md:text-3xl">
+                <span class="text-2xl font-bold text-heading md:text-3xl">
                   {{ formatCurrency(finalPrice) }}
                 </span>
                 <span
                   v-if="hasDiscount"
-                  class="text-base text-gray-400 line-through md:text-lg"
+                  class="text-base text-ink-subtle line-through md:text-lg"
                 >
                   {{ formatCurrency(basePrice) }}
                 </span>
                 <span
                   v-if="hasDiscount"
-                  class="rounded bg-red-500 px-2 py-0.5 text-xs font-bold text-white md:text-sm"
+                  class="rounded bg-danger-solid px-2 py-0.5 text-xs font-bold text-danger-ink md:text-sm"
                 >
                   {{ discountBadgeLabel }}
                 </span>

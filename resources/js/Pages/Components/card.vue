@@ -1,10 +1,10 @@
 <template>
   <div
-    class="flex flex-col overflow-hidden rounded-lg border border-subtle bg-surface shadow-sm transition-shadow duration-200 hover:shadow-md"
+    class="flex flex-col overflow-hidden rounded-lg border border-subtle oled:border-strong bg-surface shadow-sm transition-shadow duration-200 hover:shadow-md"
   >
     <!-- Image -->
     <div
-      class="relative flex h-48 w-full items-center justify-center overflow-hidden border-b border-subtle bg-elevated"
+      class="relative flex h-48 w-full items-center justify-center overflow-hidden border-b border-subtle oled:border-strong bg-elevated"
     >
       <img
         v-if="primaryImage && !imageError"
@@ -25,13 +25,13 @@
       <div class="absolute top-2 left-2 flex flex-col gap-1">
         <p
           v-if="product.is_featured ?? product.featured"
-          class="rounded bg-yellow-500 px-1.5 py-0.5 text-xs font-bold text-white w-fit"
+          class="w-fit rounded bg-highlight-solid px-1.5 py-0.5 text-xs font-bold text-highlight-ink"
         >
           Featured
         </p>
         <p
           v-if="hasDiscount"
-          class="rounded bg-red-500 px-1.5 py-0.5 text-xs font-bold text-white w-fit"
+          class="w-fit rounded bg-danger-solid px-1.5 py-0.5 text-xs font-bold text-danger-ink"
         >
           {{ discountBadgeLabel }}
         </p>
@@ -82,14 +82,14 @@
       <!-- Price -->
       <div class="mt-auto mb-3 flex flex-wrap items-baseline gap-2">
         <template v-if="hasPrice">
-          <p class="text-base font-bold text-gray-900 md:text-lg">
+          <p class="text-base font-bold text-ink md:text-lg">
             {{ formatCurrency(finalPrice) }}
           </p>
-          <p v-if="hasDiscount" class="text-xs text-gray-400 line-through">
+          <p v-if="hasDiscount" class="text-xs text-ink-subtle line-through">
             {{ formatCurrency(basePrice) }}
           </p>
         </template>
-        <p v-else class="text-sm font-medium text-gray-400">
+        <p v-else class="text-sm font-medium text-ink-subtle">
           Price unavailable
         </p>
       </div>
