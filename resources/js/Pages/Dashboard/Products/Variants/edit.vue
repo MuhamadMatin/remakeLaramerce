@@ -1,63 +1,63 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
       <!-- Main -->
       <main class="flex-1 w-full min-w-0 p-4 md:p-6 lg:p-8 flex flex-col gap-6">
         <!-- Breadcrumb -->
-        <nav class="flex flex-wrap items-center gap-2 text-xs text-gray-500 md:text-sm">
+        <nav class="flex flex-wrap items-center gap-2 text-xs text-ink-muted md:text-sm">
           <Link
             href="/dashboard/products"
-            class="hover:text-gray-900 transition-colors"
+            class="hover:text-ink transition-colors"
           >
             Products
           </Link>
-          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
+          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-ink-subtle" />
           <Link
             :href="`/dashboard/products/${product.slug}/variants`"
-            class="hover:text-gray-900 transition-colors truncate max-w-xs"
+            class="hover:text-ink transition-colors truncate max-w-xs"
           >
             {{ product.name }}
           </Link>
-          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
-          <p class="text-gray-700 font-medium">Edit Variant</p>
+          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-ink-subtle" />
+          <p class="text-ink-label font-medium">Edit Variant</p>
         </nav>
 
         <!-- Header -->
         <div class="flex flex-col gap-1">
           <h1
-            class="text-2xl font-bold tracking-tight text-gray-950 md:text-3xl"
+            class="text-2xl font-bold tracking-tight text-heading md:text-3xl"
           >
             Edit Variant
           </h1>
-          <p class="text-xs text-gray-500 md:text-sm">
-            Product: <span class="font-medium text-gray-700">{{ product.name }}</span>
+          <p class="text-xs text-ink-muted md:text-sm">
+            Product: <span class="font-medium text-ink-label">{{ product.name }}</span>
           </p>
         </div>
 
         <!-- Form -->
         <form @submit.prevent="submitForm">
           <div
-            class="bg-white rounded-md border border-gray-200 shadow-xs p-4 flex flex-col gap-6 md:p-6 lg:p-8"
+            class="bg-surface rounded-md border border-strong shadow-xs p-4 flex flex-col gap-6 md:p-6 lg:p-8"
           >
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <!-- Name -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800"> Name </label>
+                <label class="text-sm font-medium text-ink-strong"> Name </label>
                 <div class="relative">
                   <input
                     name="name"
                     v-model="form.name"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.name }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.name }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.name">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.name">
                   {{ form.errors.name }}
                 </p>
               </div>
@@ -65,12 +65,12 @@
               <!-- Slug -->
               <div class="flex flex-col gap-1.5">
                 <div class="flex items-center justify-between gap-2">
-                  <label class="text-sm font-medium text-gray-800">
+                  <label class="text-sm font-medium text-ink-strong">
                     Slug
                   </label>
                   <button
                     type="button"
-                    class="text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                    class="text-xs font-medium text-ink-muted hover:text-ink transition-colors cursor-pointer"
                     @click="syncSlugFromName"
                   >
                     Generate from name
@@ -82,18 +82,18 @@
                     v-model="form.slug"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.slug }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.slug }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.slug">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.slug">
                   {{ form.errors.slug }}
                 </p>
               </div>
 
               <!-- SKU -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800"> SKU </label>
+                <label class="text-sm font-medium text-ink-strong"> SKU </label>
                 <div class="relative">
                   <input
                     name="sku"
@@ -101,21 +101,21 @@
                     type="text"
                     required
                     :disabled="!canEditSku"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
-                    :class="{ 'border-red-500': form.errors.sku }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all disabled:bg-disabled disabled:text-ink-muted disabled:cursor-not-allowed"
+                    :class="{ 'border-danger': form.errors.sku }"
                   />
                 </div>
-                <p v-if="!canEditSku" class="text-xs text-gray-500">
+                <p v-if="!canEditSku" class="text-xs text-ink-muted">
                   SKU hanya dapat diubah oleh Admin atau Owner.
                 </p>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.sku">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.sku">
                   {{ form.errors.sku }}
                 </p>
               </div>
 
               <!-- Price -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800"> Price </label>
+                <label class="text-sm font-medium text-ink-strong"> Price </label>
                 <div class="relative">
                   <input
                     name="price"
@@ -124,18 +124,18 @@
                     min="0"
                     step="1"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.price }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.price }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.price">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.price">
                   {{ form.errors.price }}
                 </p>
               </div>
 
               <!-- Stock -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800"> Stock </label>
+                <label class="text-sm font-medium text-ink-strong"> Stock </label>
                 <div class="relative">
                   <input
                     name="stock"
@@ -144,18 +144,18 @@
                     min="0"
                     step="1"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.stock }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.stock }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.stock">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.stock">
                   {{ form.errors.stock }}
                 </p>
               </div>
 
               <!-- Weight -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-ink-strong">
                   Weight (gram)
                 </label>
                 <div class="relative">
@@ -166,18 +166,18 @@
                     min="1"
                     step="1"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.weight }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.weight }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.weight">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.weight">
                   {{ form.errors.weight }}
                 </p>
               </div>
 
               <!-- Color -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-ink-strong">
                   Color (Opsional)
                 </label>
                 <div class="relative">
@@ -185,18 +185,18 @@
                     name="color"
                     v-model="form.color"
                     type="text"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.color }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.color }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.color">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.color">
                   {{ form.errors.color }}
                 </p>
               </div>
 
               <!-- Size -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-ink-strong">
                   Size (Opsional)
                 </label>
                 <div class="relative">
@@ -204,47 +204,47 @@
                     name="size"
                     v-model="form.size"
                     type="text"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.size }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.size }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.size">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.size">
                   {{ form.errors.size }}
                 </p>
               </div>
 
               <!-- Status -->
               <div class="flex flex-col gap-1.5 md:col-span-2">
-                <label class="text-sm font-medium text-gray-800"> Status </label>
+                <label class="text-sm font-medium text-ink-strong"> Status </label>
                 <div
-                  class="flex items-center gap-6 rounded-lg border border-gray-300 bg-white px-3.5 py-2"
+                  class="flex items-center gap-6 rounded-lg border border-input bg-input px-3.5 py-2"
                 >
                   <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input
                       v-model="form.is_variant_active"
                       type="checkbox"
-                      class="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-0"
+                      class="h-4 w-4 rounded border-input accent-primary focus:ring-0"
                     />
-                    <span class="text-sm text-gray-700">Variant Active</span>
+                    <span class="text-sm text-ink-label">Variant Active</span>
                   </label>
                 </div>
               </div>
 
               <!-- Description -->
               <div class="flex flex-col gap-1.5 md:col-span-2">
-                <label class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-ink-strong">
                   Description
                 </label>
                 <div class="relative">
                   <textarea
                     name="description"
                     v-model="form.description"
-                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-28"
-                    :class="{ 'border-red-500': form.errors.description }"
+                    class="resize-none w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus transition-all min-h-28"
+                    :class="{ 'border-danger': form.errors.description }"
                   />
                 </div>
                 <p
-                  class="mt-1 text-xs text-red-500"
+                  class="mt-1 text-xs text-danger"
                   v-if="form.errors.description"
                 >
                   {{ form.errors.description }}
@@ -254,10 +254,10 @@
               <!-- Images -->
               <div class="flex flex-col gap-2 md:col-span-2">
                 <div class="flex items-center justify-between gap-2">
-                  <label class="text-sm font-medium text-gray-800">
+                  <label class="text-sm font-medium text-ink-strong">
                     Variant Images (Maks. 10 gambar)
                   </label>
-                  <span class="text-xs text-gray-500">
+                  <span class="text-xs text-ink-muted">
                     Total: {{ totalImageCount }} / 10
                   </span>
                 </div>
@@ -269,8 +269,8 @@
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   multiple
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                  :class="{ 'border-red-500': imageErrorMessages.length > 0 }"
+                  class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                  :class="{ 'border-danger': imageErrorMessages.length > 0 }"
                   @change="handleImagesChange"
                 />
 
@@ -283,12 +283,12 @@
                   <div
                     v-for="existingItem in existingImages"
                     :key="existingItem.id_product_image"
-                    class="relative overflow-hidden rounded-lg border bg-gray-50 transition-all"
+                    class="relative overflow-hidden rounded-lg border bg-elevated transition-all"
                     :class="
                       form.primary_image_target ===
                       `existing:${existingItem.id_product_image}`
-                        ? 'border-gray-900 ring-2 ring-gray-900'
-                        : 'border-gray-200'
+                        ? 'border-primary ring-2 ring-primary'
+                        : 'border-subtle'
                     "
                   >
                     <img
@@ -298,7 +298,7 @@
                     />
                     <button
                       type="button"
-                      class="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900/80 text-white hover:bg-red-600 transition-colors cursor-pointer"
+                      class="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-overlay text-overlay-ink hover:bg-danger-solid hover:text-danger-ink transition-colors cursor-pointer"
                       aria-label="Remove existing image"
                       @click="removeExistingImage(existingItem.id_product_image)"
                     >
@@ -310,8 +310,8 @@
                       :class="
                         form.primary_image_target ===
                         `existing:${existingItem.id_product_image}`
-                          ? 'bg-gray-900 text-white'
-                          : 'bg-white text-gray-700 hover:bg-gray-100'
+                          ? 'bg-primary text-primary-ink'
+                          : 'bg-surface text-ink-label hover:bg-hover'
                       "
                       @click="
                         form.primary_image_target = `existing:${existingItem.id_product_image}`
@@ -330,11 +330,11 @@
                   <div
                     v-for="(newItem, newIndex) in newImageItems"
                     :key="newItem.previewUrl"
-                    class="relative overflow-hidden rounded-lg border bg-gray-50 transition-all"
+                    class="relative overflow-hidden rounded-lg border bg-elevated transition-all"
                     :class="
                       form.primary_image_target === `new:${newIndex}`
-                        ? 'border-gray-900 ring-2 ring-gray-900'
-                        : 'border-gray-200'
+                        ? 'border-primary ring-2 ring-primary'
+                        : 'border-subtle'
                     "
                   >
                     <img
@@ -343,13 +343,13 @@
                       class="aspect-square w-full object-cover"
                     />
                     <span
-                      class="absolute top-1.5 left-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+                      class="absolute top-1.5 left-1.5 rounded bg-success-solid px-1.5 py-0.5 text-[10px] font-semibold text-success-ink"
                     >
                       New
                     </span>
                     <button
                       type="button"
-                      class="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900/80 text-white hover:bg-red-600 transition-colors cursor-pointer"
+                      class="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-overlay text-overlay-ink hover:bg-danger-solid hover:text-danger-ink transition-colors cursor-pointer"
                       aria-label="Remove new image"
                       @click="removeNewImage(newIndex)"
                     >
@@ -360,8 +360,8 @@
                       class="w-full px-3 py-2 text-sm font-medium transition-colors cursor-pointer"
                       :class="
                         form.primary_image_target === `new:${newIndex}`
-                          ? 'bg-gray-900 text-white'
-                          : 'bg-white text-gray-700 hover:bg-gray-100'
+                          ? 'bg-primary text-primary-ink'
+                          : 'bg-surface text-ink-label hover:bg-hover'
                       "
                       @click="form.primary_image_target = `new:${newIndex}`"
                     >
@@ -378,7 +378,7 @@
                 <p
                   v-for="(errorText, errorIndex) in imageErrorMessages"
                   :key="errorIndex"
-                  class="text-xs text-red-500"
+                  class="text-xs text-danger"
                 >
                   {{ errorText }}
                 </p>

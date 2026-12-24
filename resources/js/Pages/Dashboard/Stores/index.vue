@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -13,11 +13,11 @@
         >
           <div class="flex flex-col gap-1">
             <h1
-              class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+              class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
             >
               Stores
             </h1>
-            <p class="text-xs text-gray-500 md:text-sm">
+            <p class="text-xs text-ink-muted md:text-sm">
               Kelola profil toko, logo, pemilik, dan jumlah staff.
             </p>
           </div>
@@ -59,14 +59,14 @@
           <!-- Owner cell -->
           <template #cell-owner="{ row }">
             <div v-if="row.owner?.user" class="flex flex-col">
-              <span class="font-medium text-gray-900">
+              <span class="font-medium text-ink">
                 {{ row.owner.user.name }}
               </span>
-              <span class="text-xs text-gray-500">
+              <span class="text-xs text-ink-muted">
                 {{ row.owner.user.email }}
               </span>
             </div>
-            <span v-else class="text-gray-400">-</span>
+            <span v-else class="text-ink-subtle">-</span>
           </template>
 
           <!-- Staff count cell -->

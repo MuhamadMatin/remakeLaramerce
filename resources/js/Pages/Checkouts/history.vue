@@ -1,23 +1,23 @@
 <template>
   <StorefrontLayout>
-    <div class="min-h-screen bg-slate-50 font-sans">
+    <div class="min-h-screen bg-canvas font-sans">
       <main class="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-6 md:px-6 md:py-8 lg:px-8 lg:py-10">
         <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-gray-500 md:text-sm">
-          <Link href="/" class="hover:text-gray-950 transition-colors">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-ink-muted md:text-sm">
+          <Link href="/" class="hover:text-heading transition-colors">
             Home
           </Link>
-          <span class="text-gray-400">/</span>
-          <span class="font-medium text-gray-950">Checkout History</span>
+          <span class="text-ink-subtle">/</span>
+          <span class="font-medium text-heading">Checkout History</span>
         </nav>
 
         <!-- Header -->
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div class="flex flex-col gap-1">
-            <h1 class="text-2xl font-bold tracking-tight text-gray-950 md:text-3xl">
+            <h1 class="text-2xl font-bold tracking-tight text-heading md:text-3xl">
               Checkout History
             </h1>
-            <p class="text-xs text-gray-500 md:text-sm">
+            <p class="text-xs text-ink-muted md:text-sm">
               Track, manage, and review your past checkouts
             </p>
           </div>
@@ -27,13 +27,13 @@
             <div class="relative w-full md:w-72">
               <Icon
                 icon="lucide:search"
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
               />
               <input
                 v-model="filterState.search"
                 type="text"
                 placeholder="Search by checkout code or product..."
-                class="w-full rounded-lg border border-gray-300 bg-white pl-9 pr-4 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-950 focus:outline-none focus:ring-1 focus:ring-gray-950 transition-colors"
+                class="w-full rounded-lg border border-input bg-input pl-9 pr-4 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-colors"
                 @input="handleSearchInput"
               />
             </div>
@@ -42,7 +42,7 @@
               <select
                 v-model="filterState.sort"
                 aria-label="Sort checkouts"
-                class="w-full appearance-none rounded-lg border border-gray-300 bg-white pl-3.5 pr-9 py-2 text-sm font-medium text-gray-900 focus:border-gray-950 focus:outline-none focus:ring-1 focus:ring-gray-950 transition-colors cursor-pointer md:w-44"
+                class="w-full appearance-none rounded-lg border border-input bg-input pl-3.5 pr-9 py-2 text-sm font-medium text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-colors cursor-pointer md:w-44"
                 @change="applyFilters(1)"
               >
                 <option value="newest">Newest First</option>
@@ -52,7 +52,7 @@
               </select>
               <Icon
                 icon="lucide:chevron-down"
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
               />
             </div>
           </div>
@@ -61,17 +61,17 @@
         <!-- Flash messages -->
         <div
           v-if="flashSuccess"
-          class="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          class="flex items-start gap-2.5 rounded-lg border border-success-border bg-success-surface px-4 py-3 text-sm text-success"
         >
-          <Icon icon="lucide:check-circle-2" class="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
+          <Icon icon="lucide:check-circle-2" class="h-4 w-4 shrink-0 mt-0.5 text-success" />
           <span>{{ flashSuccess }}</span>
         </div>
 
         <div
           v-if="flashError"
-          class="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          class="flex items-start gap-2.5 rounded-lg border border-danger-border bg-danger-surface px-4 py-3 text-sm text-danger"
         >
-          <Icon icon="lucide:alert-circle" class="h-4 w-4 shrink-0 mt-0.5 text-rose-600" />
+          <Icon icon="lucide:alert-circle" class="h-4 w-4 shrink-0 mt-0.5 text-danger" />
           <span>{{ flashError }}</span>
         </div>
 
@@ -84,8 +84,8 @@
             class="whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium transition-colors cursor-pointer md:text-sm"
             :class="
               filterState.status === pill.value
-                ? 'bg-gray-950 text-white'
-                : 'border border-gray-300 bg-white text-gray-600 hover:border-gray-950 hover:text-gray-950'
+                ? 'bg-primary text-primary-ink'
+                : 'border border-strong bg-surface text-ink-secondary hover:border-focus hover:text-heading'
             "
             @click="selectStatus(pill.value)"
           >
@@ -96,27 +96,27 @@
         <!-- Empty state -->
         <div
           v-if="checkouts.data.length === 0"
-          class="rounded-xl border border-gray-200 bg-white px-6 py-16 text-center shadow-xs"
+          class="rounded-xl border border-strong bg-surface px-6 py-16 text-center shadow-xs"
         >
-          <Icon icon="lucide:shopping-bag" class="mx-auto h-10 w-10 text-gray-300" />
-          <p class="mt-3 text-base font-semibold text-gray-950">
+          <Icon icon="lucide:shopping-bag" class="mx-auto h-10 w-10 text-ink-subtle" />
+          <p class="mt-3 text-base font-semibold text-heading">
             No checkouts found
           </p>
-          <p class="mt-1 text-xs text-gray-500 md:text-sm">
+          <p class="mt-1 text-xs text-ink-muted md:text-sm">
             {{ hasActiveFilters ? "Try changing your search keyword or status filter." : "You haven't completed any checkout yet." }}
           </p>
           <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
             <button
               v-if="hasActiveFilters"
               type="button"
-              class="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:border-gray-950 transition-colors cursor-pointer"
+              class="inline-flex items-center justify-center rounded-lg border border-strong bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-focus hover:bg-hover transition-colors cursor-pointer"
               @click="resetFilters"
             >
               Reset Filter
             </button>
             <Link
               href="/"
-              class="inline-flex items-center justify-center rounded-lg bg-gray-950 px-5 py-2 text-sm font-medium text-white hover:bg-gray-800 transition-colors"
+              class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors"
             >
               Start Shopping
             </Link>
@@ -128,24 +128,24 @@
           <article
             v-for="checkoutItem in checkouts.data"
             :key="checkoutItem.id_checkout"
-            class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-6"
+            class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-6"
           >
             <!-- Card header -->
-            <div class="flex flex-col gap-3 pb-4 border-b border-gray-100 md:flex-row md:items-center md:justify-between">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-500 md:text-sm">
-                <span class="rounded bg-gray-100 px-2.5 py-1 font-mono text-xs font-semibold text-gray-950">
+            <div class="flex flex-col gap-3 pb-4 border-b border-subtle md:flex-row md:items-center md:justify-between">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-muted md:text-sm">
+                <span class="rounded bg-elevated px-2.5 py-1 font-mono text-xs font-semibold text-heading">
                   #{{ checkoutItem.checkout_code }}
                 </span>
                 <span>Placed on {{ formatDate(checkoutItem.created_at) }}</span>
-                <span class="hidden text-gray-300 md:inline">|</span>
+                <span class="hidden text-ink-subtle md:inline">|</span>
                 <span>
                   Shipping:
-                  <span class="font-medium text-gray-950">{{ formatLabel(checkoutItem.shipping_method) }}</span>
+                  <span class="font-medium text-heading">{{ formatLabel(checkoutItem.shipping_method) }}</span>
                 </span>
-                <span class="hidden text-gray-300 md:inline">|</span>
+                <span class="hidden text-ink-subtle md:inline">|</span>
                 <span>
                   Payment:
-                  <span class="font-medium text-gray-950">{{ formatLabel(checkoutItem.payment_status) }}</span>
+                  <span class="font-medium text-heading">{{ formatLabel(checkoutItem.payment_status) }}</span>
                 </span>
               </div>
 
@@ -159,14 +159,14 @@
             </div>
 
             <!-- Items -->
-            <div class="divide-y divide-gray-100">
+            <div class="divide-y divide-subtle">
               <div
                 v-for="item in checkoutItem.items"
                 :key="item.id_checkout_item"
                 class="flex flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:py-5"
               >
                 <div class="flex items-start gap-3 min-w-0 md:items-center md:gap-4">
-                  <div class="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 md:h-20 md:w-20">
+                  <div class="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-strong bg-elevated md:h-20 md:w-20">
                     <img
                       v-if="resolveImageUrl(item.image_path)"
                       :src="resolveImageUrl(item.image_path)"
@@ -176,17 +176,17 @@
                     />
                     <div
                       v-else
-                      class="flex h-full w-full items-center justify-center text-gray-300"
+                      class="flex h-full w-full items-center justify-center text-ink-subtle"
                     >
                       <Icon icon="lucide:image-off" class="h-5 w-5" />
                     </div>
                   </div>
 
                   <div class="flex flex-col gap-1 min-w-0">
-                    <h2 class="text-sm font-semibold text-gray-950 truncate md:text-base">
+                    <h2 class="text-sm font-semibold text-heading truncate md:text-base">
                       {{ item.product_name }}
                     </h2>
-                    <p class="text-xs text-gray-500 md:text-sm">
+                    <p class="text-xs text-ink-muted md:text-sm">
                       <span v-if="item.color">Color: {{ item.color }} · </span>
                       <span v-if="item.size">Size: {{ item.size }} · </span>
                       <span v-if="!item.color && !item.size && item.variant_name">{{ item.variant_name }} · </span>
@@ -198,17 +198,17 @@
                 <div class="flex items-center gap-2 shrink-0 md:justify-end">
                   <span
                     v-if="item.discount_unit > 0 && item.price_unit > 0"
-                    class="rounded bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white"
+                    class="rounded bg-danger-solid px-2 py-0.5 text-xs font-semibold text-danger-ink"
                   >
                     -{{ Math.round((item.discount_unit / item.price_unit) * 100) }}%
                   </span>
                   <span
                     v-if="item.discount_unit > 0"
-                    class="text-xs text-gray-400 line-through md:text-sm"
+                    class="text-xs text-ink-subtle line-through md:text-sm"
                   >
                     {{ formatCurrency(item.price_unit * item.qty) }}
                   </span>
-                  <span class="text-sm font-semibold text-gray-950 md:text-base">
+                  <span class="text-sm font-semibold text-heading md:text-base">
                     {{ formatCurrency(item.subtotal) }}
                   </span>
                 </div>
@@ -218,20 +218,20 @@
             <div v-if="checkoutItem.items_count > checkoutItem.items.length" class="pb-3">
               <Link
                 :href="`/checkout/history/${checkoutItem.id_checkout}`"
-                class="text-xs font-medium text-gray-600 underline hover:text-gray-950"
+                class="text-xs font-medium text-ink-secondary underline hover:text-heading"
               >
                 +{{ checkoutItem.items_count - checkoutItem.items.length }} more item(s)
               </Link>
             </div>
 
             <!-- Card footer -->
-            <div class="flex flex-col gap-4 pt-4 border-t border-gray-100 md:flex-row md:items-center md:justify-between">
-              <div class="flex flex-wrap items-baseline gap-2 text-xs text-gray-500 md:text-sm">
+            <div class="flex flex-col gap-4 pt-4 border-t border-subtle md:flex-row md:items-center md:justify-between">
+              <div class="flex flex-wrap items-baseline gap-2 text-xs text-ink-muted md:text-sm">
                 <span>Total</span>
-                <span class="text-base font-bold text-gray-950 md:text-lg">
+                <span class="text-base font-bold text-heading md:text-lg">
                   {{ formatCurrency(checkoutItem.total_price) }}
                 </span>
-                <span v-if="checkoutItem.shipping_cost > 0" class="text-xs text-gray-400">
+                <span v-if="checkoutItem.shipping_cost > 0" class="text-xs text-ink-subtle">
                   (incl. {{ formatCurrency(checkoutItem.shipping_cost) }} shipping)
                 </span>
               </div>
@@ -239,7 +239,7 @@
               <div class="flex flex-wrap items-center gap-2 md:gap-3">
                 <Link
                   :href="`/checkout/history/${checkoutItem.id_checkout}`"
-                  class="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-950 transition-colors md:text-sm"
+                  class="px-4 py-2 rounded-lg text-xs font-medium text-ink-secondary hover:bg-hover hover:text-heading transition-colors md:text-sm"
                 >
                   View Details
                 </Link>
@@ -248,7 +248,7 @@
                   v-if="checkoutItem.status === 'new'"
                   type="button"
                   :disabled="busyCheckoutId === checkoutItem.id_checkout"
-                  class="px-4 py-2 rounded-lg border border-rose-300 text-xs font-medium text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50 md:text-sm"
+                  class="px-4 py-2 rounded-lg border border-cancelled-border text-xs font-medium text-cancelled hover:bg-cancelled-surface transition-colors cursor-pointer disabled:opacity-50 md:text-sm"
                   @click="confirmCancel(checkoutItem)"
                 >
                   Cancel Checkout
@@ -258,7 +258,7 @@
                   v-if="checkoutItem.status === 'shipped'"
                   type="button"
                   :disabled="busyCheckoutId === checkoutItem.id_checkout"
-                  class="px-4 py-2 rounded-lg bg-gray-950 text-xs font-medium text-white hover:bg-gray-800 transition-colors cursor-pointer disabled:opacity-50 md:text-sm"
+                  class="px-4 py-2 rounded-lg bg-primary text-xs font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer disabled:opacity-50 md:text-sm"
                   @click="confirmDelivery(checkoutItem)"
                 >
                   Confirm Delivery
@@ -268,7 +268,7 @@
                   v-if="checkoutItem.status === 'delivered' || checkoutItem.status === 'canceled'"
                   type="button"
                   :disabled="busyCheckoutId === checkoutItem.id_checkout"
-                  class="px-4 py-2 rounded-lg border border-gray-300 text-xs font-medium text-gray-950 hover:border-gray-950 transition-colors cursor-pointer disabled:opacity-50 md:text-sm"
+                  class="px-4 py-2 rounded-lg border border-strong text-xs font-medium text-heading hover:border-focus hover:bg-hover transition-colors cursor-pointer disabled:opacity-50 md:text-sm"
                   @click="handleBuyAgain(checkoutItem)"
                 >
                   Buy Again
@@ -281,13 +281,13 @@
         <!-- Pagination -->
         <div
           v-if="checkouts.total > 0"
-          class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-xs md:flex-row md:items-center md:justify-between"
+          class="flex flex-col gap-3 rounded-xl border border-strong bg-surface px-4 py-3 shadow-xs md:flex-row md:items-center md:justify-between"
         >
-          <div class="text-xs text-gray-600 md:text-sm">
+          <div class="text-xs text-ink-secondary md:text-sm">
             Showing
-            <span class="font-semibold text-gray-950">{{ checkouts.from ?? 0 }}</span>–<span class="font-semibold text-gray-950">{{ checkouts.to ?? 0 }}</span>
+            <span class="font-semibold text-heading">{{ checkouts.from ?? 0 }}</span>–<span class="font-semibold text-heading">{{ checkouts.to ?? 0 }}</span>
             of
-            <span class="font-semibold text-gray-950">{{ formatCount(checkouts.total) }}</span>
+            <span class="font-semibold text-heading">{{ formatCount(checkouts.total) }}</span>
             checkouts
           </div>
 
@@ -295,18 +295,18 @@
             <button
               type="button"
               :disabled="checkouts.current_page <= 1"
-              class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-gray-950 hover:text-gray-950 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer md:text-sm"
+              class="rounded-lg border border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-label hover:border-focus hover:text-heading hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer md:text-sm"
               @click="applyFilters(checkouts.current_page - 1)"
             >
               Previous
             </button>
-            <span class="px-2 text-xs font-medium text-gray-700 md:text-sm">
+            <span class="px-2 text-xs font-medium text-ink-label md:text-sm">
               Page {{ checkouts.current_page }} / {{ checkouts.last_page }}
             </span>
             <button
               type="button"
               :disabled="checkouts.current_page >= checkouts.last_page"
-              class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:border-gray-950 hover:text-gray-950 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer md:text-sm"
+              class="rounded-lg border border-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink-label hover:border-focus hover:text-heading hover:bg-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer md:text-sm"
               @click="applyFilters(checkouts.current_page + 1)"
             >
               Next
@@ -424,10 +424,15 @@ async function confirmDelivery(checkoutItem) {
     icon: "question",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#111827",
-    cancelButtonColor: "#9ca3af",
     confirmButtonText: "Yes, received",
     cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
   });
 
   if (!result.isConfirmed) return;
@@ -452,10 +457,15 @@ async function confirmCancel(checkoutItem) {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#9ca3af",
     confirmButtonText: "Yes, cancel",
     cancelButtonText: "Keep",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
   });
 
   if (!result.isConfirmed) return;
@@ -511,18 +521,18 @@ function formatCount(rawCount) {
 }
 
 function statusBadgeClass(status) {
-  if (status === "delivered") return "bg-emerald-50 text-emerald-700 border-emerald-200";
-  if (status === "shipped") return "bg-sky-50 text-sky-700 border-sky-200";
-  if (status === "processing") return "bg-amber-50 text-amber-700 border-amber-200";
-  if (status === "canceled") return "bg-rose-50 text-rose-700 border-rose-200";
-  return "bg-gray-100 text-gray-700 border-gray-200";
+  if (status === "delivered") return "bg-success-surface text-success border-success-border";
+  if (status === "shipped") return "bg-info-surface text-info border-info-border";
+  if (status === "processing") return "bg-warning-surface text-warning border-warning-border";
+  if (status === "canceled") return "bg-cancelled-surface text-cancelled border-cancelled-border";
+  return "bg-elevated text-ink-label border-strong";
 }
 
 function statusDotClass(status) {
-  if (status === "delivered") return "bg-emerald-500";
-  if (status === "shipped") return "bg-sky-500";
-  if (status === "processing") return "bg-amber-500";
-  if (status === "canceled") return "bg-rose-500";
-  return "bg-gray-500";
+  if (status === "delivered") return "bg-success-solid";
+  if (status === "shipped") return "bg-info-solid";
+  if (status === "processing") return "bg-warning-solid";
+  if (status === "canceled") return "bg-cancelled-solid";
+  return "bg-ink-label";
 }
 </script>

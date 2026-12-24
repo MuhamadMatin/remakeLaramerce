@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -12,7 +12,7 @@
           class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
         >
           <h1
-            class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+            class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
           >
             Products
           </h1>
@@ -53,14 +53,14 @@
             <!-- Category -->
             <div class="space-y-1.5">
               <label
-                class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
                 Category
               </label>
               <div class="relative">
                 <select
                   v-model="form.category_id"
-                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                 >
                   <option value="">All categories</option>
                   <option
@@ -73,7 +73,7 @@
                 </select>
                 <Icon
                   icon="lucide:chevron-down"
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                 />
               </div>
             </div>
@@ -81,14 +81,14 @@
             <!-- Brand -->
             <div class="space-y-1.5">
               <label
-                class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
                 Brand
               </label>
               <div class="relative">
                 <select
                   v-model="form.brand_id"
-                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                 >
                   <option value="">All brands</option>
                   <option
@@ -101,7 +101,7 @@
                 </select>
                 <Icon
                   icon="lucide:chevron-down"
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                 />
               </div>
             </div>
@@ -109,7 +109,7 @@
             <!-- Store -->
             <div v-if="canFilterStore" class="space-y-1.5">
               <label
-                class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
                 Store
               </label>
@@ -117,13 +117,13 @@
                 v-model="storeSearch"
                 type="text"
                 placeholder="Cari nama store..."
-                class="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-700 placeholder-gray-400 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                class="block w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                 @input="handleStoreSearch(form.store_id)"
               />
               <div class="relative">
                 <select
                   v-model="form.store_id"
-                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                 >
                   <option value="">All stores</option>
                   <option
@@ -136,10 +136,10 @@
                 </select>
                 <Icon
                   icon="lucide:chevron-down"
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                 />
               </div>
-              <p v-if="isSearchingStores" class="text-xs text-gray-400">
+              <p v-if="isSearchingStores" class="text-xs text-ink-subtle">
                 Mencari store...
               </p>
             </div>
@@ -148,14 +148,14 @@
             <div class="grid grid-cols-2 gap-2">
               <div class="space-y-1.5">
                 <label
-                  class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                  class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
                 >
                   Status
                 </label>
                 <div class="relative">
                   <select
                     v-model="form.is_active"
-                    class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                    class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                   >
                     <option value="">All</option>
                     <option value="1">Active</option>
@@ -163,21 +163,21 @@
                   </select>
                   <Icon
                     icon="lucide:chevron-down"
-                    class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                    class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                   />
                 </div>
               </div>
 
               <div class="space-y-1.5">
                 <label
-                  class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                  class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
                 >
                   Featured
                 </label>
                 <div class="relative">
                   <select
                     v-model="form.is_featured"
-                    class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                    class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                   >
                     <option value="">All</option>
                     <option value="1">Featured</option>
@@ -185,7 +185,7 @@
                   </select>
                   <Icon
                     icon="lucide:chevron-down"
-                    class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                    class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                   />
                 </div>
               </div>
@@ -205,8 +205,8 @@
               class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
               :class="
                 Number(row.variants_count) > 0
-                  ? 'border-gray-200 bg-gray-100 text-gray-900 hover:bg-gray-900 hover:text-white'
-                  : 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100'
+                  ? 'border-strong bg-elevated text-ink hover:bg-primary hover:text-primary-ink'
+                  : 'border-warning-border bg-warning-surface text-warning hover:opacity-85'
               "
             >
               <Icon icon="lucide:layers" class="h-3.5 w-3.5" />
@@ -214,7 +214,7 @@
             </Link>
             <span
               v-else
-              class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-400"
+              class="inline-flex items-center gap-1.5 rounded-full border border-subtle bg-elevated px-2.5 py-1 text-xs font-medium text-ink-subtle"
             >
               <Icon icon="lucide:layers" class="h-3.5 w-3.5" />
               <span>{{ row.variants_count ?? 0 }} Variants</span>

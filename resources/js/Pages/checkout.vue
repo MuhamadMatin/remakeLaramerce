@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 font-sans flex flex-col justify-between">
+  <div class="min-h-screen bg-canvas font-sans flex flex-col justify-between">
     <!-- Navbar -->
     <Navbar />
 
@@ -10,34 +10,34 @@
         <div class="flex flex-col gap-3 mb-3 md:flex-row md:items-center md:justify-between">
           <!-- Breadcrumb -->
           <nav aria-label="Breadcrumb">
-            <ol class="flex flex-wrap items-center gap-1.5 text-xs text-gray-500 md:text-sm">
+            <ol class="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted md:text-sm">
               <li>
-                <Link href="/" class="text-gray-500 hover:text-gray-900 transition-colors">
+                <Link href="/" class="text-ink-muted hover:text-heading transition-colors">
                   Home
                 </Link>
               </li>
-              <li class="text-gray-400 select-none" aria-hidden="true">/</li>
+              <li class="text-ink-subtle select-none" aria-hidden="true">/</li>
               <li>
-                <Link href="/cart" class="text-gray-500 hover:text-gray-900 transition-colors">
+                <Link href="/cart" class="text-ink-muted hover:text-heading transition-colors">
                   Shopping Cart
                 </Link>
               </li>
-              <li class="text-gray-400 select-none" aria-hidden="true">/</li>
-              <li class="font-medium text-gray-900">Checkout</li>
+              <li class="text-ink-subtle select-none" aria-hidden="true">/</li>
+              <li class="font-medium text-heading">Checkout</li>
             </ol>
           </nav>
 
           <!-- Back button -->
           <Link
             href="/cart"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-colors w-fit md:text-sm"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-strong bg-surface text-xs font-medium text-ink-label hover:text-heading hover:bg-hover transition-colors w-fit md:text-sm"
           >
             <span>&larr;</span>
             <span>Back to Cart</span>
           </Link>
         </div>
 
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight md:text-3xl">
+        <h1 class="text-2xl font-bold text-heading tracking-tight md:text-3xl">
           Checkout
         </h1>
       </div>
@@ -50,18 +50,18 @@
         <!-- Left column -->
         <div class="space-y-6 md:col-span-8">
           <!-- Shipping address -->
-          <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 md:p-6">
+          <section class="bg-surface rounded-xl border border-strong shadow-sm p-5 md:p-6">
             <div class="flex items-center justify-between gap-3 mb-4">
               <div class="flex items-center gap-2.5">
-                <Icon icon="lucide:map-pin" class="w-5 h-5 text-gray-900 shrink-0" />
-                <h2 class="text-base font-bold text-gray-900 md:text-lg">
+                <Icon icon="lucide:map-pin" class="w-5 h-5 text-heading shrink-0" />
+                <h2 class="text-base font-bold text-heading md:text-lg">
                   Shipping Address
                 </h2>
               </div>
               <button
                 type="button"
                 @click="handleAddNewAddress"
-                class="text-xs font-medium text-gray-900 hover:underline cursor-pointer md:text-sm"
+                class="text-xs font-medium text-ink hover:underline cursor-pointer md:text-sm"
               >
                 + Add New Address
               </button>
@@ -74,8 +74,8 @@
                 class="relative flex flex-col justify-between p-4 rounded-lg border cursor-pointer transition-all"
                 :class="
                   selectedAddressId === address.id_user_address
-                    ? 'border-gray-900 ring-1 ring-gray-900 bg-gray-50'
-                    : 'border-gray-200 bg-white hover:border-gray-400'
+                    ? 'border-focus ring-1 ring-focus bg-elevated'
+                    : 'border-strong bg-surface hover:border-focus'
                 "
               >
                 <input
@@ -87,32 +87,32 @@
                 />
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-1.5">
-                    <span class="text-sm font-semibold text-gray-900">
+                    <span class="text-sm font-semibold text-heading">
                       {{ recipientName }}
                     </span>
                     <span
                       v-if="address.is_primary"
-                      class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-gray-900 text-white text-xs font-medium"
+                      class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary text-primary-ink text-xs font-medium"
                     >
                       Primary
                     </span>
                   </div>
-                  <p v-if="recipientPhone" class="text-xs text-gray-600 mb-1 md:text-sm">
+                  <p v-if="recipientPhone" class="text-xs text-ink-secondary mb-1 md:text-sm">
                     {{ recipientPhone }}
                   </p>
-                  <p class="text-xs text-gray-600 leading-relaxed md:text-sm">
+                  <p class="text-xs text-ink-secondary leading-relaxed md:text-sm">
                     {{ address.address }}
                     <span v-if="address.zip_code">({{ address.zip_code }})</span>
                   </p>
                 </div>
-                <div class="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between">
-                  <span class="text-xs font-medium text-gray-500">
+                <div class="mt-3 pt-3 border-t border-strong flex items-center justify-between">
+                  <span class="text-xs font-medium text-ink-muted">
                     {{ formatAddressLabel(address.label) }}
                   </span>
                   <Icon
                     v-if="selectedAddressId === address.id_user_address"
                     icon="lucide:check-circle-2"
-                    class="w-4 h-4 text-gray-900 shrink-0"
+                    class="w-4 h-4 text-heading shrink-0"
                   />
                 </div>
               </label>
@@ -120,32 +120,32 @@
 
             <div
               v-else
-              class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-5 text-center"
+              class="rounded-lg border border-dashed border-strong bg-elevated p-5 text-center"
             >
-              <p class="text-sm font-medium text-gray-700">
+              <p class="text-sm font-medium text-ink-label">
                 Belum ada alamat pengiriman tersimpan.
               </p>
-              <p class="text-xs text-gray-500 mt-1">
+              <p class="text-xs text-ink-muted mt-1">
                 Tambahkan alamat pengiriman terlebih dahulu untuk menyelesaikan pesanan.
               </p>
             </div>
           </section>
 
           <!-- Order items -->
-          <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 md:p-6">
+          <section class="bg-surface rounded-xl border border-strong shadow-sm p-5 md:p-6">
             <div class="flex items-center justify-between gap-3 mb-4">
               <div class="flex items-center gap-2.5">
-                <Icon icon="lucide:shopping-bag" class="w-5 h-5 text-gray-900 shrink-0" />
-                <h2 class="text-base font-bold text-gray-900 md:text-lg">
+                <Icon icon="lucide:shopping-bag" class="w-5 h-5 text-heading shrink-0" />
+                <h2 class="text-base font-bold text-heading md:text-lg">
                   Order Items ({{ checkoutItems.length }})
                 </h2>
               </div>
-              <span class="text-xs text-gray-500">
+              <span class="text-xs text-ink-muted">
                 {{ itemsMetaText }}
               </span>
             </div>
 
-            <div class="divide-y divide-gray-100">
+            <div class="divide-y divide-subtle">
               <div
                 v-for="item in checkoutItems"
                 :key="item.idCartItem || item.productVariantId"
@@ -153,7 +153,7 @@
               >
                 <!-- Product image -->
                 <Link :href="`/products/${item.slug}`" class="shrink-0">
-                  <div class="w-16 h-20 rounded-lg bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center md:w-20 md:h-24">
+                  <div class="w-16 h-20 rounded-lg bg-elevated border border-strong overflow-hidden flex items-center justify-center md:w-20 md:h-24">
                     <img
                       v-if="item.image && !failedItemImages[item.id]"
                       :src="resolveImageUrl(item.image)"
@@ -161,7 +161,7 @@
                       class="w-full h-full object-cover"
                       @error="markItemImageFailed(item.id)"
                     />
-                    <Icon v-else icon="lucide:package" class="w-7 h-7 text-gray-400" />
+                    <Icon v-else icon="lucide:package" class="w-7 h-7 text-ink-subtle" />
                   </div>
                 </Link>
 
@@ -171,37 +171,37 @@
                     <div class="min-w-0">
                       <Link
                         :href="`/products/${item.slug}`"
-                        class="text-sm font-semibold text-gray-900 hover:text-gray-700 transition-colors leading-snug line-clamp-2 md:text-base"
+                        class="text-sm font-semibold text-heading hover:text-ink-secondary transition-colors leading-snug line-clamp-2 md:text-base"
                       >
                         {{ item.name }}
                       </Link>
-                      <p v-if="formatVariantDetails(item)" class="text-xs text-gray-500 mt-0.5 md:text-sm">
+                      <p v-if="formatVariantDetails(item)" class="text-xs text-ink-muted mt-0.5 md:text-sm">
                         {{ formatVariantDetails(item) }}
                       </p>
-                      <p v-if="item.storeName" class="text-xs text-gray-400 mt-0.5">
+                      <p v-if="item.storeName" class="text-xs text-ink-subtle mt-0.5">
                         {{ item.storeName }}
                       </p>
                       <div class="flex flex-wrap items-center gap-2 mt-2">
                         <span
                           v-if="item.productDiscountUnit > 0 && item.activeProductDiscount"
-                          class="inline-flex items-center px-1.5 py-0.5 rounded bg-red-600 text-white text-xs font-semibold"
+                          class="inline-flex items-center px-1.5 py-0.5 rounded bg-danger-solid text-danger-ink text-xs font-semibold"
                         >
                           {{ formatDiscountBadge(item.activeProductDiscount, item.productDiscountUnit) }}
                         </span>
                         <span
                           v-if="item.productDiscountUnit > 0"
-                          class="text-xs text-gray-400 line-through"
+                          class="text-xs text-ink-subtle line-through"
                         >
                           {{ formatCurrency(item.basePriceUnit) }}
                         </span>
-                        <span class="text-xs font-medium text-gray-700">
+                        <span class="text-xs font-medium text-ink-label">
                           {{ formatCurrency(item.finalPriceUnit) }} &times; {{ item.qty }}
                         </span>
                       </div>
                     </div>
 
                     <div class="text-right shrink-0">
-                      <p class="text-sm font-semibold text-gray-900 md:text-base">
+                      <p class="text-sm font-semibold text-heading md:text-base">
                         {{ formatCurrency(item.lineSubtotal) }}
                       </p>
                     </div>
@@ -212,10 +212,10 @@
           </section>
 
           <!-- Shipping method -->
-          <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 md:p-6">
+          <section class="bg-surface rounded-xl border border-strong shadow-sm p-5 md:p-6">
             <div class="flex items-center gap-2.5 mb-4">
-              <Icon icon="lucide:truck" class="w-5 h-5 text-gray-900 shrink-0" />
-              <h2 class="text-base font-bold text-gray-900 md:text-lg">
+              <Icon icon="lucide:truck" class="w-5 h-5 text-heading shrink-0" />
+              <h2 class="text-base font-bold text-heading md:text-lg">
                 Shipping Method
               </h2>
             </div>
@@ -227,8 +227,8 @@
                 class="flex items-center justify-between gap-3 p-4 rounded-lg border cursor-pointer transition-all"
                 :class="
                   selectedShippingId === method.id
-                    ? 'border-gray-900 ring-1 ring-gray-900 bg-gray-50'
-                    : 'border-gray-200 bg-white hover:border-gray-400'
+                    ? 'border-focus ring-1 ring-focus bg-elevated'
+                    : 'border-strong bg-surface hover:border-focus'
                 "
               >
                 <div class="flex items-center gap-3">
@@ -237,20 +237,20 @@
                     name="shipping_method"
                     :value="method.id"
                     v-model="selectedShippingId"
-                    class="w-4 h-4 accent-gray-900 cursor-pointer shrink-0"
+                    class="w-4 h-4 accent-primary cursor-pointer shrink-0"
                   />
                   <div>
-                    <p class="text-sm font-semibold text-gray-900">
+                    <p class="text-sm font-semibold text-heading">
                       {{ method.name }}
                     </p>
-                    <p class="text-xs text-gray-500 md:text-sm">
+                    <p class="text-xs text-ink-muted md:text-sm">
                       {{ method.description }}
                     </p>
                   </div>
                 </div>
                 <span
                   class="text-sm font-semibold shrink-0"
-                  :class="method.price === 0 ? 'text-emerald-600' : 'text-gray-900'"
+                  :class="method.price === 0 ? 'text-success' : 'text-heading'"
                 >
                   {{ method.price === 0 ? "Free" : formatCurrency(method.price) }}
                 </span>
@@ -259,10 +259,10 @@
           </section>
 
           <!-- Payment method -->
-          <section class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 md:p-6">
+          <section class="bg-surface rounded-xl border border-strong shadow-sm p-5 md:p-6">
             <div class="flex items-center gap-2.5 mb-4">
-              <Icon icon="lucide:wallet" class="w-5 h-5 text-gray-900 shrink-0" />
-              <h2 class="text-base font-bold text-gray-900 md:text-lg">
+              <Icon icon="lucide:wallet" class="w-5 h-5 text-heading shrink-0" />
+              <h2 class="text-base font-bold text-heading md:text-lg">
                 Payment Method
               </h2>
             </div>
@@ -274,8 +274,8 @@
                 class="flex flex-col items-start gap-3 p-4 rounded-lg border cursor-pointer transition-all"
                 :class="
                   selectedPaymentId === method.id
-                    ? 'border-gray-900 ring-1 ring-gray-900 bg-gray-50'
-                    : 'border-gray-200 bg-white hover:border-gray-400'
+                    ? 'border-focus ring-1 ring-focus bg-elevated'
+                    : 'border-strong bg-surface hover:border-focus'
                 "
               >
                 <input
@@ -286,18 +286,18 @@
                   class="sr-only"
                 />
                 <div class="flex items-center justify-between w-full">
-                  <Icon :icon="paymentIcon(method.id)" class="w-5 h-5 text-gray-900" />
+                  <Icon :icon="paymentIcon(method.id)" class="w-5 h-5 text-heading" />
                   <Icon
                     v-if="selectedPaymentId === method.id"
                     icon="lucide:check-circle-2"
-                    class="w-4 h-4 text-gray-900"
+                    class="w-4 h-4 text-heading"
                   />
                 </div>
                 <div>
-                  <p class="text-sm font-semibold text-gray-900">
+                  <p class="text-sm font-semibold text-heading">
                     {{ method.name }}
                   </p>
-                  <p class="text-xs text-gray-500 mt-0.5">
+                  <p class="text-xs text-ink-muted mt-0.5">
                     {{ method.description }}
                   </p>
                 </div>
@@ -308,14 +308,14 @@
 
         <!-- Order summary -->
         <aside class="md:col-span-4 md:sticky md:top-24">
-          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 md:p-6">
-            <h2 class="text-base font-bold text-gray-900 mb-4 md:text-lg">
+          <div class="bg-surface rounded-xl border border-strong shadow-sm p-5 md:p-6">
+            <h2 class="text-base font-bold text-heading mb-4 md:text-lg">
               Order Summary
             </h2>
 
             <!-- Promo voucher -->
             <div class="mb-5">
-              <p class="block text-xs font-medium text-gray-500 mb-1.5">
+              <p class="block text-xs font-medium text-ink-muted mb-1.5">
                 Promo / Voucher Code
               </p>
               <form @submit.prevent="submitVoucher" class="flex gap-2">
@@ -325,19 +325,19 @@
                   placeholder="Enter voucher code"
                   aria-label="Promo or voucher code"
                   :disabled="isApplyingVoucher"
-                  class="flex-1 min-w-0 px-3 py-2 bg-white border rounded-lg font-mono text-xs font-medium text-gray-900 placeholder-gray-400 uppercase focus:outline-none focus:ring-1 focus:ring-gray-900 focus:border-gray-900"
-                  :class="voucherError ? 'border-red-500' : 'border-gray-300'"
+                  class="flex-1 min-w-0 px-3 py-2 bg-input border rounded-lg font-mono text-xs font-medium text-ink placeholder-subtle uppercase focus:outline-none focus:ring-1 focus:ring-focus focus:border-focus"
+                  :class="voucherError ? 'border-danger' : 'border-input'"
                 />
                 <button
                   type="submit"
                   :disabled="isApplyingVoucher || !voucherCode.trim()"
-                  class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                  class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-primary-ink text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                 >
                   {{ isApplyingVoucher ? "..." : "Apply" }}
                 </button>
               </form>
 
-              <p v-if="voucherError" class="mt-1.5 text-xs text-red-600">
+              <p v-if="voucherError" class="mt-1.5 text-xs text-danger">
                 {{ voucherError }}
               </p>
 
@@ -349,28 +349,28 @@
                   class="rounded-lg border p-2.5 flex items-center justify-between gap-2"
                   :class="
                     voucher.is_valid
-                      ? 'border-emerald-200 bg-emerald-50'
-                      : 'border-amber-200 bg-amber-50'
+                      ? 'border-success-border bg-success-surface'
+                      : 'border-warning-border bg-warning-surface'
                   "
                 >
                   <div class="min-w-0 flex-1 flex items-start gap-1.5">
                     <Icon
                       :icon="voucher.is_valid ? 'lucide:check-circle-2' : 'lucide:alert-circle'"
                       class="w-4 h-4 shrink-0 mt-0.5"
-                      :class="voucher.is_valid ? 'text-emerald-600' : 'text-amber-700'"
+                      :class="voucher.is_valid ? 'text-success' : 'text-warning'"
                     />
                     <div class="min-w-0">
                       <p
                         class="text-xs"
-                        :class="voucher.is_valid ? 'text-emerald-700' : 'text-amber-700'"
+                        :class="voucher.is_valid ? 'text-success' : 'text-warning'"
                       >
                         Code <span class="font-mono font-bold">{{ voucher.code }}</span>
                         {{ voucher.is_valid ? "applied" : "" }}
                       </p>
-                      <p v-if="voucher.is_valid" class="text-xs font-semibold text-emerald-700">
+                      <p v-if="voucher.is_valid" class="text-xs font-semibold text-success">
                         -{{ formatCurrency(voucher.discount_amount) }}
                       </p>
-                      <p v-else class="text-xs text-amber-700">
+                      <p v-else class="text-xs text-warning">
                         {{ voucher.invalid_reason }}
                       </p>
                     </div>
@@ -378,7 +378,7 @@
                   <button
                     type="button"
                     @click="removeAppliedVoucher(voucher)"
-                    class="text-gray-400 hover:text-red-600 p-1 rounded transition-colors cursor-pointer shrink-0"
+                    class="text-ink-subtle hover:text-danger p-1 rounded transition-colors cursor-pointer shrink-0"
                     title="Remove voucher"
                     aria-label="Remove voucher"
                   >
@@ -389,17 +389,17 @@
             </div>
 
             <!-- Breakdown -->
-            <div class="space-y-3 py-4 border-t border-b border-gray-100 text-sm">
-              <div class="flex items-center justify-between text-gray-500">
+            <div class="space-y-3 py-4 border-t border-b border-subtle text-sm">
+              <div class="flex items-center justify-between text-ink-muted">
                 <span>Subtotal ({{ totalUnits }} items)</span>
-                <span class="font-medium text-gray-900">
+                <span class="font-medium text-heading">
                   {{ formatCurrency(summaryData.subtotalBeforeDiscount) }}
                 </span>
               </div>
 
               <div
                 v-if="summaryData.productDiscountTotal > 0"
-                class="flex items-center justify-between text-emerald-600"
+                class="flex items-center justify-between text-success"
               >
                 <span>Item Discount Savings</span>
                 <span class="font-medium">
@@ -409,7 +409,7 @@
 
               <div
                 v-if="summaryData.voucherDiscountTotal > 0"
-                class="flex items-center justify-between text-emerald-600"
+                class="flex items-center justify-between text-success"
               >
                 <span>
                   Voucher Discount
@@ -420,11 +420,11 @@
                 </span>
               </div>
 
-              <div class="flex items-center justify-between text-gray-500">
+              <div class="flex items-center justify-between text-ink-muted">
                 <span>Shipping</span>
                 <span
                   class="font-medium"
-                  :class="shippingCost === 0 ? 'text-emerald-600' : 'text-gray-900'"
+                  :class="shippingCost === 0 ? 'text-success' : 'text-heading'"
                 >
                   {{ shippingCost === 0 ? "Free" : formatCurrency(shippingCost) }}
                 </span>
@@ -433,8 +433,8 @@
 
             <!-- Total -->
             <div class="flex items-center justify-between py-4">
-              <span class="text-base font-bold text-gray-900 md:text-lg">Total</span>
-              <span class="text-xl font-bold text-gray-900 md:text-2xl">
+              <span class="text-base font-bold text-heading md:text-lg">Total</span>
+              <span class="text-xl font-bold text-heading md:text-2xl">
                 {{ formatCurrency(grandTotalWithShipping) }}
               </span>
             </div>
@@ -445,31 +445,31 @@
                 type="button"
                 @click="handlePlaceOrder"
                 :disabled="addresses.length === 0 || isSubmitting"
-                class="w-full py-3.5 px-5 rounded-xl bg-gray-900 hover:bg-gray-800 active:bg-black text-white text-sm font-semibold transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed md:text-base"
+                class="w-full py-3.5 px-5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink text-sm font-semibold transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed md:text-base"
               >
                 {{ isSubmitting ? "Processing..." : "Place Order" }}
               </button>
               <button
                 type="button"
                 @click="handleCancelCheckout"
-                class="w-full py-2.5 px-4 rounded-xl bg-transparent text-red-600 hover:bg-red-50 text-sm font-medium transition-colors cursor-pointer"
+                class="w-full py-2.5 px-4 rounded-xl bg-transparent text-danger hover:bg-danger-surface text-sm font-medium transition-colors cursor-pointer"
               >
                 Cancel Checkout
               </button>
             </div>
 
             <!-- Trust indicators -->
-            <div class="mt-5 pt-4 border-t border-gray-100 space-y-2">
-              <div class="flex items-center gap-2 text-xs text-gray-500">
-                <Icon icon="lucide:check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0" />
+            <div class="mt-5 pt-4 border-t border-subtle space-y-2">
+              <div class="flex items-center gap-2 text-xs text-ink-muted">
+                <Icon icon="lucide:check-circle-2" class="w-4 h-4 text-success shrink-0" />
                 <span>256-bit SSL encrypted checkout</span>
               </div>
-              <div class="flex items-center gap-2 text-xs text-gray-500">
-                <Icon icon="lucide:check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0" />
+              <div class="flex items-center gap-2 text-xs text-ink-muted">
+                <Icon icon="lucide:check-circle-2" class="w-4 h-4 text-success shrink-0" />
                 <span>30-day complimentary returns</span>
               </div>
-              <div class="flex items-center gap-2 text-xs text-gray-500">
-                <Icon icon="lucide:check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0" />
+              <div class="flex items-center gap-2 text-xs text-ink-muted">
+                <Icon icon="lucide:check-circle-2" class="w-4 h-4 text-success shrink-0" />
                 <span>Authenticity &amp; quality guaranteed</span>
               </div>
             </div>
@@ -479,26 +479,26 @@
 
       <!-- Empty state -->
       <div v-else class="max-w-xl mx-auto my-8">
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-8 text-center md:p-12">
-          <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
+        <div class="bg-surface rounded-xl border border-strong shadow-sm p-8 text-center md:p-12">
+          <div class="w-16 h-16 bg-elevated rounded-full flex items-center justify-center mx-auto mb-4 text-ink-subtle">
             <Icon icon="lucide:shopping-bag" class="w-8 h-8" />
           </div>
-          <h2 class="text-lg font-bold text-gray-900 mb-2 md:text-xl">
+          <h2 class="text-lg font-bold text-heading mb-2 md:text-xl">
             No items selected for checkout
           </h2>
-          <p class="text-xs text-gray-500 mb-6 md:text-sm">
+          <p class="text-xs text-ink-muted mb-6 md:text-sm">
             Pilih produk di keranjang Anda terlebih dahulu untuk melanjutkan proses checkout.
           </p>
           <div class="flex flex-col gap-3 justify-center md:flex-row">
             <Link
               href="/cart"
-              class="inline-flex items-center justify-center bg-gray-900 hover:bg-gray-800 text-white font-semibold py-2.5 px-6 rounded-lg text-sm transition-colors"
+              class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-primary-ink font-semibold py-2.5 px-6 rounded-lg text-sm transition-colors"
             >
               Back to Cart
             </Link>
             <Link
               href="/products"
-              class="inline-flex items-center justify-center border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-2.5 px-6 rounded-lg text-sm transition-colors"
+              class="inline-flex items-center justify-center border border-strong bg-surface hover:bg-hover text-ink-label font-semibold py-2.5 px-6 rounded-lg text-sm transition-colors"
             >
               Browse Products
             </Link>
@@ -746,7 +746,11 @@ function handleAddNewAddress() {
     icon: "info",
     title: "Alamat Pengiriman",
     text: "Fitur tambah dan ubah alamat pengiriman akan tersedia setelah modul manajemen alamat diaktifkan.",
-    confirmButtonColor: "#111827",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+    },
   });
 }
 
@@ -756,7 +760,11 @@ function handlePlaceOrder() {
       icon: "warning",
       title: "Pilih Alamat Pengiriman",
       text: "Silakan pilih alamat pengiriman terlebih dahulu sebelum melanjutkan.",
-      confirmButtonColor: "#111827",
+      buttonsStyling: false,
+      customClass: {
+        confirmButton:
+          "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+      },
     });
     return;
   }
@@ -790,7 +798,11 @@ function handlePlaceOrder() {
           icon: "error",
           title: "Checkout Gagal",
           text: String(firstError),
-          confirmButtonColor: "#111827",
+          buttonsStyling: false,
+          customClass: {
+            confirmButton:
+              "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+          },
         });
       },
       onFinish: () => {
@@ -809,8 +821,13 @@ function handleCancelCheckout() {
     reverseButtons: true,
     confirmButtonText: "Kembali ke Cart",
     cancelButtonText: "Lanjutkan Checkout",
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#111827",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
   }).then((result) => {
     if (result.isConfirmed) {
       router.visit("/cart");

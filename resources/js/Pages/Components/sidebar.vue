@@ -1,19 +1,19 @@
 <template>
   <!-- Mobile navbar -->
   <header
-    class="sticky top-0 z-30 bg-white border-b border-gray-200 h-14 px-4 flex items-center justify-between w-full lg:hidden"
+    class="sticky top-0 z-30 bg-surface border-b border-strong h-14 px-4 flex items-center justify-between w-full lg:hidden"
   >
     <!-- Logo -->
     <Link href="/" class="flex-shrink-0 flex items-center gap-2 order-1">
-      <Icon icon="lucide:store" class="w-8 h-8 text-gray-900" />
-      <p class="text-gray-900 font-bold text-lg md:text-xl tracking-tight">
+      <Icon icon="lucide:store" class="w-8 h-8 text-ink" />
+      <p class="text-ink font-bold text-lg md:text-xl tracking-tight">
         Store
       </p>
     </Link>
     <div class="flex items-center gap-3">
       <button
         type="button"
-        class="p-2 -ml-2 text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+        class="p-2 -ml-2 text-ink-secondary hover:text-ink rounded-lg hover:bg-hover transition-colors cursor-pointer"
         @click="isSidebarOpen = !isSidebarOpen"
         aria-label="Toggle Menu"
       >
@@ -25,30 +25,30 @@
   <!-- Backdrop -->
   <div
     v-if="isSidebarOpen"
-    class="fixed inset-0 bg-gray-900/50 z-40 transition-opacity lg:hidden"
+    class="fixed inset-0 bg-backdrop z-40 transition-opacity lg:hidden"
     @click="isSidebarOpen = false"
   ></div>
 
   <!-- Sidebar -->
   <aside
-    class="w-64 bg-white border-r border-gray-200 flex flex-col transition-transform duration-200 fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:inset-auto lg:h-screen lg:shrink-0 lg:z-30 lg:translate-x-0"
+    class="w-64 bg-surface border-r border-strong flex flex-col transition-transform duration-200 fixed inset-y-0 left-0 z-50 lg:sticky lg:top-0 lg:inset-auto lg:h-screen lg:shrink-0 lg:z-30 lg:translate-x-0"
     :class="isSidebarOpen ? 'translate-x-0' : '-translate-x-full'"
   >
     <!-- Brand -->
     <div
-      class="h-16 px-6 border-b border-gray-200 flex items-center justify-between shrink-0"
+      class="h-16 px-6 border-b border-strong flex items-center justify-between shrink-0"
     >
       <!-- Logo -->
       <Link href="/" class="flex-shrink-0 flex items-center gap-2 order-1">
-        <Icon icon="lucide:store" class="w-8 h-8 text-gray-900" />
-        <p class="text-gray-900 font-bold text-lg md:text-xl tracking-tight">
+        <Icon icon="lucide:store" class="w-8 h-8 text-ink" />
+        <p class="text-ink font-bold text-lg md:text-xl tracking-tight">
           Store
         </p>
       </Link>
       <!-- Mobile close -->
       <button
         type="button"
-        class="p-1.5 text-gray-500 hover:text-gray-900 rounded-lg hover:bg-gray-100 lg:hidden cursor-pointer"
+        class="p-1.5 text-ink-muted hover:text-ink rounded-lg hover:bg-hover lg:hidden cursor-pointer"
         @click="isSidebarOpen = false"
         aria-label="Close Menu"
       >
@@ -67,7 +67,7 @@
         <button
           v-if="group.collapsible"
           type="button"
-          class="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-gray-400 uppercase tracking-wider hover:text-gray-600 transition-colors cursor-pointer"
+          class="w-full flex items-center justify-between px-3 py-1.5 text-xs font-semibold text-ink-muted uppercase tracking-wider hover:text-ink-secondary transition-colors cursor-pointer"
           @click="toggleGroup(group.key)"
         >
           <span>{{ group.title }}</span>
@@ -91,8 +91,8 @@
             class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors"
             :class="
               isLinkActive(item.href)
-                ? 'bg-gray-100 text-gray-900 font-semibold'
-                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                ? 'bg-elevated text-ink font-semibold'
+                : 'text-ink-secondary hover:text-ink hover:bg-hover'
             "
           >
             <div class="flex items-center gap-3">
@@ -100,7 +100,7 @@
                 :icon="item.icon"
                 class="w-5 h-5"
                 :class="
-                  isLinkActive(item.href) ? 'text-gray-900' : 'text-gray-400'
+                  isLinkActive(item.href) ? 'text-ink' : 'text-ink-subtle'
                 "
               />
               <span>{{ item.label }}</span>
@@ -110,8 +110,8 @@
               class="text-xs font-semibold px-2 py-0.5 rounded-full"
               :class="
                 isLinkActive(item.href)
-                  ? 'bg-gray-200 text-gray-900'
-                  : 'bg-gray-100 text-gray-700'
+                  ? 'bg-hover text-ink'
+                  : 'bg-elevated text-ink-label'
               "
             >
               {{ item.badge }}
@@ -122,37 +122,37 @@
     </nav>
 
     <!-- Profile -->
-    <div v-if="authUser" class="p-3 border-t border-gray-200 shrink-0">
+    <div v-if="authUser" class="p-3 border-t border-strong shrink-0">
       <Link
         href="/dashboard/profile"
         class="flex items-center gap-3 p-2 rounded-lg transition-colors group"
         :class="
           $page.url === '/dashboard/profile'
-            ? 'bg-gray-100 text-gray-900 font-semibold'
-            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            ? 'bg-elevated text-ink font-semibold'
+            : 'text-ink-secondary hover:text-ink hover:bg-hover'
         "
       >
         <!-- Icon -->
         <div
-          class="w-9 h-9 shrink-0 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center"
+          class="w-9 h-9 shrink-0 rounded-full bg-elevated text-ink-label flex items-center justify-center"
         >
           <Icon icon="lucide:user" class="w-5 h-5" />
         </div>
 
         <div class="flex-1 min-w-0">
           <p
-            class="text-sm font-semibold text-gray-900 truncate group-hover:text-gray-700 transition-colors"
+            class="text-sm font-semibold text-ink truncate group-hover:text-ink-label transition-colors"
           >
             {{ authUser.name }}
           </p>
-          <p v-if="roleName" class="text-xs font-medium text-gray-500 truncate">
+          <p v-if="roleName" class="text-xs font-medium text-ink-muted truncate">
             {{ roleName }}
           </p>
         </div>
 
         <Icon
           icon="lucide:chevron-right"
-          class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors shrink-0"
+          class="w-4 h-4 text-ink-subtle group-hover:text-ink-secondary transition-colors shrink-0"
         />
       </Link>
     </div>
@@ -163,13 +163,10 @@
         href="/logout"
         method="post"
         as="button"
-        class="w-full flex justify-center items-center gap-3 p-2 border-2 border-red-400 text-red-400 rounded-lg hover:bg-red-400 transition-colors hover:cursor-pointer group"
+        class="w-full flex justify-center items-center gap-3 p-2 border border-danger-border text-danger rounded-lg hover:bg-danger-solid hover:text-danger-ink transition-colors hover:cursor-pointer"
       >
-        <Icon
-          icon="lucide:log-out"
-          class="w-4 h-4 group-hover:text-gray-900 transition-colors shrink-0"
-        />
-        <p class="group-hover:text-gray-900">Sign-out</p>
+        <Icon icon="lucide:log-out" class="w-4 h-4 shrink-0" />
+        <p class="text-sm font-medium">Sign-out</p>
       </Link>
     </div>
   </aside>
@@ -185,10 +182,9 @@ import { usePermission } from "../../usePermission.js";
 const isSidebarOpen = ref(false);
 const prefix = "/dashboard";
 const openGroups = reactive({
-  catalog: true,
-  transactions: true,
+  products: true,
   users: true,
-  system: true,
+  settings: true,
 });
 
 // User & permissions
@@ -225,15 +221,21 @@ const visibleNavigationGroups = computed(() => {
       ],
     },
     {
-      key: "catalog",
-      title: "Catalog",
+      key: "products",
+      title: "Products",
       collapsible: true,
       items: [
         {
           label: "Products",
           href: `${prefix}/products`,
-          icon: "lucide:package",
+          icon: "lucide:zap",
           visible: can("products.view"),
+        },
+        {
+          label: "Customers",
+          href: `${prefix}/customers`,
+          icon: "lucide:users",
+          visible: can("users.view"),
         },
         {
           label: "Brands",
@@ -247,13 +249,6 @@ const visibleNavigationGroups = computed(() => {
           icon: "lucide:folder",
           visible: canAny(["categories.manage", "categories.view"]),
         },
-      ],
-    },
-    {
-      key: "transactions",
-      title: "Transactions",
-      collapsible: true,
-      items: [
         {
           label: "Checkouts",
           href: `${prefix}/checkouts`,
@@ -274,29 +269,10 @@ const visibleNavigationGroups = computed(() => {
           visible: can("users.view"),
         },
         {
-          label: "Customers",
-          href: `${prefix}/customers`,
-          icon: "lucide:user-round",
-          visible: can("customers.view"),
-        },
-        {
           label: "Staff",
           href: `${prefix}/staff`,
           icon: "lucide:user-cog",
           visible: can("staff.view"),
-        },
-      ],
-    },
-    {
-      key: "system",
-      title: "Access & System",
-      collapsible: true,
-      items: [
-        {
-          label: "Stores",
-          href: `${prefix}/stores`,
-          icon: "lucide:store",
-          visible: canAny(["stores.create", "stores.update"]),
         },
         {
           label: "Roles",
@@ -311,7 +287,20 @@ const visibleNavigationGroups = computed(() => {
           visible: can("permissions.view"),
         },
         {
-          label: "Settings",
+          label: "Store",
+          href: `${prefix}/stores`,
+          icon: "lucide:store",
+          visible: canAny(["stores.create", "stores.update"]),
+        },
+      ],
+    },
+    {
+      key: "settings",
+      title: "Settings",
+      collapsible: true,
+      items: [
+        {
+          label: "Setting",
           href: `${prefix}/settings`,
           icon: "lucide:settings",
           visible: can("settings.view"),

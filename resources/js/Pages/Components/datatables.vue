@@ -1,7 +1,7 @@
 <template>
   <!-- Wrapper -->
   <div
-    class="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs"
+    class="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-strong bg-surface shadow-xs"
   >
     <!-- Header -->
     <TableHeader
@@ -57,7 +57,7 @@
     />
 
     <!-- Table -->
-    <div class="relative border-t border-gray-200">
+    <div class="relative border-t border-strong">
       <div class="w-full min-w-0 overflow-x-auto">
         <table class="min-w-full text-left text-xs md:text-sm">
           <TableHead
@@ -635,7 +635,7 @@ function confirmAction({
   actionName,
   title,
   text,
-  confirmButtonColor,
+  confirmButtonClass,
   confirmButtonText,
   method,
   targetRoute,
@@ -654,8 +654,12 @@ function confirmAction({
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor,
-    cancelButtonColor: "#6b7280",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton: `rounded-lg px-4 py-2 text-sm font-medium transition cursor-pointer ${confirmButtonClass}`,
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label transition hover:bg-hover cursor-pointer",
+    },
     confirmButtonText,
     cancelButtonText: "Batal",
   }).then((confirmResult) => {
@@ -721,7 +725,8 @@ function destroyRow(actionPayload) {
     actionName: "delete",
     title: "Konfirmasi Hapus",
     text: "Hapus data ini? Aksi ini tidak bisa dibatalkan.",
-    confirmButtonColor: "#dc2626",
+    confirmButtonClass:
+      "bg-danger-solid text-danger-ink hover:bg-danger-solid-hover",
     confirmButtonText: "Ya, hapus",
     method: "delete",
     targetRoute,
@@ -756,7 +761,8 @@ function hardDestroyRow(actionPayload) {
     actionName: "hardDelete",
     title: "Hapus Permanen",
     text: "Data ini akan dihapus permanen dari database dan tidak dapat dipulihkan. Lanjutkan?",
-    confirmButtonColor: "#991b1b",
+    confirmButtonClass:
+      "bg-hard-danger-solid text-danger-ink hover:bg-hard-danger-solid-hover",
     confirmButtonText: "Ya, hapus permanen",
     method: "delete",
     targetRoute,
@@ -796,7 +802,8 @@ function resetPasswordRow(actionPayload) {
     actionName: "resetPassword",
     title: "Reset Password",
     text: "Reset password user ini? Password akan dikembalikan ke default.",
-    confirmButtonColor: "#d97706",
+    confirmButtonClass:
+      "bg-warning-solid text-warning-ink hover:opacity-90",
     confirmButtonText: "Ya, reset",
     method: "put",
     targetRoute,
@@ -815,7 +822,8 @@ function bulkDelete() {
     actionName: "bulkDelete",
     title: "Konfirmasi Hapus",
     text: `Hapus ${selectedIds.length} data terpilih? Aksi ini tidak bisa dibatalkan.`,
-    confirmButtonColor: "#dc2626",
+    confirmButtonClass:
+      "bg-danger-solid text-danger-ink hover:bg-danger-solid-hover",
     confirmButtonText: "Ya, hapus",
     method: "delete",
     targetRoute: props.bulkDeleteRoute,
@@ -851,7 +859,8 @@ function bulkHardDelete() {
     actionName: "bulkHardDelete",
     title: "Hapus Permanen Massal",
     text: `${selectedIds.length} data terpilih akan dihapus permanen dari database dan tidak dapat dipulihkan. Lanjutkan?`,
-    confirmButtonColor: "#991b1b",
+    confirmButtonClass:
+      "bg-hard-danger-solid text-danger-ink hover:bg-hard-danger-solid-hover",
     confirmButtonText: "Ya, hapus permanen",
     method: "delete",
     targetRoute: props.bulkHardDeleteRoute,
@@ -877,7 +886,8 @@ function bulkResetPassword() {
     actionName: "bulkResetPassword",
     title: "Reset Password",
     text: `Reset password ${selectedIds.length} user terpilih? Password akan dikembalikan ke default.`,
-    confirmButtonColor: "#d97706",
+    confirmButtonClass:
+      "bg-warning-solid text-warning-ink hover:opacity-90",
     confirmButtonText: "Ya, reset",
     method: "put",
     targetRoute: props.bulkResetPasswordRoute,
