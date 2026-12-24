@@ -653,6 +653,7 @@ function confirmAction({
     text,
     icon: "warning",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor,
     cancelButtonColor: "#6b7280",
     confirmButtonText,

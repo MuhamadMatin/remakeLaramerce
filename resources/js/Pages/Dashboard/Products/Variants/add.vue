@@ -54,7 +54,7 @@
                     type="text"
                     required
                     placeholder="Contoh: Midnight Black / 256GB"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.name }"
                   />
                 </div>
@@ -84,7 +84,7 @@
                     type="text"
                     required
                     placeholder="midnight-black-256gb"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.slug }"
                     @input="isSlugEdited = true"
                   />
@@ -104,7 +104,7 @@
                     type="text"
                     required
                     placeholder="SKU-PROD-001"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.sku }"
                   />
                 </div>
@@ -125,7 +125,7 @@
                     step="1"
                     required
                     placeholder="0"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.price }"
                   />
                 </div>
@@ -146,7 +146,7 @@
                     step="1"
                     required
                     placeholder="0"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.stock }"
                   />
                 </div>
@@ -169,7 +169,7 @@
                     step="1"
                     required
                     placeholder="250"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.weight }"
                   />
                 </div>
@@ -189,7 +189,7 @@
                     v-model="form.color"
                     type="text"
                     placeholder="Contoh: Midnight Black"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.color }"
                   />
                 </div>
@@ -209,7 +209,7 @@
                     v-model="form.size"
                     type="text"
                     placeholder="Contoh: XL / 256GB"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.size }"
                   />
                 </div>
@@ -222,7 +222,7 @@
               <div class="flex flex-col gap-1.5 md:col-span-2">
                 <label class="text-sm font-medium text-gray-800"> Status </label>
                 <div
-                  class="flex items-center gap-6 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5"
+                  class="flex items-center gap-6 rounded-lg border border-gray-300 bg-white px-3.5 py-2"
                 >
                   <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input
@@ -245,7 +245,7 @@
                     name="description"
                     v-model="form.description"
                     placeholder="Spesifikasi atau catatan tambahan variant..."
-                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-28"
+                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-28"
                     :class="{ 'border-red-500': form.errors.description }"
                   />
                 </div>
@@ -275,7 +275,7 @@
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   multiple
-                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                   :class="{ 'border-red-500': imageErrorMessages.length > 0 }"
                   @change="handleImagesChange"
                 />
@@ -310,7 +310,7 @@
                     </button>
                     <button
                       type="button"
-                      class="w-full px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+                      class="w-full px-3 py-2 text-sm font-medium transition-colors cursor-pointer"
                       :class="
                         form.primary_image_index === imageIndex
                           ? 'bg-gray-900 text-white'
@@ -341,8 +341,19 @@
 
           <!-- Actions -->
           <div
-            class="flex flex-col gap-3 mt-4 md:flex-row md:justify-end md:items-center"
+            class="flex flex-wrap items-center justify-end gap-2 mt-4"
           >
+            <!-- Cancel -->
+            <Button
+              :href="`/dashboard/products/${product.slug}/variants`"
+              variant="third"
+              size="md"
+              :disabled="form.processing"
+              class="w-auto"
+            >
+              Cancel
+            </Button>
+
             <!-- Create -->
             <Button
               type="submit"
@@ -350,7 +361,7 @@
               size="md"
               :loading="form.processing && submitMode === 'default'"
               :disabled="form.processing"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Create
             </Button>
@@ -362,21 +373,10 @@
               size="md"
               :loading="form.processing && submitMode === 'another'"
               :disabled="form.processing"
-              class="w-full md:w-auto"
+              class="w-auto"
               @click="submitVariant('another')"
             >
               Create & create another
-            </Button>
-
-            <!-- Cancel -->
-            <Button
-              :href="`/dashboard/products/${product.slug}/variants`"
-              variant="third"
-              size="md"
-              :disabled="form.processing"
-              class="w-full md:w-auto"
-            >
-              Cancel
             </Button>
           </div>
         </form>

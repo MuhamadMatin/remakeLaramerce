@@ -49,9 +49,9 @@
           <Button
             :href="`/dashboard/checkouts/detail/${checkout.id_checkout}`"
             variant="third"
-            size="sm"
+            size="md"
             icon="lucide:arrow-left"
-            class="w-fit"
+            class="self-end md:self-auto"
           >
             Back to Details
           </Button>
@@ -107,7 +107,7 @@
                         v-model="form.status"
                         :disabled="checkout.status === 'canceled'"
                         required
-                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 disabled:bg-gray-100 disabled:text-gray-500"
+                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 disabled:bg-gray-100 disabled:text-gray-500"
                         :class="{ 'border-red-500': form.errors.status }"
                       >
                         <option
@@ -136,7 +136,7 @@
                       <select
                         v-model="form.payment_status"
                         required
-                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                         :class="{ 'border-red-500': form.errors.payment_status }"
                       >
                         <option
@@ -168,7 +168,7 @@
                       v-model="form.notes"
                       rows="3"
                       placeholder="Tambahkan catatan internal atau pengiriman..."
-                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                       :class="{ 'border-red-500': form.errors.notes }"
                     />
                     <p v-if="form.errors.notes" class="text-xs text-red-500">
@@ -265,7 +265,7 @@
                       v-model="form.shipping_address"
                       rows="3"
                       required
-                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                       :class="{ 'border-red-500': form.errors.shipping_address }"
                     />
                     <p
@@ -302,14 +302,14 @@
 
               <!-- Actions -->
               <div
-                class="flex flex-col gap-3 md:flex-row md:justify-end md:items-center"
+                class="flex flex-wrap items-center justify-end gap-2"
               >
                 <Button
                   :href="`/dashboard/checkouts/detail/${checkout.id_checkout}`"
                   variant="third"
                   size="md"
                   :disabled="form.processing"
-                  class="w-full md:w-auto"
+                  class="w-auto"
                 >
                   Cancel
                 </Button>
@@ -318,7 +318,7 @@
                   variant="second"
                   size="md"
                   :loading="form.processing"
-                  class="w-full md:w-auto"
+                  class="w-auto"
                 >
                   Save Changes
                 </Button>

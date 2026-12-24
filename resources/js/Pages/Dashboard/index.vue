@@ -43,13 +43,13 @@
           </div>
 
           <!-- Filters -->
-          <div class="flex flex-wrap items-center gap-2.5">
-            <div class="relative flex-1 md:flex-none">
+          <div class="flex flex-wrap items-center justify-end gap-2.5">
+            <div class="relative">
               <label class="sr-only">Report year</label>
               <select
                 v-model.number="currentYearModel"
                 aria-label="Select report year"
-                class="block w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-gray-900 shadow-xs transition-colors hover:border-gray-300 focus:border-gray-900 focus:ring-1 focus:ring-gray-900 focus:outline-none md:w-32"
+                class="block w-32 cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white py-2 pr-9 pl-3.5 text-sm font-medium text-gray-900 shadow-xs transition-colors hover:border-gray-300 focus:border-gray-900 focus:ring-1 focus:ring-gray-900 focus:outline-none"
                 @change="handleYearChange"
               >
                 <option
@@ -114,7 +114,7 @@
           </div>
           <button
             type="button"
-            class="shrink-0 cursor-pointer rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+            class="shrink-0 cursor-pointer rounded-lg border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100"
             @click="loadDashboardCharts(false)"
           >
             Retry

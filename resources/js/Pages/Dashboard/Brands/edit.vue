@@ -45,7 +45,7 @@
                     v-model="form.name"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.name }"
                   />
                 </div>
@@ -65,7 +65,7 @@
                     v-model="form.slug"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.slug }"
                   />
                 </div>
@@ -87,7 +87,7 @@
                     name="description"
                     v-model="form.description"
                     type="text"
-                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-36"
+                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-36"
                     :class="{ 'border-red-500': form.errors.description }"
                   />
                 </div>
@@ -121,7 +121,7 @@
                     type="file"
                     accept="image/*"
                     @change="handleImageChange"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.image }"
                   />
                 </div>
@@ -134,26 +134,26 @@
 
           <!-- Actions -->
           <div
-            class="flex flex-col gap-3 mt-4 md:flex-row md:justify-end md:items-center"
+            class="flex flex-wrap items-center justify-end gap-2 mt-4"
           >
-            <Button
-              type="submit"
-              variant="second"
-              size="md"
-              :loading="form.processing"
-              class="w-full md:w-auto"
-            >
-              Edit
-            </Button>
-
             <Button
               href="/dashboard/brands"
               variant="third"
               size="md"
               :disabled="form.processing"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Cancel
+            </Button>
+
+            <Button
+              type="submit"
+              variant="second"
+              size="md"
+              :loading="form.processing"
+              class="w-auto"
+            >
+              Edit
             </Button>
           </div>
         </form>

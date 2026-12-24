@@ -219,12 +219,12 @@ const newsletterEmail = ref("");
 
 const footerLinks = {
   categories: [
-    { label: "Electronics", href: "/category/electronics" },
-    { label: "Fashion & Apparel", href: "/category/fashion" },
-    { label: "Home & Garden", href: "/category/home-garden" },
-    { label: "Sports & Outdoors", href: "/category/sports" },
-    { label: "Books & Media", href: "/category/books" },
-    { label: "Beauty & Personal Care", href: "/category/beauty" },
+    { label: "Smartphones", href: "/products?category=smartphones" },
+    { label: "Foldable Smartphones", href: "/products?category=foldable-smartphones" },
+    { label: "Laptops & Ultrabooks", href: "/products?category=laptops-ultrabooks" },
+    { label: "Gaming Laptops", href: "/products?category=gaming-laptops" },
+    { label: "Tablets", href: "/products?category=tablets" },
+    { label: "Chargers & Cables", href: "/products?category=chargers-cables" },
   ],
   customerService: [
     { label: "Help Center", href: "/help" },

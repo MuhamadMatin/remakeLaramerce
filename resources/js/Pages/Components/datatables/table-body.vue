@@ -46,11 +46,11 @@
           class="sticky right-0 z-10 whitespace-nowrap bg-white px-3 py-3 text-right shadow-2xs md:px-4 md:py-3.5 lg:px-6 lg:py-4"
         >
           <div class="flex justify-end md:hidden">
-            <div class="h-7 w-7 rounded-lg bg-gray-200 animate-pulse" />
+            <div class="h-9 w-9 rounded-lg bg-gray-200 animate-pulse" />
           </div>
-          <div class="hidden items-center justify-end gap-1 md:flex">
-            <div class="h-8 w-8 rounded-lg bg-gray-200 animate-pulse" />
-            <div class="h-8 w-8 rounded-lg bg-gray-200 animate-pulse" />
+          <div class="hidden items-center justify-end gap-2 md:flex">
+            <div class="h-8 w-16 rounded-lg bg-gray-200 animate-pulse" />
+            <div class="h-8 w-16 rounded-lg bg-gray-200 animate-pulse" />
           </div>
         </td>
       </tr>

@@ -21,14 +21,14 @@
               Kelola daftar izin fitur aplikasi yang dapat ditetapkan ke role.
             </p>
           </div>
-          <div class="flex flex-col gap-2 md:flex-row md:items-center">
+          <div class="flex flex-wrap items-center justify-end gap-2">
             <Button
               v-if="can('roles.view')"
               href="/dashboard/roles"
               variant="third"
               size="md"
               icon="lucide:shield"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               Roles
             </Button>
@@ -38,7 +38,7 @@
               variant="second"
               size="md"
               icon="lucide:plus"
-              class="w-full md:w-auto"
+              class="w-auto"
             >
               New Permission
             </Button>
@@ -72,7 +72,7 @@
               <div class="relative">
                 <select
                   v-model="form.module"
-                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 pr-8 text-xs text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 md:text-sm"
+                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                 >
                   <option value="">All modules</option>
                   <option
@@ -85,7 +85,7 @@
                 </select>
                 <Icon
                   icon="lucide:chevron-down"
-                  class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
                 />
               </div>
             </div>

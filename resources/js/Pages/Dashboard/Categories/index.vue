@@ -22,7 +22,7 @@
             variant="second"
             size="md"
             icon="lucide:plus"
-            class="w-full md:w-auto"
+            class="self-end md:self-auto"
           >
             New Category
           </Button>

@@ -45,7 +45,7 @@
                     name="user_id"
                     v-model="form.user_id"
                     required
-                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.user_id }"
                   >
                     <option value="">Pilih user</option>
@@ -75,7 +75,7 @@
                     name="store_id"
                     v-model="form.store_id"
                     required
-                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
+                    class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                     :class="{ 'border-red-500': form.errors.store_id }"
                   >
                     <option value="">Pilih store</option>
@@ -121,8 +121,18 @@
 
           <!-- Actions -->
           <div
-            class="flex flex-col gap-3 mt-4 md:flex-row md:justify-end md:items-center"
+            class="flex flex-wrap items-center justify-end gap-2 mt-4"
           >
+            <!-- Cancel -->
+            <Button
+              href="/dashboard/staff"
+              variant="third"
+              size="md"
+              class="w-auto"
+            >
+              Cancel
+            </Button>
+
             <!-- Save -->
             <Button
               type="submit"
@@ -132,16 +142,6 @@
               class="w-auto"
             >
               Save Changes
-            </Button>
-
-            <!-- Cancel -->
-            <Button
-              href="/dashboard/staff"
-              variant="third"
-              size="md"
-              class="w-auto"
-            >
-              Cancel
             </Button>
           </div>
         </form>

@@ -46,11 +46,11 @@
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center justify-end gap-2">
             <Button
               href="/dashboard/checkouts"
               variant="third"
-              size="sm"
+              size="md"
               icon="lucide:arrow-left"
             >
               Back
@@ -59,7 +59,7 @@
               v-if="can('checkouts.update') && !checkout.deleted_at"
               :href="`/dashboard/checkouts/edit/${checkout.id_checkout}`"
               variant="second"
-              size="sm"
+              size="md"
               icon="lucide:pencil"
             >
               Edit Checkout
@@ -68,7 +68,7 @@
               v-if="is_admin && !checkout.deleted_at"
               type="button"
               variant="third"
-              size="sm"
+              size="md"
               icon="lucide:trash-2"
               @click="confirmDelete"
             >
@@ -379,6 +379,7 @@ async function confirmDelete() {
     text: `Checkout #${props.checkout.checkout_code} akan dibatalkan (stok dikembalikan) dan dipindahkan ke daftar terhapus.`,
     icon: "warning",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#111827",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Ya, hapus",

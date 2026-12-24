@@ -31,11 +31,11 @@
           <!-- Customer quick actions -->
           <div
             v-if="!canAccessDashboard"
-            class="flex flex-wrap items-center gap-2"
+            class="flex flex-wrap items-center justify-end gap-2"
           >
             <Link
               href="/"
-              class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+              class="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
             >
               <Icon icon="lucide:arrow-left" class="w-4 h-4" />
               <span>Back to Store</span>
@@ -44,7 +44,7 @@
               href="/logout"
               method="post"
               as="button"
-              class="inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+              class="inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
             >
               <Icon icon="lucide:log-out" class="w-4 h-4" />
               <span>Sign out</span>
@@ -142,7 +142,7 @@
                   </div>
 
                   <!-- Save -->
-                  <div>
+                  <div class="flex justify-end">
                     <button
                       type="submit"
                       :disabled="profileForm.processing"
@@ -165,7 +165,7 @@
                   </p>
                 </div>
 
-                <div>
+                <div class="flex justify-end">
                   <button
                     type="button"
                     @click="deleteAccount"
@@ -280,7 +280,7 @@
                 </div>
 
                 <!-- Save -->
-                <div>
+                <div class="flex justify-end">
                   <button
                     type="submit"
                     class="inline-flex items-center justify-center rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 transition-colors cursor-pointer"
@@ -440,6 +440,7 @@ function deleteAccount() {
     text: "Once deleted, all of your resources and data will be permanently removed.",
     icon: "warning",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#dc2626",
     cancelButtonColor: "#6b7280",
     confirmButtonText: "Yes, delete it",

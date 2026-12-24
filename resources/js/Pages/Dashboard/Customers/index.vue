@@ -46,11 +46,27 @@
           row-key="username"
           route-name="/dashboard/customers"
           :deletable="can('customers.delete')"
-          :checkable="canAny(['customers.delete', 'customers.hard_delete', 'customers.reset_password'])"
+          :checkable="
+            canAny([
+              'customers.delete',
+              'customers.hard_delete',
+              'customers.reset_password',
+            ])
+          "
           :hard-deletable="can('customers.hard_delete')"
-          :bulk-delete-route="can('customers.delete') ? '/dashboard/customers/bulk-destroy' : ''"
-          :bulk-hard-delete-route="can('customers.hard_delete') ? '/dashboard/customers/bulk-hard-delete' : ''"
-          :bulk-reset-password-route="can('customers.reset_password') ? '/dashboard/customers/bulk-reset-password' : ''"
+          :bulk-delete-route="
+            can('customers.delete') ? '/dashboard/customers/bulk-destroy' : ''
+          "
+          :bulk-hard-delete-route="
+            can('customers.hard_delete')
+              ? '/dashboard/customers/bulk-hard-delete'
+              : ''
+          "
+          :bulk-reset-password-route="
+            can('customers.reset_password')
+              ? '/dashboard/customers/bulk-reset-password'
+              : ''
+          "
           :show-actions="true"
           :show-deleted-filter="can('records.view_deleted')"
           :show-group-by="false"
@@ -118,37 +134,41 @@
           <template #row-actions="{ row }">
             <Link
               :href="`/dashboard/customers/detail/${row.username}`"
-              class="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 whitespace-nowrap transition hover:bg-gray-100 hover:text-gray-900"
               title="Detail Customer"
             >
-              <Icon icon="lucide:eye" class="h-4 w-4" />
+              <Icon icon="lucide:eye" class="h-4 w-4 shrink-0" />
+              <span>Detail</span>
             </Link>
             <button
               v-if="can('customers.reset_password') && !row.deleted_at"
               type="button"
-              class="rounded-lg p-2 text-amber-500 transition hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-amber-600 whitespace-nowrap transition hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
               title="Reset Password"
               @click="confirmResetPassword(row)"
             >
-              <Icon icon="lucide:key-round" class="h-4 w-4" />
+              <Icon icon="lucide:key-round" class="h-4 w-4 shrink-0" />
+              <span>Reset Password</span>
             </button>
             <button
               v-if="can('customers.delete') && !row.deleted_at"
               type="button"
-              class="rounded-lg p-2 text-red-400 transition hover:bg-red-50 hover:text-red-600 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-500 whitespace-nowrap transition hover:bg-red-50 hover:text-red-700 cursor-pointer"
               title="Delete"
               @click="confirmDelete(row)"
             >
-              <Icon icon="lucide:trash-2" class="h-4 w-4" />
+              <Icon icon="lucide:trash-2" class="h-4 w-4 shrink-0" />
+              <span>Delete</span>
             </button>
             <button
               v-if="can('customers.hard_delete')"
               type="button"
-              class="rounded-lg p-2 text-red-600 transition hover:bg-red-100 hover:text-red-800 cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-red-600 whitespace-nowrap transition hover:bg-red-100 hover:text-red-800 cursor-pointer"
               title="Hard Delete (Permanen)"
               @click="confirmHardDelete(row)"
             >
-              <Icon icon="lucide:shield-x" class="h-4 w-4" />
+              <Icon icon="lucide:shield-x" class="h-4 w-4 shrink-0" />
+              <span>Hard Delete</span>
             </button>
           </template>
 
@@ -285,6 +305,7 @@ async function confirmResetPassword(row) {
     text: `Password untuk ${row.name} (@${row.username}) akan direset ke password default sistem.`,
     icon: "warning",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#111827",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Ya, reset",
@@ -302,6 +323,7 @@ async function confirmDelete(row) {
     text: `Akun customer ${row.name} (@${row.username}) akan dipindahkan ke daftar terhapus.`,
     icon: "warning",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#dc2626",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Ya, hapus",
@@ -319,6 +341,7 @@ async function confirmHardDelete(row) {
     text: `Akun ${row.name} (@${row.username}) akan dihapus permanen dari database dan tidak dapat dikembalikan.`,
     icon: "error",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonColor: "#b91c1c",
     cancelButtonColor: "#9ca3af",
     confirmButtonText: "Ya, hapus permanen",

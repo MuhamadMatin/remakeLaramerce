@@ -138,6 +138,16 @@
           <div
             class="flex flex-wrap items-center justify-end gap-2 mt-4"
           >
+            <!-- Cancel -->
+            <Button
+              href="/dashboard/customers"
+              variant="third"
+              size="md"
+              class="w-auto"
+            >
+              Cancel
+            </Button>
+
             <!-- Create -->
             <Button
               type="submit"
@@ -159,16 +169,6 @@
               @click="submit(true)"
             >
               Create & create another
-            </Button>
-
-            <!-- Cancel -->
-            <Button
-              href="/dashboard/customers"
-              variant="third"
-              size="md"
-              class="w-auto"
-            >
-              Cancel
             </Button>
           </div>
         </form>

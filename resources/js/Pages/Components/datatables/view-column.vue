@@ -7,7 +7,7 @@
       title="Columns"
       @click="emit('toggle')"
     >
-      <Icon icon="lucide:columns-3" class="h-4 w-4" />
+      <Icon icon="lucide:columns-3" class="h-5 w-5" />
     </button>
 
     <!-- Dropdown -->
@@ -23,7 +23,7 @@
       <label
         v-for="columnItem in toggleableColumns"
         :key="columnItem.key"
-        class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-xs text-gray-700 transition hover:bg-gray-50 md:text-sm"
+        class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-gray-700 transition hover:bg-gray-50"
       >
         <input
           v-model="localVisibleKeys"
@@ -34,11 +34,11 @@
         {{ columnItem.label }}
       </label>
       <div
-        class="mt-2 flex items-center justify-between border-t border-gray-100 pt-2"
+        class="mt-2 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2"
       >
         <button
           type="button"
-          class="text-xs font-medium text-red-400 hover:text-red-600 cursor-pointer"
+          class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50 hover:text-red-600 cursor-pointer"
           @click="resetColumns"
         >
           Reset
@@ -46,7 +46,7 @@
         <button
           type="button"
           :disabled="localVisibleKeys.length === 0"
-          class="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition enabled:hover:bg-gray-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition enabled:hover:bg-gray-700 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           @click="applyColumns"
         >
           Apply

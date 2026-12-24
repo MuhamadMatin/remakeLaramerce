@@ -8,11 +8,11 @@
     <div ref="menuWrapperRef" class="relative inline-block text-left md:hidden">
       <button
         type="button"
-        class="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 cursor-pointer"
+        class="rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 cursor-pointer"
         aria-label="Row actions"
         @click="emit('toggle-menu')"
       >
-        <Icon icon="lucide:ellipsis-vertical" class="h-4 w-4" />
+        <Icon icon="lucide:ellipsis-vertical" class="h-5 w-5" />
       </button>
 
       <transition
@@ -70,43 +70,47 @@
     </div>
 
     <!-- Desktop inline -->
-    <div class="hidden items-center justify-end gap-1 md:flex">
+    <div class="hidden items-center justify-end gap-2 md:flex">
       <slot name="row-actions" :row="row">
         <Link
           v-if="editResolved.url"
           :href="editResolved.url"
-          class="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 whitespace-nowrap transition hover:bg-gray-100 hover:text-gray-900"
           title="Edit"
           @click="handleEditClick"
         >
-          <Icon icon="lucide:pencil" class="h-4 w-4" />
+          <Icon icon="lucide:pencil" class="h-4 w-4 shrink-0" />
+          <span>Edit</span>
         </Link>
         <button
           v-if="resetPasswordResolved.url"
           type="button"
-          class="rounded-lg p-2 text-amber-400 transition hover:bg-amber-50 hover:text-amber-600 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-amber-600 whitespace-nowrap transition hover:bg-amber-50 hover:text-amber-700 cursor-pointer"
           title="Reset Password"
           @click="handleResetPassword"
         >
-          <Icon icon="lucide:key-round" class="h-4 w-4" />
+          <Icon icon="lucide:key-round" class="h-4 w-4 shrink-0" />
+          <span>Reset Password</span>
         </button>
         <button
           v-if="deleteResolved.url"
           type="button"
-          class="rounded-lg p-2 text-red-400 transition hover:bg-red-50 hover:text-red-600 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-red-500 whitespace-nowrap transition hover:bg-red-50 hover:text-red-700 cursor-pointer"
           title="Delete"
           @click="handleDelete"
         >
-          <Icon icon="lucide:trash-2" class="h-4 w-4" />
+          <Icon icon="lucide:trash-2" class="h-4 w-4 shrink-0" />
+          <span>Delete</span>
         </button>
         <button
           v-if="canHardDelete"
           type="button"
-          class="rounded-lg p-2 text-red-600 transition hover:bg-red-100 hover:text-red-800 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-red-600 whitespace-nowrap transition hover:bg-red-100 hover:text-red-800 cursor-pointer"
           title="Hard Delete (Permanen)"
           @click="handleHardDelete"
         >
-          <Icon icon="lucide:shield-x" class="h-4 w-4" />
+          <Icon icon="lucide:shield-x" class="h-4 w-4 shrink-0" />
+          <span>Hard Delete</span>
         </button>
       </slot>
     </div>

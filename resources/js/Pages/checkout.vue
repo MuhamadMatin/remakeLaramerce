@@ -806,6 +806,7 @@ function handleCancelCheckout() {
     title: "Batalkan Checkout?",
     text: "Anda akan kembali ke halaman keranjang belanja.",
     showCancelButton: true,
+    reverseButtons: true,
     confirmButtonText: "Kembali ke Cart",
     cancelButtonText: "Lanjutkan Checkout",
     confirmButtonColor: "#dc2626",

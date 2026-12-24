@@ -36,9 +36,9 @@
           <Button
             href="/dashboard/checkouts"
             variant="third"
-            size="sm"
+            size="md"
             icon="lucide:arrow-left"
-            class="w-fit"
+            class="self-end md:self-auto"
           >
             Back to Checkouts
           </Button>
@@ -76,7 +76,7 @@
                     <select
                       v-model="form.user_id"
                       required
-                      class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                      class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                       :class="{ 'border-red-500': form.errors.user_id }"
                       @change="handleCustomerChange"
                     >
@@ -174,7 +174,7 @@
                   <button
                     v-if="form.user_address_id"
                     type="button"
-                    class="text-xs font-medium text-gray-600 underline hover:text-gray-950"
+                    class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
                     @click="clearSelectedAddress"
                   >
                     Input manual
@@ -235,7 +235,7 @@
                       required
                       rows="3"
                       placeholder="Masukkan alamat lengkap pengiriman..."
-                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                       :class="{ 'border-red-500': form.errors.shipping_address }"
                     />
                     <p
@@ -301,7 +301,7 @@
                       v-model="variantSearch"
                       type="text"
                       placeholder="Cari SKU, nama varian, warna, atau ukuran..."
-                      class="w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                      class="w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                       @input="handleVariantSearch"
                     />
                   </div>
@@ -363,7 +363,7 @@
                         <Button
                           type="button"
                           variant="second"
-                          size="sm"
+                          size="md"
                           @click="addVariant(variantItem)"
                         >
                           Add
@@ -583,7 +583,7 @@
                     <div class="relative">
                       <select
                         v-model="form.payment_status"
-                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                       >
                         <option
                           v-for="paymentStatus in payment_statuses"
@@ -607,7 +607,7 @@
                     <div class="relative">
                       <select
                         v-model="form.status"
-                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                        class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                       >
                         <option
                           v-for="checkoutStatus in checkout_statuses"
@@ -632,7 +632,7 @@
                       v-model="form.notes"
                       rows="3"
                       placeholder="Catatan pesanan atau pengiriman..."
-                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                      class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                     />
                   </div>
                 </div>
@@ -680,24 +680,24 @@
                 </div>
               </div>
 
-              <div class="flex flex-col gap-2.5 pt-2">
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                <Button
+                  href="/dashboard/checkouts"
+                  variant="third"
+                  size="md"
+                  class="w-auto"
+                >
+                  Cancel
+                </Button>
                 <Button
                   type="submit"
                   variant="second"
                   size="md"
                   :loading="form.processing"
                   :disabled="selectedItems.length === 0"
-                  class="w-full justify-center"
+                  class="w-auto"
                 >
                   Create Checkout
-                </Button>
-                <Button
-                  href="/dashboard/checkouts"
-                  variant="third"
-                  size="md"
-                  class="w-full justify-center"
-                >
-                  Cancel
                 </Button>
               </div>
 
