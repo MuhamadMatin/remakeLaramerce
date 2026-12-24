@@ -1,6 +1,6 @@
 <template>
   <!-- Table head -->
-  <thead class="border-b border-gray-200 bg-white">
+  <thead class="border-b border-strong bg-surface">
     <tr>
       <!-- Checkbox -->
       <th
@@ -10,7 +10,7 @@
       >
         <input
           type="checkbox"
-          class="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-0 focus:outline-none cursor-pointer"
+          class="h-4 w-4 rounded border-input bg-input text-primary accent-primary focus:ring-0 focus:outline-none cursor-pointer"
           :checked="allSelected"
           :indeterminate="someSelected && !allSelected"
           @change="handleToggleAll"
@@ -21,7 +21,7 @@
       <th
         v-if="showRowNumber"
         scope="col"
-        class="w-12 px-3 py-3 text-left font-semibold text-gray-800 md:px-4 md:py-3.5 lg:px-6"
+        class="w-12 px-3 py-3 text-left font-semibold text-ink-strong md:px-4 md:py-3.5 lg:px-6"
       >
         No
       </th>
@@ -31,7 +31,7 @@
         v-for="columnItem in columns"
         :key="columnItem.key"
         scope="col"
-        class="px-3 py-3 font-semibold text-gray-800 whitespace-nowrap md:px-4 md:py-3.5 lg:px-6"
+        class="px-3 py-3 font-semibold text-ink-strong whitespace-nowrap md:px-4 md:py-3.5 lg:px-6"
         :class="[
           columnItem.align === 'right' ? 'text-right' : 'text-left',
           columnItem.type === 'image' ? 'h-full w-48' : '',
@@ -40,24 +40,24 @@
         <button
           v-if="isColumnSortable(columnItem)"
           type="button"
-          class="group inline-flex items-center gap-1 font-semibold text-gray-800 transition hover:text-gray-950 cursor-pointer"
+          class="group inline-flex items-center gap-1 font-semibold text-ink-strong transition hover:text-heading cursor-pointer"
           @click="handleSort(columnItem)"
         >
           <span>{{ columnItem.label }}</span>
           <Icon
             v-if="sortKey === columnItem.key && sortDir === 'asc'"
             icon="lucide:chevron-up"
-            class="h-3.5 w-3.5 text-gray-900"
+            class="h-3.5 w-3.5 text-ink"
           />
           <Icon
             v-else-if="sortKey === columnItem.key"
             icon="lucide:chevron-down"
-            class="h-3.5 w-3.5 text-gray-900"
+            class="h-3.5 w-3.5 text-ink"
           />
           <Icon
             v-else
             icon="lucide:chevron-down"
-            class="h-3.5 w-3.5 text-gray-400 group-hover:text-gray-600"
+            class="h-3.5 w-3.5 text-ink-subtle group-hover:text-ink-secondary"
           />
         </button>
         <span v-else>{{ columnItem.label }}</span>
@@ -67,7 +67,7 @@
       <th
         v-if="showActions"
         scope="col"
-        class="sticky right-0 z-10 w-14 bg-white px-3 py-3 text-right font-semibold text-gray-800 shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] md:w-auto md:px-4 md:py-3.5 lg:px-6"
+        class="sticky right-0 z-10 w-14 bg-surface px-3 py-3 text-right font-semibold text-ink-strong shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] md:w-auto md:px-4 md:py-3.5 lg:px-6"
       >
         <span class="sr-only">Actions</span>
       </th>

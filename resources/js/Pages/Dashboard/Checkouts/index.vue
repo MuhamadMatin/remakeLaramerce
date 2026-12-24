@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -13,11 +13,11 @@
         >
           <div class="flex flex-col gap-1">
             <h1
-              class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+              class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
             >
               Checkouts
             </h1>
-            <p class="text-xs text-gray-500 md:text-sm">
+            <p class="text-xs text-ink-muted md:text-sm">
               Lacak, kelola, dan perbarui status checkout {{ is_admin ? "seluruh toko." : "toko Anda." }}
             </p>
           </div>
@@ -35,20 +35,20 @@
 
         <!-- Controls -->
         <div
-          class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs flex flex-col gap-4"
+          class="rounded-xl border border-strong bg-surface p-4 shadow-xs flex flex-col gap-4"
         >
           <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
             <!-- Search -->
             <div class="relative md:col-span-2 lg:col-span-2">
               <Icon
                 icon="lucide:search"
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
               />
               <input
                 v-model="filterState.search"
                 type="text"
                 placeholder="Cari kode ORD- atau nama penerima..."
-                class="w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 transition-all"
+                class="w-full rounded-lg border border-input bg-input pl-9 pr-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-all"
                 @input="handleSearchInput"
               />
             </div>
@@ -57,7 +57,7 @@
             <div class="relative">
               <select
                 v-model="filterState.sort"
-                class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 transition-all"
+                class="w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-all"
                 @change="applyFilters(1)"
               >
                 <option value="newest">Newest First</option>
@@ -67,7 +67,7 @@
               </select>
               <Icon
                 icon="lucide:chevron-down"
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
               />
             </div>
 
@@ -75,7 +75,7 @@
             <div class="relative">
               <select
                 v-model="filterState.payment_status"
-                class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 transition-all"
+                class="w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-all"
                 @change="applyFilters(1)"
               >
                 <option value="">All Payments</option>
@@ -89,7 +89,7 @@
               </select>
               <Icon
                 icon="lucide:chevron-down"
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
               />
             </div>
 
@@ -97,7 +97,7 @@
             <div v-if="can('records.view_deleted')" class="relative">
               <select
                 v-model="filterState.deleted_records"
-                class="w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900 transition-all"
+                class="w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-all"
                 @change="applyFilters(1)"
               >
                 <option value="">Active Records</option>
@@ -106,7 +106,7 @@
               </select>
               <Icon
                 icon="lucide:chevron-down"
-                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
               />
             </div>
           </div>
@@ -115,20 +115,20 @@
           <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div class="flex flex-col gap-2 md:flex-row md:items-center">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-medium text-gray-500">From</span>
+                <span class="text-xs font-medium text-ink-muted">From</span>
                 <input
                   v-model="filterState.date_from"
                   type="date"
-                  class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                   @change="applyFilters(1)"
                 />
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-medium text-gray-500">To</span>
+                <span class="text-xs font-medium text-ink-muted">To</span>
                 <input
                   v-model="filterState.date_to"
                   type="date"
-                  class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                   @change="applyFilters(1)"
                 />
               </div>
@@ -137,7 +137,7 @@
             <button
               v-if="hasActiveFilters"
               type="button"
-              class="self-end rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-xs transition-colors hover:bg-gray-50 cursor-pointer md:self-auto"
+              class="self-end rounded-lg border border-strong bg-surface px-4 py-2 text-sm font-medium text-ink-label shadow-xs transition-colors hover:bg-hover cursor-pointer md:self-auto"
               @click="resetFilters"
             >
               Reset filter
@@ -154,8 +154,8 @@
             class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors cursor-pointer"
             :class="
               filterState.status === pill.value
-                ? 'bg-gray-950 text-white'
-                : 'border border-gray-300 bg-white text-gray-600 hover:border-gray-900 hover:text-gray-900'
+                ? 'bg-primary text-primary-ink'
+                : 'border border-strong bg-surface text-ink-secondary hover:border-focus hover:text-ink'
             "
             @click="selectStatus(pill.value)"
           >
@@ -166,13 +166,13 @@
         <!-- Bulk bar -->
         <div
           v-if="is_admin && checkouts.data.length > 0"
-          class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 md:flex-row md:items-center md:justify-between"
+          class="flex flex-col gap-3 rounded-xl border border-strong bg-surface px-4 py-3 md:flex-row md:items-center md:justify-between"
         >
-          <label class="inline-flex items-center gap-2.5 text-xs font-medium text-gray-700 cursor-pointer md:text-sm">
+          <label class="inline-flex items-center gap-2.5 text-xs font-medium text-ink-label cursor-pointer md:text-sm">
             <input
               type="checkbox"
               :checked="allPageSelected"
-              class="h-4 w-4 rounded border-gray-300 accent-gray-900"
+              class="h-4 w-4 rounded border-input accent-primary"
               @change="toggleSelectAll"
             />
             <span>
@@ -195,7 +195,7 @@
               variant="third"
               size="md"
               icon="lucide:x-circle"
-              class="border-rose-300 text-rose-700 hover:bg-rose-50"
+              class="border-hard-danger-border text-hard-danger hover:bg-hard-danger-surface"
               @click="confirmBulkHardDelete"
             >
               Bulk Hard Delete
@@ -206,16 +206,16 @@
         <!-- Empty state -->
         <div
           v-if="checkouts.data.length === 0"
-          class="rounded-xl border border-gray-200 bg-white px-6 py-16 text-center shadow-xs"
+          class="rounded-xl border border-strong bg-surface px-6 py-16 text-center shadow-xs"
         >
           <Icon
             icon="lucide:shopping-bag"
-            class="mx-auto h-10 w-10 text-gray-300"
+            class="mx-auto h-10 w-10 text-ink-subtle"
           />
-          <p class="mt-3 text-sm font-medium text-gray-900">
+          <p class="mt-3 text-sm font-medium text-ink">
             Tidak ada checkout yang ditemukan
           </p>
-          <p class="mt-1 text-xs text-gray-500">
+          <p class="mt-1 text-xs text-ink-muted">
             Coba ubah kata kunci pencarian atau filter status checkout.
           </p>
         </div>
@@ -225,34 +225,34 @@
           <article
             v-for="checkoutItem in checkouts.data"
             :key="checkoutItem.id_checkout"
-            class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs transition-colors md:p-6"
-            :class="selectedIds.includes(checkoutItem.id_checkout) ? 'border-gray-900' : ''"
+            class="rounded-xl border border-strong bg-surface p-4 shadow-xs transition-colors md:p-6"
+            :class="selectedIds.includes(checkoutItem.id_checkout) ? 'border-primary' : ''"
           >
             <!-- Card header -->
             <div
-              class="flex flex-col gap-3 pb-4 border-b border-gray-100 md:flex-row md:items-center md:justify-between"
+              class="flex flex-col gap-3 pb-4 border-b border-subtle md:flex-row md:items-center md:justify-between"
             >
               <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-xs md:text-sm">
                 <input
                   v-if="is_admin"
                   type="checkbox"
                   :checked="selectedIds.includes(checkoutItem.id_checkout)"
-                  class="h-4 w-4 rounded border-gray-300 accent-gray-900 cursor-pointer"
+                  class="h-4 w-4 rounded border-input accent-primary cursor-pointer"
                   @change="toggleRow(checkoutItem.id_checkout)"
                 />
-                <span class="rounded bg-gray-100 px-2.5 py-1 font-mono text-xs font-semibold text-gray-900">
+                <span class="rounded bg-elevated px-2.5 py-1 font-mono text-xs font-semibold text-ink">
                   #{{ checkoutItem.checkout_code }}
                 </span>
-                <span class="text-gray-500">
+                <span class="text-ink-muted">
                   {{ formatDate(checkoutItem.created_at) }}
                 </span>
-                <span class="hidden text-gray-300 md:inline">|</span>
-                <span class="text-gray-600">
+                <span class="hidden text-ink-subtle md:inline">|</span>
+                <span class="text-ink-secondary">
                   {{ checkoutItem.recipient_name }}
                 </span>
-                <span class="hidden text-gray-300 md:inline">|</span>
-                <span class="text-gray-600">
-                  Shipping: <span class="font-medium text-gray-900">{{ formatLabel(checkoutItem.shipping_method) }}</span>
+                <span class="hidden text-ink-subtle md:inline">|</span>
+                <span class="text-ink-secondary">
+                  Shipping: <span class="font-medium text-ink">{{ formatLabel(checkoutItem.shipping_method) }}</span>
                 </span>
               </div>
 
@@ -266,15 +266,17 @@
                   :label="formatLabel(checkoutItem.payment_status)"
                   :variant="paymentBadgeVariant(checkoutItem.payment_status)"
                 />
-                <Badge
-                  :label="formatLabel(checkoutItem.status)"
-                  :variant="statusBadgeVariant(checkoutItem.status)"
-                />
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                  :class="statusBadgeClass(checkoutItem.status)"
+                >
+                  {{ formatLabel(checkoutItem.status) }}
+                </span>
               </div>
             </div>
 
             <!-- Items -->
-            <div class="divide-y divide-gray-100">
+            <div class="divide-y divide-subtle">
               <div
                 v-for="item in checkoutItem.items"
                 :key="item.id_checkout_item"
@@ -282,7 +284,7 @@
               >
                 <div class="flex items-start gap-3 md:items-center md:gap-4 min-w-0">
                   <div
-                    class="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-50 md:h-20 md:w-20"
+                    class="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-subtle bg-elevated md:h-20 md:w-20"
                   >
                     <img
                       v-if="resolveImageUrl(item.image_path)"
@@ -293,23 +295,23 @@
                     />
                     <div
                       v-else
-                      class="flex h-full w-full items-center justify-center text-gray-300"
+                      class="flex h-full w-full items-center justify-center text-ink-subtle"
                     >
                       <Icon icon="lucide:image-off" class="h-5 w-5" />
                     </div>
                   </div>
 
                   <div class="flex flex-col gap-1 min-w-0">
-                    <p class="text-sm font-semibold text-gray-950 truncate">
+                    <p class="text-sm font-semibold text-heading truncate">
                       {{ item.product_name }}
                     </p>
-                    <p class="text-xs text-gray-500">
+                    <p class="text-xs text-ink-muted">
                       <span v-if="item.color">Color: {{ item.color }} · </span>
                       <span v-if="item.size">Size: {{ item.size }} · </span>
                       <span v-if="!item.color && !item.size && item.variant_name">{{ item.variant_name }} · </span>
                       Qty: {{ item.qty }}
                     </p>
-                    <p v-if="is_admin && item.store?.name" class="text-xs text-gray-400">
+                    <p v-if="is_admin && item.store?.name" class="text-xs text-ink-subtle">
                       Store: {{ item.store.name }}
                     </p>
                   </div>
@@ -318,17 +320,17 @@
                 <div class="flex items-center gap-2 shrink-0 md:justify-end">
                   <span
                     v-if="item.discount_unit > 0 && item.price_unit > 0"
-                    class="rounded bg-rose-600 px-1.5 py-0.5 text-xs font-semibold text-white"
+                    class="rounded bg-danger-solid px-1.5 py-0.5 text-xs font-semibold text-danger-ink"
                   >
                     -{{ Math.round((item.discount_unit / item.price_unit) * 100) }}%
                   </span>
                   <span
                     v-if="item.discount_unit > 0"
-                    class="text-xs text-gray-400 line-through"
+                    class="text-xs text-ink-subtle line-through"
                   >
                     {{ formatCurrency(item.price_unit * item.qty) }}
                   </span>
-                  <span class="text-sm font-semibold text-gray-950">
+                  <span class="text-sm font-semibold text-heading">
                     {{ formatCurrency(item.subtotal) }}
                   </span>
                 </div>
@@ -341,7 +343,7 @@
             >
               <Link
                 :href="`/dashboard/checkouts/detail/${checkoutItem.id_checkout}`"
-                class="text-xs font-medium text-gray-600 underline hover:text-gray-950"
+                class="text-xs font-medium text-ink-secondary underline hover:text-heading"
               >
                 +{{ checkoutItem.items_count - checkoutItem.items.length }} item lainnya
               </Link>
@@ -349,19 +351,19 @@
 
             <!-- Card footer -->
             <div
-              class="flex flex-col gap-3 pt-4 border-t border-gray-100 md:flex-row md:items-center md:justify-between"
+              class="flex flex-col gap-3 pt-4 border-t border-subtle md:flex-row md:items-center md:justify-between"
             >
               <div class="flex flex-wrap items-baseline gap-2">
-                <span class="text-xs text-gray-500 md:text-sm">
+                <span class="text-xs text-ink-muted md:text-sm">
                   {{ is_admin ? "Total" : "Store Subtotal" }}
                 </span>
-                <span class="text-base font-bold text-gray-950 md:text-lg">
+                <span class="text-base font-bold text-heading md:text-lg">
                   {{ formatCurrency(is_admin ? checkoutItem.total_price : checkoutItem.scoped_subtotal) }}
                 </span>
-                <span v-if="is_admin && checkoutItem.shipping_cost > 0" class="text-xs text-gray-400">
+                <span v-if="is_admin && checkoutItem.shipping_cost > 0" class="text-xs text-ink-subtle">
                   (incl. {{ formatCurrency(checkoutItem.shipping_cost) }} shipping)
                 </span>
-                <span v-if="!is_admin" class="text-xs text-gray-400">
+                <span v-if="!is_admin" class="text-xs text-ink-subtle">
                   ({{ checkoutItem.scoped_qty_total }} unit)
                 </span>
               </div>
@@ -398,7 +400,7 @@
                   variant="third"
                   size="md"
                   icon="lucide:x-circle"
-                  class="border-rose-300 text-rose-700 hover:bg-rose-50"
+                  class="border-hard-danger-border text-hard-danger hover:bg-hard-danger-surface"
                   @click="confirmHardDelete(checkoutItem)"
                 >
                   Hard Delete
@@ -411,16 +413,16 @@
         <!-- Pagination -->
         <div
           v-if="checkouts.total > 0"
-          class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 shadow-xs md:flex-row md:items-center md:justify-between"
+          class="flex flex-col gap-3 rounded-xl border border-strong bg-surface px-4 py-3 shadow-xs md:flex-row md:items-center md:justify-between"
         >
-          <div class="flex flex-wrap items-center gap-3 text-xs text-gray-600 md:text-sm">
+          <div class="flex flex-wrap items-center gap-3 text-xs text-ink-secondary md:text-sm">
             <span>
-              Menampilkan <span class="font-semibold text-gray-900">{{ checkouts.from ?? 0 }}</span>–<span class="font-semibold text-gray-900">{{ checkouts.to ?? 0 }}</span>
-              dari <span class="font-semibold text-gray-900">{{ formatCount(checkouts.total) }}</span> checkout
+              Menampilkan <span class="font-semibold text-ink">{{ checkouts.from ?? 0 }}</span>–<span class="font-semibold text-ink">{{ checkouts.to ?? 0 }}</span>
+              dari <span class="font-semibold text-ink">{{ formatCount(checkouts.total) }}</span> checkout
             </span>
             <select
               v-model.number="filterState.per_page"
-              class="rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:border-gray-900 focus:outline-none"
+              class="rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink focus:border-focus focus:outline-none"
               @change="applyFilters(1)"
             >
               <option :value="10">10 / halaman</option>
@@ -439,7 +441,7 @@
             >
               Previous
             </Button>
-            <span class="px-2 text-xs font-medium text-gray-700 md:text-sm">
+            <span class="px-2 text-xs font-medium text-ink-label md:text-sm">
               Page {{ checkouts.current_page }} / {{ checkouts.last_page }}
             </span>
             <Button
@@ -618,8 +620,13 @@ async function confirmDelete(checkoutItem) {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#111827",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, hapus",
     cancelButtonText: "Batal",
   });
@@ -638,8 +645,13 @@ async function confirmHardDelete(checkoutItem) {
     icon: "error",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-hard-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-hard-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Hapus permanen",
     cancelButtonText: "Batal",
   });
@@ -658,8 +670,13 @@ async function confirmBulkDelete() {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#111827",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, hapus semua",
     cancelButtonText: "Batal",
   });
@@ -682,8 +699,13 @@ async function confirmBulkHardDelete() {
     icon: "error",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-hard-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-hard-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Hapus permanen",
     cancelButtonText: "Batal",
   });
@@ -722,11 +744,20 @@ function formatCount(rawCount) {
   return new Intl.NumberFormat("id-ID").format(Number(rawCount) || 0);
 }
 
-function statusBadgeVariant(status) {
-  if (status === "delivered" || status === "shipped") return "emerald";
-  if (status === "processing") return "amber";
-  if (status === "canceled") return "rose";
-  return "blue";
+function statusBadgeClass(status) {
+  if (status === "shipped") {
+    return "border-info-border bg-info-surface text-info";
+  }
+  if (status === "delivered") {
+    return "border-success-border bg-success-surface text-success";
+  }
+  if (status === "processing") {
+    return "border-warning-border bg-warning-surface text-warning";
+  }
+  if (status === "canceled") {
+    return "border-cancelled-border bg-cancelled-surface text-cancelled";
+  }
+  return "border-strong bg-elevated text-ink-label";
 }
 
 function paymentBadgeVariant(paymentStatus) {

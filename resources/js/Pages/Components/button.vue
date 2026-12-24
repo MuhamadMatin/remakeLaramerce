@@ -90,11 +90,12 @@ const sizeClasses: Record<string, string> = {
 
 // Variants
 const variantClasses: Record<string, string> = {
-  primary: "bg-gray-900 hover:bg-gray-800 active:bg-black text-white shadow-xs",
+  primary:
+    "bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink shadow-xs",
   second:
-    "bg-gray-900 hover:bg-gray-700 active:bg-black text-white shadow-xs",
+    "bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink shadow-xs",
   third:
-    "bg-white hover:bg-gray-50 active:bg-gray-100 text-gray-700 border border-gray-300 shadow-xs",
+    "bg-surface hover:bg-hover active:bg-elevated text-ink-label border border-input shadow-xs",
 };
 
 // Icon sizes

@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -12,7 +12,7 @@
           class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between"
         >
           <h1
-            class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+            class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
           >
             Category
           </h1>

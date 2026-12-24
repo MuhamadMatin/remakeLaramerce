@@ -1,7 +1,7 @@
 <template>
   <!-- Footer -->
   <div
-    class="flex flex-col gap-3 border-t border-gray-200 px-3.5 py-3 md:flex-row md:items-center md:justify-between md:px-4 md:py-3.5 lg:px-6 lg:py-4"
+    class="flex flex-col gap-3 border-t border-strong px-3.5 py-3 md:flex-row md:items-center md:justify-between md:px-4 md:py-3.5 lg:px-6 lg:py-4"
   >
     <Info :from="from" :to="to" :total-rows="totalRows" />
 

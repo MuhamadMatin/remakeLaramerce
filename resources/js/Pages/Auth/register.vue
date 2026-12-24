@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-gray-50 flex flex-col justify-center items-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 font-sans"
+    class="min-h-screen bg-canvas flex flex-col justify-center items-center py-10 sm:py-16 px-4 sm:px-6 lg:px-8 font-sans"
   >
     <!-- Header Section -->
     <div class="text-center mb-6 sm:mb-8 w-full max-w-md">
@@ -11,20 +11,20 @@
       >
         <Icon
           icon="lucide:store"
-          class="w-8 h-8 text-gray-900 transition-transform"
+          class="w-8 h-8 text-heading transition-transform"
         />
-        <p class="text-gray-900 font-bold text-2xl tracking-tight">Store</p>
+        <p class="text-heading font-bold text-2xl tracking-tight">Store</p>
       </a>
 
       <!-- Title & Subtitle -->
-      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+      <h1 class="text-2xl sm:text-3xl font-bold text-heading tracking-tight">
         Create an account
       </h1>
-      <p class="text-sm text-gray-500 mt-2">
+      <p class="text-sm text-ink-muted mt-2">
         Already have an account?
         <Link
           href="/login"
-          class="font-medium text-gray-900 hover:text-gray-700 hover:underline transition-colors ml-0.5"
+          class="font-medium text-ink hover:text-ink-secondary hover:underline transition-colors ml-0.5"
         >
           Log in
         </Link>
@@ -33,12 +33,12 @@
 
     <!-- Register Card -->
     <div
-      class="w-full max-w-md bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sm:p-8"
+      class="w-full max-w-md bg-surface rounded-2xl border border-subtle oled:border-strong shadow-sm p-6 sm:p-8"
     >
       <!-- Google -->
       <a
         href="oauth/google"
-        class="flex items-center justify-center gap-2 py-2.5 px-4 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 transition-colors shadow-2xs cursor-pointer"
+        class="flex items-center justify-center gap-2 py-2.5 px-4 bg-surface hover:bg-hover active:bg-elevated border border-strong rounded-lg text-sm font-medium text-ink-label transition-colors shadow-2xs cursor-pointer"
       >
         <Icon icon="logos:google-icon" class="w-4 h-4" />
         <span>Google</span>
@@ -47,10 +47,10 @@
       <!-- Divider -->
       <div class="relative my-6 text-center">
         <div class="absolute inset-0 flex items-center" aria-hidden="true">
-          <div class="w-full border-t border-gray-200"></div>
+          <div class="w-full border-t border-strong"></div>
         </div>
         <span
-          class="relative bg-white px-3 text-xs text-gray-400 font-medium tracking-wide"
+          class="relative bg-surface px-3 text-xs text-ink-subtle font-medium tracking-wide"
         >
           Or continue with
         </span>
@@ -61,7 +61,7 @@
         <div>
           <label
             for="name"
-            class="block text-sm font-semibold text-gray-700 mb-1.5"
+            class="block text-sm font-semibold text-ink-label mb-1.5"
           >
             Full Name
           </label>
@@ -73,11 +73,11 @@
               required
               autocomplete="name"
               placeholder="John Doe"
-              class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-colors"
-              :class="{ 'border-red-500': form.errors.name }"
+              class="w-full px-3.5 py-2.5 bg-input border border-input rounded-lg text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus transition-colors"
+              :class="{ 'border-danger': form.errors.name }"
             />
           </div>
-          <p class="mt-1 text-xs text-red-500" v-if="form.errors.name">
+          <p class="mt-1 text-xs text-danger" v-if="form.errors.name">
             {{ form.errors.name }}
           </p>
         </div>
@@ -86,7 +86,7 @@
         <div>
           <label
             for="username"
-            class="block text-sm font-semibold text-gray-700 mb-1.5"
+            class="block text-sm font-semibold text-ink-label mb-1.5"
           >
             Username
           </label>
@@ -98,11 +98,11 @@
               required
               autocomplete="username"
               placeholder="John Doe"
-              class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-colors"
-              :class="{ 'border-red-500': form.errors.username }"
+              class="w-full px-3.5 py-2.5 bg-input border border-input rounded-lg text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus transition-colors"
+              :class="{ 'border-danger': form.errors.username }"
             />
           </div>
-          <p class="mt-1 text-xs text-red-500" v-if="form.errors.username">
+          <p class="mt-1 text-xs text-danger" v-if="form.errors.username">
             {{ form.errors.username }}
           </p>
         </div>
@@ -111,7 +111,7 @@
         <div>
           <label
             for="email"
-            class="block text-sm font-semibold text-gray-700 mb-1.5"
+            class="block text-sm font-semibold text-ink-label mb-1.5"
           >
             Email Address
           </label>
@@ -123,11 +123,11 @@
               required
               autocomplete="email"
               placeholder="name@example.com"
-              class="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-colors"
-              :class="{ 'border-red-500': form.errors.email }"
+              class="w-full px-3.5 py-2.5 bg-input border border-input rounded-lg text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus transition-colors"
+              :class="{ 'border-danger': form.errors.email }"
             />
           </div>
-          <p class="mt-1 text-xs text-red-500" v-if="form.errors.email">
+          <p class="mt-1 text-xs text-danger" v-if="form.errors.email">
             {{ form.errors.email }}
           </p>
         </div>
@@ -136,7 +136,7 @@
         <div>
           <label
             for="password"
-            class="block text-sm font-semibold text-gray-700 mb-1.5"
+            class="block text-sm font-semibold text-ink-label mb-1.5"
           >
             Password
           </label>
@@ -148,13 +148,13 @@
               required
               autocomplete="new-password"
               placeholder="••••••••"
-              class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-colors"
-              :class="{ 'border-red-500': form.errors.password }"
+              class="w-full pl-3.5 pr-10 py-2.5 bg-input border border-input rounded-lg text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus transition-colors"
+              :class="{ 'border-danger': form.errors.password }"
             />
             <button
               type="button"
               @click="showPassword = !showPassword"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink-secondary transition-colors cursor-pointer"
               tabindex="-1"
               aria-label="Toggle password visibility"
             >
@@ -164,7 +164,7 @@
               />
             </button>
           </div>
-          <p class="mt-1 text-xs text-red-500" v-if="form.errors.password">
+          <p class="mt-1 text-xs text-danger" v-if="form.errors.password">
             {{ form.errors.password }}
           </p>
         </div>
@@ -173,7 +173,7 @@
         <div>
           <label
             for="password_confirmation"
-            class="block text-sm font-semibold text-gray-700 mb-1.5"
+            class="block text-sm font-semibold text-ink-label mb-1.5"
           >
             Confirm Password
           </label>
@@ -185,13 +185,13 @@
               required
               autocomplete="new-password"
               placeholder="••••••••"
-              class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-colors"
-              :class="{ 'border-red-500': form.errors.password_confirmation }"
+              class="w-full pl-3.5 pr-10 py-2.5 bg-input border border-input rounded-lg text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus transition-colors"
+              :class="{ 'border-danger': form.errors.password_confirmation }"
             />
             <button
               type="button"
               @click="showConfirmPassword = !showConfirmPassword"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle hover:text-ink-secondary transition-colors cursor-pointer"
               tabindex="-1"
               aria-label="Toggle confirm password visibility"
             >
@@ -202,7 +202,7 @@
             </button>
           </div>
           <p
-            class="mt-1 text-xs text-red-500"
+            class="mt-1 text-xs text-danger"
             v-if="form.errors.password_confirmation"
           >
             {{ form.errors.password_confirmation }}
@@ -215,22 +215,22 @@
             v-model="form.terms"
             type="checkbox"
             required
-            class="w-4 h-4 mt-0.5 rounded border-gray-300 text-gray-900 focus:ring-gray-900 cursor-pointer flex-shrink-0"
+            class="w-4 h-4 mt-0.5 rounded border-input accent-primary focus:ring-focus cursor-pointer flex-shrink-0"
           />
           <label
             for="terms"
-            class="text-xs sm:text-sm text-gray-600 leading-relaxed cursor-pointer select-none"
+            class="text-xs sm:text-sm text-ink-secondary leading-relaxed cursor-pointer select-none"
           >
             I agree to the
             <Link
               href="/terms"
-              class="text-gray-900 hover:text-gray-700 hover:underline"
+              class="text-ink hover:text-ink-secondary hover:underline"
               >Terms of Service</Link
             >
             and
             <Link
               href="/privacy"
-              class="text-gray-900 hover:text-gray-700 hover:underline"
+              class="text-ink hover:text-ink-secondary hover:underline"
               >Privacy Policy</Link
             >.
           </label>
@@ -241,7 +241,7 @@
           <button
             type="submit"
             :disabled="form.processing"
-            class="w-full bg-gray-900 hover:bg-gray-700 active:bg-black text-white font-semibold py-2.5 sm:py-3 px-4 rounded-lg text-sm sm:text-base transition-colors duration-150 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            class="w-full bg-primary hover:bg-primary-hover active:bg-primary-active text-primary-ink font-semibold py-2.5 sm:py-3 px-4 rounded-lg text-sm sm:text-base transition-colors duration-150 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Icon
               v-if="form.processing"
@@ -260,7 +260,7 @@
     <div class="mt-6 text-center">
       <Link
         href="/"
-        class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 hover:text-gray-700 hover:underline transition-colors"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:text-ink-secondary hover:underline transition-colors"
       >
         <p>&larr;</p>
         <p>Back to Home</p>

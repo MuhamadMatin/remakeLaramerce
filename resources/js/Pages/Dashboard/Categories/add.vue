@@ -1,28 +1,28 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-[#f8fafc] text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
       <!-- Main -->
       <main class="flex-1 w-full min-w-0 p-4 md:p-6 lg:p-8 flex flex-col gap-6">
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs md:text-sm text-gray-500">
+        <nav class="flex items-center gap-2 text-xs md:text-sm text-ink-muted">
           <Link
             href="/dashboard/categories"
-            class="hover:text-gray-900 transition-colors"
+            class="hover:text-ink transition-colors"
           >
             Categories
           </Link>
-          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
-          <p class="text-gray-700 font-medium">Create</p>
+          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-ink-subtle" />
+          <p class="text-ink-label font-medium">Create</p>
         </nav>
 
         <!-- Header -->
         <div class="flex flex-col gap-1">
           <h1
-            class="text-2xl font-bold tracking-tight text-gray-950 md:text-3xl"
+            class="text-2xl font-bold tracking-tight text-heading md:text-3xl"
           >
             Create Category
           </h1>
@@ -31,12 +31,12 @@
         <!-- Form -->
         <form @submit.prevent="submit">
           <div
-            class="bg-white rounded-md border border-gray-200 shadow-xs p-4 md:p-6 lg:p-8 flex flex-col gap-6"
+            class="bg-surface rounded-md border border-strong shadow-xs p-4 md:p-6 lg:p-8 flex flex-col gap-6"
           >
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <!-- Name -->
               <div class="flex flex-col gap-1.5">
-                <label for="name" class="text-sm font-medium text-gray-800">
+                <label for="name" class="text-sm font-medium text-ink-strong">
                   Name
                 </label>
                 <div class="relative">
@@ -45,18 +45,18 @@
                     v-model="form.name"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.name }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.name }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.name">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.name">
                   {{ form.errors.name }}
                 </p>
               </div>
 
               <!-- Slug -->
               <div class="flex flex-col gap-1.5">
-                <label for="slug" class="text-sm font-medium text-gray-800">
+                <label for="slug" class="text-sm font-medium text-ink-strong">
                   Slug
                 </label>
                 <div class="relative">
@@ -65,20 +65,20 @@
                     v-model="form.slug"
                     type="text"
                     required
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.slug }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.slug }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.slug">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.slug">
                   {{ form.errors.slug }}
                 </p>
               </div>
 
-              <!-- Phone -->
+              <!-- Description -->
               <div class="flex flex-col gap-1.5 md:col-span-2">
                 <label
                   for="description"
-                  class="text-sm font-medium text-gray-800"
+                  class="text-sm font-medium text-ink-strong"
                 >
                   Description
                 </label>
@@ -87,12 +87,12 @@
                     name="description"
                     v-model="form.description"
                     type="text"
-                    class="resize-none w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 transition-all min-h-36"
-                    :class="{ 'border-red-500': form.errors.description }"
+                    class="resize-none w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus transition-all min-h-36"
+                    :class="{ 'border-danger': form.errors.description }"
                   />
                 </div>
                 <p
-                  class="mt-1 text-xs text-red-500"
+                  class="mt-1 text-xs text-danger"
                   v-if="form.errors.description"
                 >
                   {{ form.errors.description }}

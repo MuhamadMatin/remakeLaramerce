@@ -1,7 +1,7 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
@@ -13,11 +13,11 @@
         >
           <div class="flex flex-col gap-1">
             <h1
-              class="text-2xl font-bold text-gray-950 tracking-tight md:text-3xl"
+              class="text-2xl font-bold text-heading tracking-tight md:text-3xl"
             >
               Permissions
             </h1>
-            <p class="text-xs text-gray-500 md:text-sm">
+            <p class="text-xs text-ink-muted md:text-sm">
               Kelola daftar izin fitur aplikasi yang dapat ditetapkan ke role.
             </p>
           </div>
@@ -65,14 +65,14 @@
           <template #filters="{ form }">
             <div class="space-y-1.5">
               <label
-                class="block text-xs font-semibold uppercase tracking-wide text-gray-500"
+                class="block text-xs font-semibold uppercase tracking-wide text-ink-muted"
               >
                 Module
               </label>
               <div class="relative">
                 <select
                   v-model="form.module"
-                  class="block w-full appearance-none rounded-lg border border-gray-300 bg-white px-3.5 py-2 pr-9 text-sm text-gray-700 shadow-xs focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
+                  class="block w-full appearance-none rounded-lg border border-input bg-input px-3.5 py-2 pr-9 text-sm text-ink-label shadow-xs focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
                 >
                   <option value="">All modules</option>
                   <option
@@ -85,7 +85,7 @@
                 </select>
                 <Icon
                   icon="lucide:chevron-down"
-                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                  class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
                 />
               </div>
             </div>
@@ -93,7 +93,7 @@
 
           <!-- Slug cell -->
           <template #cell-slug="{ value }">
-            <span class="font-mono text-xs text-gray-700">{{ value }}</span>
+            <span class="font-mono text-xs text-ink-label">{{ value }}</span>
           </template>
         </DataTable>
       </main>

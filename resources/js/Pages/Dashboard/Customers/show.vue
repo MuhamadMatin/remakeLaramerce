@@ -1,22 +1,22 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
       <!-- Main -->
       <main class="flex-1 w-full min-w-0 p-4 flex flex-col gap-6 md:p-6 lg:p-8">
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-gray-500 md:text-sm">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted md:text-sm">
           <Link
             href="/dashboard/customers"
-            class="hover:text-gray-900 transition-colors"
+            class="hover:text-ink transition-colors"
           >
             Customers
           </Link>
-          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
-          <p class="text-gray-700 font-medium">@{{ customer.username }}</p>
+          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-ink-subtle" />
+          <p class="text-ink-label font-medium">@{{ customer.username }}</p>
         </nav>
 
         <!-- Header -->
@@ -26,7 +26,7 @@
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <h1
-                class="text-2xl font-bold tracking-tight text-gray-950 md:text-3xl"
+                class="text-2xl font-bold tracking-tight text-heading md:text-3xl"
               >
                 {{ customer.name }}
               </h1>
@@ -39,7 +39,7 @@
                 :variant="customer.provider_auth === 'google' ? 'blue' : 'default'"
               />
             </div>
-            <p class="text-xs text-gray-500 md:text-sm">
+            <p class="text-xs text-ink-muted md:text-sm">
               Bergabung pada {{ formatDateTime(customer.created_at) }}
               <span v-if="!isAdmin"> · Ringkasan khusus toko Anda</span>
             </p>
@@ -88,38 +88,38 @@
 
         <!-- Summary stats -->
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-5">
-            <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <div class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-5">
+            <p class="text-xs font-medium uppercase tracking-wide text-ink-muted">
               {{ isAdmin ? "Total Orders" : "Store Orders" }}
             </p>
-            <p class="mt-2 text-2xl font-bold text-gray-950">
+            <p class="mt-2 text-2xl font-bold text-heading">
               {{ stats.orders_count ?? 0 }}
             </p>
           </div>
 
-          <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-5">
-            <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <div class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-5">
+            <p class="text-xs font-medium uppercase tracking-wide text-ink-muted">
               Completed Orders
             </p>
-            <p class="mt-2 text-2xl font-bold text-emerald-700">
+            <p class="mt-2 text-2xl font-bold text-success">
               {{ stats.completed_orders_count ?? 0 }}
             </p>
           </div>
 
-          <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-5">
-            <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <div class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-5">
+            <p class="text-xs font-medium uppercase tracking-wide text-ink-muted">
               {{ isAdmin ? "Total Spent" : "Store Spent" }}
             </p>
-            <p class="mt-2 text-2xl font-bold text-gray-950">
+            <p class="mt-2 text-2xl font-bold text-heading">
               {{ formatCurrency(stats.total_spent ?? 0) }}
             </p>
           </div>
 
-          <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-5">
-            <p class="text-xs font-medium uppercase tracking-wide text-gray-500">
+          <div class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-5">
+            <p class="text-xs font-medium uppercase tracking-wide text-ink-muted">
               Saved Addresses
             </p>
-            <p class="mt-2 text-2xl font-bold text-gray-950">
+            <p class="mt-2 text-2xl font-bold text-heading">
               {{ stats.addresses_count ?? addresses.length }}
             </p>
           </div>
@@ -129,12 +129,12 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
           <!-- Account info (read-only) -->
           <section
-            class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-6 lg:col-span-1"
+            class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-6 lg:col-span-1"
           >
-            <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+            <div class="flex items-center justify-between pb-4 border-b border-subtle">
               <div class="flex items-center gap-2">
-                <Icon icon="lucide:user-round" class="h-5 w-5 text-gray-700" />
-                <h2 class="text-base font-semibold text-gray-950">
+                <Icon icon="lucide:user-round" class="h-5 w-5 text-ink-label" />
+                <h2 class="text-base font-semibold text-heading">
                   Account Information
                 </h2>
               </div>
@@ -143,53 +143,53 @@
 
             <div class="mt-4 space-y-3 text-sm">
               <div class="flex flex-col gap-0.5">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+                <p class="text-xs font-medium uppercase tracking-wide text-ink-subtle">
                   Name
                 </p>
-                <p class="font-medium text-gray-900">{{ customer.name || "-" }}</p>
+                <p class="font-medium text-ink">{{ customer.name || "-" }}</p>
               </div>
 
               <div class="flex flex-col gap-0.5">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+                <p class="text-xs font-medium uppercase tracking-wide text-ink-subtle">
                   Username
                 </p>
-                <p class="font-mono text-gray-800">@{{ customer.username || "-" }}</p>
+                <p class="font-mono text-ink-strong">@{{ customer.username || "-" }}</p>
               </div>
 
               <div class="flex flex-col gap-0.5">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+                <p class="text-xs font-medium uppercase tracking-wide text-ink-subtle">
                   Email
                 </p>
-                <p class="text-gray-800 break-all">{{ customer.email || "-" }}</p>
+                <p class="text-ink-strong break-all">{{ customer.email || "-" }}</p>
               </div>
 
               <div class="flex flex-col gap-0.5">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+                <p class="text-xs font-medium uppercase tracking-wide text-ink-subtle">
                   Phone Number
                 </p>
-                <p class="text-gray-800">{{ customer.number_phone || "-" }}</p>
+                <p class="text-ink-strong">{{ customer.number_phone || "-" }}</p>
               </div>
 
               <div class="flex flex-col gap-0.5">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-400">
+                <p class="text-xs font-medium uppercase tracking-wide text-ink-subtle">
                   Role
                 </p>
-                <p class="text-gray-800">{{ customer.role?.name || "Customer" }}</p>
+                <p class="text-ink-strong">{{ customer.role?.name || "Customer" }}</p>
               </div>
             </div>
 
             <div
-              class="mt-5 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600"
+              class="mt-5 rounded-lg border border-strong bg-elevated p-3 text-xs text-ink-secondary"
             >
               Data akun customer bersifat read-only. Untuk mengubah nama, username, email, atau nomor telepon, gunakan menu
               <Link
                 v-if="can('users.update') && !customer.deleted_at"
                 :href="`/dashboard/users/edit/${customer.username}`"
-                class="font-semibold text-gray-900 underline"
+                class="font-semibold text-ink underline"
               >
                 Users
               </Link>
-              <span v-else class="font-semibold text-gray-900">Users</span>.
+              <span v-else class="font-semibold text-ink">Users</span>.
             </div>
           </section>
 
@@ -197,14 +197,14 @@
           <div class="flex flex-col gap-6 lg:col-span-2">
             <!-- Shipping addresses -->
             <section
-              class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-6"
+              class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-6"
             >
               <div
-                class="flex flex-col gap-3 pb-4 border-b border-gray-100 md:flex-row md:items-center md:justify-between"
+                class="flex flex-col gap-3 pb-4 border-b border-subtle md:flex-row md:items-center md:justify-between"
               >
                 <div class="flex items-center gap-2">
-                  <Icon icon="lucide:map-pin" class="h-5 w-5 text-gray-700" />
-                  <h2 class="text-base font-semibold text-gray-950">
+                  <Icon icon="lucide:map-pin" class="h-5 w-5 text-ink-label" />
+                  <h2 class="text-base font-semibold text-heading">
                     Shipping Addresses ({{ addresses.length }})
                   </h2>
                 </div>
@@ -224,16 +224,16 @@
               <!-- Inline address form (admin only) -->
               <form
                 v-if="canManageAddresses && isAddressFormOpen"
-                class="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4 flex flex-col gap-4"
+                class="mt-4 rounded-xl border border-strong bg-elevated p-4 flex flex-col gap-4"
                 @submit.prevent="submitAddressForm"
               >
                 <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-semibold text-gray-900">
+                  <h3 class="text-sm font-semibold text-ink">
                     {{ editingAddressId ? "Edit Address" : "Add New Address" }}
                   </h3>
                   <button
                     type="button"
-                    class="rounded-lg p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 cursor-pointer"
+                    class="rounded-lg p-1 text-ink-subtle hover:bg-hover hover:text-ink-label cursor-pointer"
                     aria-label="Close address form"
                     @click="closeAddressForm"
                   >
@@ -244,7 +244,7 @@
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <!-- Label -->
                   <div class="flex flex-col gap-1">
-                    <label class="text-xs font-medium text-gray-700">
+                    <label class="text-xs font-medium text-ink-label">
                       Label
                     </label>
                     <input
@@ -252,17 +252,17 @@
                       v-model="addressForm.label"
                       type="text"
                       placeholder="home / office"
-                      class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
-                      :class="{ 'border-red-500': addressForm.errors.label }"
+                      class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
+                      :class="{ 'border-danger': addressForm.errors.label }"
                     />
-                    <p v-if="addressForm.errors.label" class="text-xs text-red-500">
+                    <p v-if="addressForm.errors.label" class="text-xs text-danger">
                       {{ addressForm.errors.label }}
                     </p>
                   </div>
 
                   <!-- Zip code -->
                   <div class="flex flex-col gap-1">
-                    <label class="text-xs font-medium text-gray-700">
+                    <label class="text-xs font-medium text-ink-label">
                       Zip Code
                     </label>
                     <input
@@ -271,17 +271,17 @@
                       type="text"
                       required
                       placeholder="10220"
-                      class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
-                      :class="{ 'border-red-500': addressForm.errors.zip_code }"
+                      class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
+                      :class="{ 'border-danger': addressForm.errors.zip_code }"
                     />
-                    <p v-if="addressForm.errors.zip_code" class="text-xs text-red-500">
+                    <p v-if="addressForm.errors.zip_code" class="text-xs text-danger">
                       {{ addressForm.errors.zip_code }}
                     </p>
                   </div>
 
                   <!-- Address -->
                   <div class="flex flex-col gap-1 md:col-span-2">
-                    <label class="text-xs font-medium text-gray-700">
+                    <label class="text-xs font-medium text-ink-label">
                       Full Address
                     </label>
                     <textarea
@@ -290,17 +290,17 @@
                       rows="2"
                       required
                       placeholder="Jalan, nomor rumah, RT/RW..."
-                      class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
-                      :class="{ 'border-red-500': addressForm.errors.address }"
+                      class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
+                      :class="{ 'border-danger': addressForm.errors.address }"
                     ></textarea>
-                    <p v-if="addressForm.errors.address" class="text-xs text-red-500">
+                    <p v-if="addressForm.errors.address" class="text-xs text-danger">
                       {{ addressForm.errors.address }}
                     </p>
                   </div>
 
                   <!-- Province -->
                   <div class="flex flex-col gap-1">
-                    <label class="text-xs font-medium text-gray-700">
+                    <label class="text-xs font-medium text-ink-label">
                       Province ID
                     </label>
                     <input
@@ -309,17 +309,17 @@
                       type="text"
                       required
                       placeholder="Contoh: 31 / DKI Jakarta"
-                      class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
-                      :class="{ 'border-red-500': addressForm.errors.province_id }"
+                      class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
+                      :class="{ 'border-danger': addressForm.errors.province_id }"
                     />
-                    <p v-if="addressForm.errors.province_id" class="text-xs text-red-500">
+                    <p v-if="addressForm.errors.province_id" class="text-xs text-danger">
                       {{ addressForm.errors.province_id }}
                     </p>
                   </div>
 
                   <!-- City -->
                   <div class="flex flex-col gap-1">
-                    <label class="text-xs font-medium text-gray-700">
+                    <label class="text-xs font-medium text-ink-label">
                       City ID
                     </label>
                     <input
@@ -328,17 +328,17 @@
                       type="text"
                       required
                       placeholder="Contoh: 3171 / Jakarta Pusat"
-                      class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
-                      :class="{ 'border-red-500': addressForm.errors.city_id }"
+                      class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
+                      :class="{ 'border-danger': addressForm.errors.city_id }"
                     />
-                    <p v-if="addressForm.errors.city_id" class="text-xs text-red-500">
+                    <p v-if="addressForm.errors.city_id" class="text-xs text-danger">
                       {{ addressForm.errors.city_id }}
                     </p>
                   </div>
 
                   <!-- Subdistrict -->
                   <div class="flex flex-col gap-1 md:col-span-2">
-                    <label class="text-xs font-medium text-gray-700">
+                    <label class="text-xs font-medium text-ink-label">
                       Subdistrict ID
                     </label>
                     <input
@@ -347,21 +347,21 @@
                       type="text"
                       required
                       placeholder="Contoh: 317101 / Tanah Abang"
-                      class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
-                      :class="{ 'border-red-500': addressForm.errors.subdistrict_id }"
+                      class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
+                      :class="{ 'border-danger': addressForm.errors.subdistrict_id }"
                     />
-                    <p v-if="addressForm.errors.subdistrict_id" class="text-xs text-red-500">
+                    <p v-if="addressForm.errors.subdistrict_id" class="text-xs text-danger">
                       {{ addressForm.errors.subdistrict_id }}
                     </p>
                   </div>
                 </div>
 
                 <!-- Primary toggle -->
-                <label class="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer w-fit">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-ink-label cursor-pointer w-fit">
                   <input
                     v-model="addressForm.is_primary"
                     type="checkbox"
-                    class="h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900 cursor-pointer"
+                    class="h-4 w-4 rounded border-input accent-primary focus:ring-focus cursor-pointer"
                   />
                   <span>Jadikan alamat utama (Primary)</span>
                 </label>
@@ -397,13 +397,13 @@
                   class="rounded-lg border p-4 flex flex-col justify-between gap-3"
                   :class="
                     addressItem.is_primary
-                      ? 'border-gray-900 bg-gray-50'
-                      : 'border-gray-200 bg-white'
+                      ? 'border-primary bg-elevated'
+                      : 'border-strong bg-surface'
                   "
                 >
                   <div class="space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs font-semibold uppercase tracking-wide text-gray-600">
+                      <span class="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
                         {{ addressItem.label || "Saved Address" }}
                       </span>
                       <Badge
@@ -412,13 +412,13 @@
                         variant="emerald"
                       />
                     </div>
-                    <p class="text-sm text-gray-900 leading-relaxed">
+                    <p class="text-sm text-ink leading-relaxed">
                       {{ addressItem.address }}
                     </p>
-                    <p class="text-xs text-gray-500">
+                    <p class="text-xs text-ink-muted">
                       Kode Pos: {{ addressItem.zip_code }}
                     </p>
-                    <p class="text-xs text-gray-400">
+                    <p class="text-xs text-ink-subtle">
                       Prov: {{ addressItem.province_id }} · Kota: {{ addressItem.city_id }} · Kec: {{ addressItem.subdistrict_id }}
                     </p>
                   </div>
@@ -426,26 +426,26 @@
                   <!-- Admin address actions -->
                   <div
                     v-if="canManageAddresses"
-                    class="pt-3 border-t border-gray-200 flex flex-wrap items-center justify-end gap-2"
+                    class="pt-3 border-t border-subtle flex flex-wrap items-center justify-end gap-2"
                   >
                     <button
                       v-if="!addressItem.is_primary"
                       type="button"
-                      class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                      class="rounded-lg border border-strong bg-surface px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer"
                       @click="setPrimaryAddress(addressItem)"
                     >
                       Set Primary
                     </button>
                     <button
                       type="button"
-                      class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                      class="rounded-lg border border-strong bg-surface px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer"
                       @click="openEditAddressForm(addressItem)"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
-                      class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100 transition-colors cursor-pointer"
+                      class="rounded-lg border border-danger-border bg-danger-surface px-4 py-2 text-sm font-medium text-danger hover:bg-danger-solid hover:text-danger-ink transition-colors cursor-pointer"
                       @click="confirmDeleteAddress(addressItem)"
                     >
                       Delete
@@ -456,7 +456,7 @@
 
               <div
                 v-else
-                class="mt-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-xs text-gray-500 md:text-sm"
+                class="mt-4 rounded-lg border border-dashed border-strong bg-elevated p-6 text-center text-xs text-ink-muted md:text-sm"
               >
                 Belum ada alamat pengiriman tersimpan untuk customer ini.
               </div>
@@ -464,21 +464,21 @@
 
             <!-- Checkout history -->
             <section
-              class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs md:p-6"
+              class="rounded-xl border border-strong bg-surface p-4 shadow-xs md:p-6"
             >
-              <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+              <div class="flex items-center justify-between pb-4 border-b border-subtle">
                 <div class="flex items-center gap-2">
-                  <Icon icon="lucide:shopping-bag" class="h-5 w-5 text-gray-700" />
-                  <h2 class="text-base font-semibold text-gray-950">
+                  <Icon icon="lucide:shopping-bag" class="h-5 w-5 text-ink-label" />
+                  <h2 class="text-base font-semibold text-heading">
                     Checkout History ({{ checkouts.length }})
                   </h2>
                 </div>
-                <span class="text-xs text-gray-500">
+                <span class="text-xs text-ink-muted">
                   20 transaksi terbaru
                 </span>
               </div>
 
-              <div v-if="checkouts.length > 0" class="divide-y divide-gray-100">
+              <div v-if="checkouts.length > 0" class="divide-y divide-subtle">
                 <div
                   v-for="order in checkouts"
                   :key="order.id_checkout"
@@ -488,26 +488,28 @@
                     <div class="flex flex-wrap items-center gap-2">
                       <Link
                         :href="`/dashboard/checkouts/detail/${order.id_checkout}`"
-                        class="font-mono text-sm font-semibold text-gray-950 hover:text-gray-600 transition-colors"
+                        class="font-mono text-sm font-semibold text-heading hover:text-ink-secondary transition-colors"
                       >
                         #{{ order.checkout_code }}
                       </Link>
-                      <Badge
-                        :label="formatLabel(order.status)"
-                        :variant="statusBadgeVariant(order.status)"
-                      />
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                        :class="statusBadgeClass(order.status)"
+                      >
+                        {{ formatLabel(order.status) }}
+                      </span>
                       <Badge
                         :label="formatLabel(order.payment_status)"
                         :variant="paymentBadgeVariant(order.payment_status)"
                       />
                     </div>
-                    <p class="text-xs text-gray-500">
+                    <p class="text-xs text-ink-muted">
                       {{ formatDateTime(order.created_at) }} · {{ order.items_count ?? 0 }} item · {{ formatLabel(order.source) }}
                     </p>
                   </div>
 
                   <div class="flex items-center justify-end gap-3">
-                    <p class="text-sm font-bold text-gray-950">
+                    <p class="text-sm font-bold text-heading">
                       {{
                         formatCurrency(
                           isAdmin ? order.total_price : order.store_subtotal,
@@ -516,7 +518,7 @@
                     </p>
                     <Link
                       :href="`/dashboard/checkouts/detail/${order.id_checkout}`"
-                      class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-strong bg-surface px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors"
                     >
                       <span>Detail</span>
                       <Icon icon="lucide:chevron-right" class="h-4 w-4" />
@@ -527,7 +529,7 @@
 
               <div
                 v-else
-                class="mt-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-xs text-gray-500 md:text-sm"
+                class="mt-4 rounded-lg border border-dashed border-strong bg-elevated p-6 text-center text-xs text-ink-muted md:text-sm"
               >
                 Customer ini belum memiliki riwayat transaksi checkout.
               </div>
@@ -667,8 +669,13 @@ async function confirmDeleteAddress(addressItem) {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, hapus",
     cancelButtonText: "Batal",
   });
@@ -689,8 +696,13 @@ async function confirmResetPassword() {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#111827",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, reset",
     cancelButtonText: "Batal",
   });
@@ -707,8 +719,13 @@ async function confirmDelete() {
     icon: "warning",
     showCancelButton: true,
     reverseButtons: true,
-    confirmButtonColor: "#dc2626",
-    cancelButtonColor: "#9ca3af",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
     confirmButtonText: "Ya, hapus",
     cancelButtonText: "Batal",
   });
@@ -739,11 +756,20 @@ function formatDateTime(rawDate) {
   }).format(dateObj);
 }
 
-function statusBadgeVariant(status) {
-  if (status === "delivered" || status === "shipped") return "emerald";
-  if (status === "processing") return "amber";
-  if (status === "canceled") return "rose";
-  return "blue";
+function statusBadgeClass(status) {
+  if (status === "shipped") {
+    return "border-info-border bg-info-surface text-info";
+  }
+  if (status === "delivered") {
+    return "border-success-border bg-success-surface text-success";
+  }
+  if (status === "processing") {
+    return "border-warning-border bg-warning-surface text-warning";
+  }
+  if (status === "canceled") {
+    return "border-cancelled-border bg-cancelled-surface text-cancelled";
+  }
+  return "border-strong bg-elevated text-ink-label";
 }
 
 function paymentBadgeVariant(paymentStatus) {

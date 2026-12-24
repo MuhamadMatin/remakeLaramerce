@@ -1,32 +1,32 @@
 <template>
   <!-- Layout -->
   <DashboardLayout
-    class="min-h-screen bg-slate-50 text-gray-900 flex flex-col font-sans"
+    class="min-h-screen bg-dashboard text-ink flex flex-col font-sans"
   >
     <!-- Content wrapper -->
     <div class="flex flex-1 relative">
       <!-- Main -->
       <main class="flex-1 w-full min-w-0 p-4 md:p-6 lg:p-8 flex flex-col gap-6">
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-xs text-gray-500 md:text-sm">
+        <nav class="flex items-center gap-2 text-xs text-ink-muted md:text-sm">
           <Link
             href="/dashboard/customers"
-            class="hover:text-gray-900 transition-colors"
+            class="hover:text-ink transition-colors"
           >
             Customers
           </Link>
-          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-gray-400" />
-          <p class="text-gray-700 font-medium">Create</p>
+          <Icon icon="lucide:chevron-right" class="w-3.5 h-3.5 text-ink-subtle" />
+          <p class="text-ink-label font-medium">Create</p>
         </nav>
 
         <!-- Header -->
         <div class="flex flex-col gap-1">
           <h1
-            class="text-2xl font-bold tracking-tight text-gray-950 md:text-3xl"
+            class="text-2xl font-bold tracking-tight text-heading md:text-3xl"
           >
             Create Customer
           </h1>
-          <p class="text-xs text-gray-500 md:text-sm">
+          <p class="text-xs text-ink-muted md:text-sm">
             Tambahkan akun pelanggan baru. Setelah dibuat, data akun bersifat read-only pada halaman Customer dan alamat dapat dikelola di halaman Detail.
           </p>
         </div>
@@ -34,12 +34,12 @@
         <!-- Form -->
         <form @submit.prevent="submit(false)">
           <div
-            class="bg-white rounded-md border border-gray-200 shadow-xs p-4 flex flex-col gap-6 md:p-6 lg:p-8"
+            class="bg-surface rounded-md border border-strong shadow-xs p-4 flex flex-col gap-6 md:p-6 lg:p-8"
           >
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
               <!-- Name -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800"> Name </label>
+                <label class="text-sm font-medium text-ink-strong"> Name </label>
                 <div class="relative">
                   <input
                     name="name"
@@ -47,18 +47,18 @@
                     type="text"
                     required
                     placeholder="Nama lengkap customer"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.name }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.name }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.name">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.name">
                   {{ form.errors.name }}
                 </p>
               </div>
 
               <!-- Username -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-ink-strong">
                   Username
                 </label>
                 <div class="relative">
@@ -68,12 +68,12 @@
                     type="text"
                     required
                     placeholder="username_customer"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.username }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.username }"
                   />
                 </div>
                 <p
-                  class="mt-1 text-xs text-red-500"
+                  class="mt-1 text-xs text-danger"
                   v-if="form.errors.username"
                 >
                   {{ form.errors.username }}
@@ -82,7 +82,7 @@
 
               <!-- Email -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800"> Email </label>
+                <label class="text-sm font-medium text-ink-strong"> Email </label>
                 <div class="relative">
                   <input
                     name="email"
@@ -90,18 +90,18 @@
                     type="email"
                     required
                     placeholder="customer@example.com"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.email }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.email }"
                   />
                 </div>
-                <p class="mt-1 text-xs text-red-500" v-if="form.errors.email">
+                <p class="mt-1 text-xs text-danger" v-if="form.errors.email">
                   {{ form.errors.email }}
                 </p>
               </div>
 
               <!-- Phone -->
               <div class="flex flex-col gap-1.5">
-                <label class="text-sm font-medium text-gray-800">
+                <label class="text-sm font-medium text-ink-strong">
                   Phone number
                 </label>
                 <div class="relative">
@@ -110,12 +110,12 @@
                     v-model="form.number_phone"
                     type="text"
                     placeholder="08xxxxxxxxxx"
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
-                    :class="{ 'border-red-500': form.errors.number_phone }"
+                    class="w-full rounded-lg border border-input bg-input px-3.5 py-2 text-sm text-ink placeholder-subtle focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus transition-all"
+                    :class="{ 'border-danger': form.errors.number_phone }"
                   />
                 </div>
                 <p
-                  class="mt-1 text-xs text-red-500"
+                  class="mt-1 text-xs text-danger"
                   v-if="form.errors.number_phone"
                 >
                   {{ form.errors.number_phone }}
@@ -124,9 +124,9 @@
 
               <!-- Role info -->
               <div class="flex flex-col gap-1.5 md:col-span-2">
-                <label class="text-sm font-medium text-gray-800"> Role </label>
+                <label class="text-sm font-medium text-ink-strong"> Role </label>
                 <div
-                  class="rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2 text-sm text-gray-600"
+                  class="rounded-lg border border-strong bg-elevated px-3.5 py-2 text-sm text-ink-secondary"
                 >
                   Customer (otomatis ditetapkan &amp; memakai password default sistem)
                 </div>

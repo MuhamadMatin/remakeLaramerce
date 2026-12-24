@@ -27,11 +27,13 @@ const props = defineProps({
 
 // Variant map
 const variants = {
-  blue: 'bg-gray-100 text-gray-900 border-gray-200',
-  emerald: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-  rose: 'bg-rose-50 text-rose-600 border-rose-200',
-  amber: 'bg-amber-50 text-amber-600 border-amber-200',
-  default: 'bg-gray-50 text-gray-600 border-gray-200',
+  blue: 'bg-elevated text-ink border-strong',
+  info: 'bg-info-surface text-info border-info-border',
+  sky: 'bg-info-surface text-info border-info-border',
+  emerald: 'bg-success-surface text-success border-success-border',
+  rose: 'bg-cancelled-surface text-cancelled border-cancelled-border',
+  amber: 'bg-warning-surface text-warning border-warning-border',
+  default: 'bg-hover text-ink-secondary border-strong',
 }
 
 // Icon map

@@ -1,13 +1,13 @@
 <template>
   <!-- Group by -->
   <div
-    class="flex items-center rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm text-gray-600 shadow-xs"
+    class="flex items-center rounded-lg border border-strong bg-surface px-3.5 py-2 text-sm text-ink-secondary shadow-xs"
   >
-    <span class="font-medium text-gray-500">Group by</span>
+    <span class="font-medium text-ink-muted">Group by</span>
     <div class="relative flex items-center">
       <select
         :value="modelValue"
-        class="cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-6 text-sm font-medium text-gray-700 focus:outline-none focus:ring-0"
+        class="cursor-pointer appearance-none border-0 bg-transparent py-0 pl-1.5 pr-6 text-sm font-medium text-ink-label focus:outline-none focus:ring-0"
         @change="handleChange"
       >
         <option value="">-</option>
@@ -21,7 +21,7 @@
       </select>
       <Icon
         icon="lucide:chevron-down"
-        class="pointer-events-none absolute right-0 h-4 w-4 text-gray-400"
+        class="pointer-events-none absolute right-0 h-4 w-4 text-ink-subtle"
       />
     </div>
   </div>

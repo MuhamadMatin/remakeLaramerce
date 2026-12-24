@@ -3,13 +3,13 @@
   <div class="relative flex-1 min-w-0 md:w-56 md:flex-initial lg:w-64">
     <Icon
       icon="lucide:search"
-      class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+      class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
     />
     <input
       :value="localValue"
       type="text"
       :placeholder="placeholder"
-      class="w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3.5 py-2 text-sm text-gray-800 placeholder-gray-400 shadow-xs transition focus:border-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-700"
+      class="w-full rounded-lg border border-input bg-input pl-9 pr-3.5 py-2 text-sm text-ink-strong placeholder-subtle shadow-xs transition focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
       @input="handleInput"
     />
   </div>
