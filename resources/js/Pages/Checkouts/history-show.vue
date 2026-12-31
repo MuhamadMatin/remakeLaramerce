@@ -37,20 +37,16 @@
                 #{{ checkout.checkout_code }}
               </h1>
               <span
-                class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium"
                 :class="statusBadgeClass(checkout.status)"
               >
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :class="statusDotClass(checkout.status)"
-                />
                 <span>{{ formatLabel(checkout.status) }}</span>
               </span>
             </div>
-            <p class="text-xs text-ink-muted md:text-sm">
-              Placed on {{ formatDateTime(checkout.created_at) }} · Payment:
-              {{ formatLabel(checkout.payment_status) }}
-            </p>
+            <div class="flex flex-col gap-0.5 text-xs text-ink-muted md:text-sm">
+              <span>Placed on {{ formatDateTime(checkout.created_at) }}</span>
+              <span>Payment: {{ formatLabel(checkout.payment_status) }}</span>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -171,19 +167,19 @@
                       >
                         {{ item.product_name }}
                       </p>
-                      <p class="text-xs text-ink-muted">
+                      <div class="flex flex-col gap-0.5 text-xs text-ink-muted">
                         <span v-if="item.variant_name">{{
                           item.variant_name
                         }}</span>
-                        <span v-if="item.color"> · {{ item.color }}</span>
-                        <span v-if="item.size"> · {{ item.size }}</span>
-                      </p>
-                      <p class="text-xs text-ink-subtle">
+                        <span v-if="item.color">{{ item.color }}</span>
+                        <span v-if="item.size">{{ item.size }}</span>
+                      </div>
+                      <div class="flex flex-col gap-0.5 text-xs text-ink-subtle">
                         <span>Qty: {{ item.qty }}</span>
-                        <span v-if="item.store?.name">
-                          · {{ item.store.name }}</span
-                        >
-                      </p>
+                        <span v-if="item.store?.name">{{
+                          item.store.name
+                        }}</span>
+                      </div>
                     </div>
                   </div>
 
@@ -291,12 +287,12 @@
                 <p class="mt-1 text-ink-label leading-relaxed">
                   {{ checkout.shipping_address }}
                 </p>
-                <p class="mt-1 text-xs text-ink-muted">
-                  <span v-if="checkout.shipping_label"
-                    >{{ checkout.shipping_label }} ·
-                  </span>
-                  ZIP: {{ checkout.shipping_zip_code || "-" }}
-                </p>
+                <div class="mt-1 flex flex-col gap-0.5 text-xs text-ink-muted">
+                  <span v-if="checkout.shipping_label">{{
+                    checkout.shipping_label
+                  }}</span>
+                  <span>ZIP: {{ checkout.shipping_zip_code || "-" }}</span>
+                </div>
               </div>
 
               <div
@@ -326,7 +322,9 @@
               </h2>
 
               <div class="flex flex-col gap-2 text-sm">
-                <div class="flex items-center justify-between text-ink-secondary">
+                <div
+                  class="flex items-center justify-between text-ink-secondary"
+                >
                   <span>Subtotal</span>
                   <span class="font-medium text-heading">
                     {{ formatCurrency(checkout.subtotal) }}
@@ -353,7 +351,9 @@
                   </span>
                 </div>
 
-                <div class="flex items-center justify-between text-ink-secondary">
+                <div
+                  class="flex items-center justify-between text-ink-secondary"
+                >
                   <span>Shipping</span>
                   <span class="font-medium text-heading">
                     {{
@@ -367,7 +367,7 @@
                 <div
                   class="mt-2 pt-3 border-t border-strong flex items-center justify-between"
                 >
-                  <span class="font-bold text-heading">Total</span>
+                  <p class="font-bold text-heading">Total</p>
                   <span class="text-lg font-bold text-heading">
                     {{ formatCurrency(checkout.total_price) }}
                   </span>
@@ -523,13 +523,5 @@ function statusBadgeClass(status) {
   if (status === "canceled")
     return "bg-cancelled-surface text-cancelled border-cancelled-border";
   return "bg-elevated text-ink-label border-strong";
-}
-
-function statusDotClass(status) {
-  if (status === "delivered") return "bg-success-solid";
-  if (status === "shipped") return "bg-info-solid";
-  if (status === "processing") return "bg-warning-solid";
-  if (status === "canceled") return "bg-cancelled-solid";
-  return "bg-ink-label";
 }
 </script>

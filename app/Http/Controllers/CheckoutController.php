@@ -489,7 +489,9 @@ class CheckoutController extends Controller
       return $checkout;
     });
 
-    return redirect()->route('checkout.history.index')->with('success', "Checkout {$checkout->checkout_code} berhasil dibuat!");
+    return redirect()
+      ->route('checkout.history.index')
+      ->with('checkout_success', "Checkout {$checkout->checkout_code} created successfully!");
   }
 
   /**

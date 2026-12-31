@@ -729,7 +729,25 @@ function submitVoucher() {
   });
 }
 
-function removeAppliedVoucher(voucher: any) {
+async function removeAppliedVoucher(voucher: any) {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Remove Voucher?",
+    text: `Remove voucher ${voucher.code} from this checkout?`,
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, remove",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   localVoucherError.value = "";
   handleRemoveVoucher(voucher);
 }
