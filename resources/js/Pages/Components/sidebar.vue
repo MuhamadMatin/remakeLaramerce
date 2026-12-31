@@ -182,9 +182,10 @@ import { usePermission } from "../../usePermission.js";
 const isSidebarOpen = ref(false);
 const prefix = "/dashboard";
 const openGroups = reactive({
-  products: true,
+  catalog: true,
+  transactions: true,
   users: true,
-  settings: true,
+  system: true,
 });
 
 // User & permissions
@@ -221,21 +222,15 @@ const visibleNavigationGroups = computed(() => {
       ],
     },
     {
-      key: "products",
-      title: "Products",
+      key: "catalog",
+      title: "Catalog",
       collapsible: true,
       items: [
         {
           label: "Products",
           href: `${prefix}/products`,
-          icon: "lucide:zap",
+          icon: "lucide:package",
           visible: can("products.view"),
-        },
-        {
-          label: "Customers",
-          href: `${prefix}/customers`,
-          icon: "lucide:users",
-          visible: can("users.view"),
         },
         {
           label: "Brands",
@@ -249,6 +244,13 @@ const visibleNavigationGroups = computed(() => {
           icon: "lucide:folder",
           visible: canAny(["categories.manage", "categories.view"]),
         },
+      ],
+    },
+    {
+      key: "transactions",
+      title: "Transactions",
+      collapsible: true,
+      items: [
         {
           label: "Checkouts",
           href: `${prefix}/checkouts`,
@@ -269,10 +271,29 @@ const visibleNavigationGroups = computed(() => {
           visible: can("users.view"),
         },
         {
+          label: "Customers",
+          href: `${prefix}/customers`,
+          icon: "lucide:user-round",
+          visible: can("customers.view"),
+        },
+        {
           label: "Staff",
           href: `${prefix}/staff`,
           icon: "lucide:user-cog",
           visible: can("staff.view"),
+        },
+      ],
+    },
+    {
+      key: "system",
+      title: "Access & System",
+      collapsible: true,
+      items: [
+        {
+          label: "Stores",
+          href: `${prefix}/stores`,
+          icon: "lucide:store",
+          visible: canAny(["stores.create", "stores.update"]),
         },
         {
           label: "Roles",
@@ -287,20 +308,7 @@ const visibleNavigationGroups = computed(() => {
           visible: can("permissions.view"),
         },
         {
-          label: "Store",
-          href: `${prefix}/stores`,
-          icon: "lucide:store",
-          visible: canAny(["stores.create", "stores.update"]),
-        },
-      ],
-    },
-    {
-      key: "settings",
-      title: "Settings",
-      collapsible: true,
-      items: [
-        {
-          label: "Setting",
+          label: "Settings",
           href: `${prefix}/settings`,
           icon: "lucide:settings",
           visible: can("settings.view"),
