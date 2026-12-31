@@ -208,6 +208,7 @@
 import { ref, computed } from "vue";
 import { Link, useForm } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
+import Swal from "sweetalert2";
 import DashboardLayout from "../../Layouts/Dashboard/dashboard.vue";
 import Button from "../../Components/button.vue";
 
@@ -250,8 +251,29 @@ function selectModule(moduleItems: Array<{ id_permission: string }>) {
   form.permissions = Array.from(existing);
 }
 
-function clearModule(moduleItems: Array<{ id_permission: string }>) {
+async function clearModule(moduleItems: Array<{ id_permission: string }>) {
   const removeSet = new Set(moduleItems.map((item) => item.id_permission));
+  const hasSelected = form.permissions.some((item) => removeSet.has(item));
+  if (!hasSelected) return;
+
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Clear Module Permissions?",
+    text: "Clear all selected permissions in this module?",
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, clear",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   form.permissions = form.permissions.filter((item) => !removeSet.has(item));
 }
 

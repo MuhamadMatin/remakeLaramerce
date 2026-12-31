@@ -255,6 +255,7 @@
 import { ref, watch } from "vue";
 import { Link, useForm } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
+import Swal from "sweetalert2";
 import DashboardLayout from "../../Layouts/Dashboard/dashboard.vue";
 import Button from "../../Components/button.vue";
 import Badge from "../../Components/badge.vue";
@@ -388,7 +389,25 @@ function handleLogoChange(event: Event) {
   }
 }
 
-function removeLogo() {
+async function removeLogo() {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Remove Store Logo?",
+    text: "Remove the current store logo? This change will be applied when you save.",
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, remove",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   if (isObjectPreview.value && previewUrl.value) {
     URL.revokeObjectURL(previewUrl.value);
   }

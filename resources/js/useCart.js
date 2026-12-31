@@ -51,6 +51,28 @@ const getXsrfToken = () => {
   return match ? decodeURIComponent(match[1]) : "";
 };
 
+// Toast
+export function showCartToast(icon, title) {
+  Swal.fire({
+    toast: true,
+    position: "top",
+    icon,
+    title,
+    timer: 2000,
+    timerProgressBar: true,
+    showConfirmButton: false,
+  });
+}
+
+// Error parser
+function extractFirstError(errors, fallback) {
+  if (!errors) return fallback;
+  if (typeof errors === "string") return errors;
+  const firstValue = Object.values(errors)[0];
+  if (Array.isArray(firstValue)) return String(firstValue[0] || fallback);
+  return String(firstValue || fallback);
+}
+
 export function useCart() {
   const page = usePage();
 
@@ -186,12 +208,7 @@ export function useCart() {
   const addToCart = (product, variant = null, qty = 1) => {
     const targetVariant = variant || product.variants?.[0];
     if (!targetVariant) {
-      Swal.fire({
-        icon: "warning",
-        title: "Product variant not available",
-        timer: 1500,
-        showConfirmButton: false,
-      });
+      showCartToast("warning", "Product variant is not available.");
       return;
     }
 
@@ -232,6 +249,7 @@ export function useCart() {
       }
 
       saveLocalCart();
+      showCartToast("success", "Product added to cart!");
     } else {
       router.post(
         "/cart/add",
@@ -242,6 +260,12 @@ export function useCart() {
         {
           preserveScroll: true,
           preserveState: true,
+          onSuccess: () => {
+            showCartToast("success", "Product added to cart!");
+          },
+          onError: (errors) => {
+            showCartToast("error", extractFirstError(errors, "Failed to add product to cart."));
+          },
         }
       );
     }
@@ -261,6 +285,7 @@ export function useCart() {
         target.qty = newQty;
         target.quantity = newQty;
         saveLocalCart();
+        showCartToast("success", "Cart updated!");
       }
     } else {
       router.put(
@@ -272,6 +297,12 @@ export function useCart() {
         {
           preserveScroll: true,
           preserveState: true,
+          onSuccess: () => {
+            showCartToast("success", "Cart updated!");
+          },
+          onError: (errors) => {
+            showCartToast("error", extractFirstError(errors, "Failed to update cart."));
+          },
         }
       );
     }
@@ -302,6 +333,9 @@ export function useCart() {
         {
           preserveScroll: true,
           preserveState: true,
+          onError: (errors) => {
+            showCartToast("error", extractFirstError(errors, "Failed to update selection."));
+          },
         }
       );
     }
@@ -326,6 +360,9 @@ export function useCart() {
           {
             preserveScroll: true,
             preserveState: true,
+            onError: (errors) => {
+              showCartToast("error", extractFirstError(errors, "Failed to update selection."));
+            },
           }
         );
       });
@@ -345,11 +382,18 @@ export function useCart() {
         saveLocalVouchers();
       }
       saveLocalCart();
+      showCartToast("success", "Item removed from cart!");
     } else {
       router.delete("/cart/remove", {
         data: { id_cart_item: item.idCartItem ?? item.id_cart_item },
         preserveScroll: true,
         preserveState: true,
+        onSuccess: () => {
+          showCartToast("success", "Item removed from cart!");
+        },
+        onError: (errors) => {
+          showCartToast("error", extractFirstError(errors, "Failed to remove item from cart."));
+        },
       });
     }
   };
@@ -361,10 +405,17 @@ export function useCart() {
       localVouchers.value = [];
       saveLocalCart();
       saveLocalVouchers();
+      showCartToast("success", "Cart cleared!");
     } else {
       router.delete("/cart/clear", {
         preserveScroll: true,
         preserveState: true,
+        onSuccess: () => {
+          showCartToast("success", "Cart cleared!");
+        },
+        onError: (errors) => {
+          showCartToast("error", extractFirstError(errors, "Failed to clear cart."));
+        },
       });
     }
   };
@@ -375,13 +426,19 @@ export function useCart() {
       const normalizedCode = code && String(code).trim() !== "" ? String(code).trim() : null;
       const result = await applyGuestCart(normalizedCode);
       if (result.ok) {
+        if (normalizedCode) {
+          showCartToast("success", "Voucher applied!");
+        }
         callbacks.onSuccess?.(result.data);
       } else {
+        showCartToast("error", result.error || "Failed to apply voucher.");
         callbacks.onError?.(result.error);
       }
       callbacks.onFinish?.();
       return;
     }
+
+    const { onSuccess, onError, ...restCallbacks } = callbacks;
 
     router.post(
       "/cart/vouchers/apply",
@@ -389,7 +446,15 @@ export function useCart() {
       {
         preserveScroll: true,
         preserveState: true,
-        ...callbacks,
+        ...restCallbacks,
+        onSuccess: (page) => {
+          showCartToast("success", "Voucher applied!");
+          onSuccess?.(page);
+        },
+        onError: (errors) => {
+          showCartToast("error", extractFirstError(errors, "Failed to apply voucher."));
+          onError?.(errors);
+        },
       }
     );
   };
@@ -408,8 +473,10 @@ export function useCart() {
 
       const result = await applyGuestCart(null);
       if (result.ok) {
+        showCartToast("success", "Voucher removed!");
         callbacks.onSuccess?.(result.data);
       } else {
+        showCartToast("error", result.error || "Failed to remove voucher.");
         callbacks.onError?.(result.error);
       }
       callbacks.onFinish?.();
@@ -418,12 +485,21 @@ export function useCart() {
 
     const voucherId =
       typeof voucherRef === "object" ? voucherRef?.id_voucher : voucherRef;
+    const { onSuccess, onError, ...restCallbacks } = callbacks;
 
     router.delete("/cart/vouchers/remove", {
       data: { voucher_id: voucherId },
       preserveScroll: true,
       preserveState: true,
-      ...callbacks,
+      ...restCallbacks,
+      onSuccess: (page) => {
+        showCartToast("success", "Voucher removed!");
+        onSuccess?.(page);
+      },
+      onError: (errors) => {
+        showCartToast("error", extractFirstError(errors, "Failed to remove voucher."));
+        onError?.(errors);
+      },
     });
   };
 

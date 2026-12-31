@@ -258,6 +258,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import Swal from "sweetalert2";
 import { Link, useForm } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
 import DashboardLayout from "../../Layouts/Dashboard/dashboard.vue";
@@ -374,7 +375,7 @@ function handleLogoChange(event: Event) {
   }
 }
 
-function clearLogo() {
+function resetLogoState() {
   if (previewUrl.value) {
     URL.revokeObjectURL(previewUrl.value);
   }
@@ -385,6 +386,28 @@ function clearLogo() {
   }
 }
 
+async function clearLogo() {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Remove Logo?",
+    text: "Remove the selected store logo?",
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, remove",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
+  resetLogoState();
+}
+
 // Submit
 function submit(createAnother: boolean) {
   form.create_another = createAnother;
@@ -393,7 +416,7 @@ function submit(createAnother: boolean) {
     onSuccess: () => {
       if (createAnother) {
         form.reset();
-        clearLogo();
+        resetLogoState();
       }
     },
   });
