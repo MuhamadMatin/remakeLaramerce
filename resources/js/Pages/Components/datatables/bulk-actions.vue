@@ -18,7 +18,7 @@
       <button
         v-if="deletable"
         type="button"
-        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-danger transition hover:bg-danger-surface cursor-pointer"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-surface active:bg-danger-solid active:text-danger-ink cursor-pointer"
         @click="handleBulkDelete"
       >
         <Icon icon="lucide:trash-2" class="h-4 w-4" />
@@ -28,7 +28,7 @@
       <button
         v-if="canHardDelete"
         type="button"
-        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger transition hover:bg-hard-danger-surface cursor-pointer"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger transition-colors hover:bg-hard-danger-surface active:bg-hard-danger-solid active:text-danger-ink cursor-pointer"
         @click="handleBulkHardDelete"
       >
         <Icon icon="lucide:shield-x" class="h-4 w-4" />
@@ -38,7 +38,7 @@
       <button
         v-if="hasBulkResetPassword"
         type="button"
-        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-warning transition hover:bg-warning-surface cursor-pointer"
+        class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-warning transition-colors hover:bg-warning-surface active:bg-warning-solid active:text-warning-ink cursor-pointer"
         @click="handleBulkResetPassword"
       >
         <Icon icon="lucide:key-round" class="h-4 w-4" />

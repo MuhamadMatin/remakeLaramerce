@@ -232,87 +232,80 @@
 
           <!-- Desktop actions -->
           <template #row-actions="{ row }">
-            <Button
+            <Link
               :href="`/dashboard/checkouts/detail/${row.id_checkout}`"
-              variant="third"
-              size="md"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-success whitespace-nowrap transition-colors hover:bg-success-surface active:bg-success-solid active:text-success-ink"
+              title="View Details"
             >
-              View Details
-            </Button>
-            <Button
+              <Icon icon="lucide:eye" class="h-4 w-4 shrink-0" />
+              <span>View Details</span>
+            </Link>
+            <Link
               v-if="can('checkouts.update') && !row.deleted_at"
               :href="`/dashboard/checkouts/edit/${row.id_checkout}`"
-              variant="second"
-              size="md"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-info whitespace-nowrap transition-colors hover:bg-info-surface active:bg-info-solid active:text-info-ink"
+              title="Edit"
             >
-              Edit
-            </Button>
-            <Button
+              <Icon icon="lucide:pencil" class="h-4 w-4 shrink-0" />
+              <span>Edit</span>
+            </Link>
+            <button
               v-if="is_admin && !row.deleted_at"
               type="button"
-              variant="third"
-              size="md"
-              icon="lucide:trash-2"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger whitespace-nowrap transition-colors hover:bg-danger-surface active:bg-danger-solid active:text-danger-ink cursor-pointer"
+              title="Delete"
               @click="confirmDelete(row)"
             >
-              Delete
-            </Button>
-            <Button
+              <Icon icon="lucide:trash-2" class="h-4 w-4 shrink-0" />
+              <span>Delete</span>
+            </button>
+            <button
               v-if="is_admin && row.deleted_at"
               type="button"
-              variant="third"
-              size="md"
-              icon="lucide:x-circle"
-              class="border-hard-danger-border text-hard-danger hover:bg-hard-danger-surface"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface active:bg-hard-danger-solid active:text-danger-ink cursor-pointer"
+              title="Hard Delete (Permanen)"
               @click="confirmHardDelete(row)"
             >
-              Hard Delete
-            </Button>
+              <Icon icon="lucide:shield-x" class="h-4 w-4 shrink-0" />
+              <span>Hard Delete</span>
+            </button>
           </template>
 
           <!-- Mobile actions -->
           <template #row-actions-mobile="{ row }">
-            <div class="flex flex-col gap-1.5">
-              <Button
-                :href="`/dashboard/checkouts/detail/${row.id_checkout}`"
-                variant="third"
-                size="sm"
-                class="w-full"
-              >
-                View Details
-              </Button>
-              <Button
-                v-if="can('checkouts.update') && !row.deleted_at"
-                :href="`/dashboard/checkouts/edit/${row.id_checkout}`"
-                variant="second"
-                size="sm"
-                class="w-full"
-              >
-                Edit
-              </Button>
-              <Button
-                v-if="is_admin && !row.deleted_at"
-                type="button"
-                variant="third"
-                size="sm"
-                icon="lucide:trash-2"
-                class="w-full"
-                @click="confirmDelete(row)"
-              >
-                Delete
-              </Button>
-              <Button
-                v-if="is_admin && row.deleted_at"
-                type="button"
-                variant="third"
-                size="sm"
-                icon="lucide:x-circle"
-                class="w-full border-hard-danger-border text-hard-danger hover:bg-hard-danger-surface"
-                @click="confirmHardDelete(row)"
-              >
-                Hard Delete
-              </Button>
-            </div>
+            <Link
+              :href="`/dashboard/checkouts/detail/${row.id_checkout}`"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-success whitespace-nowrap transition-colors hover:bg-success-surface active:bg-success-solid active:text-success-ink cursor-pointer"
+            >
+              <Icon icon="lucide:eye" class="h-4 w-4 shrink-0" />
+              <span>View Details</span>
+            </Link>
+            <Link
+              v-if="can('checkouts.update') && !row.deleted_at"
+              :href="`/dashboard/checkouts/edit/${row.id_checkout}`"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-info whitespace-nowrap transition-colors hover:bg-info-surface active:bg-info-solid active:text-info-ink cursor-pointer"
+            >
+              <Icon icon="lucide:pencil" class="h-4 w-4 shrink-0" />
+              <span>Edit</span>
+            </Link>
+            <button
+              v-if="is_admin && !row.deleted_at"
+              type="button"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-danger whitespace-nowrap transition-colors hover:bg-danger-surface active:bg-danger-solid active:text-danger-ink cursor-pointer"
+              @click="confirmDelete(row)"
+            >
+              <Icon icon="lucide:trash-2" class="h-4 w-4 shrink-0" />
+              <span>Delete</span>
+            </button>
+            <button
+              v-if="is_admin && row.deleted_at"
+              type="button"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface active:bg-hard-danger-solid active:text-danger-ink cursor-pointer"
+              @click="confirmHardDelete(row)"
+            >
+              <Icon icon="lucide:shield-x" class="h-4 w-4 shrink-0" />
+              <span>Hard Delete</span>
+            </button>
           </template>
 
           <!-- Product items sub-row -->
@@ -325,65 +318,62 @@
                 <div
                   v-for="item in row.items"
                   :key="item.id_checkout_item"
-                  class="flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between"
+                  class="flex items-start gap-3 py-3 min-w-0 md:gap-4"
                 >
-                  <div class="flex items-start gap-3 min-w-0 md:items-center md:gap-4">
+                  <div
+                    class="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-subtle bg-elevated md:h-20 md:w-20"
+                  >
+                    <img
+                      v-if="!failedItemImages[item.id_checkout_item] && resolveImageUrl(item.image_path)"
+                      :src="resolveImageUrl(item.image_path)"
+                      :alt="item.product_name"
+                      class="h-full w-full object-cover"
+                      loading="lazy"
+                      @error="markItemImageFailed(item.id_checkout_item)"
+                    />
                     <div
-                      class="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-subtle bg-elevated md:h-20 md:w-20"
+                      v-else
+                      class="flex h-full w-full items-center justify-center text-ink-subtle"
                     >
-                      <img
-                        v-if="!failedItemImages[item.id_checkout_item] && resolveImageUrl(item.image_path)"
-                        :src="resolveImageUrl(item.image_path)"
-                        :alt="item.product_name"
-                        class="h-full w-full object-cover"
-                        loading="lazy"
-                        @error="markItemImageFailed(item.id_checkout_item)"
-                      />
-                      <div
-                        v-else
-                        class="flex h-full w-full items-center justify-center text-ink-subtle"
-                      >
-                        <Icon icon="lucide:image-off" class="h-5 w-5" />
-                      </div>
-                    </div>
-
-                    <div class="flex flex-col gap-1 min-w-0">
-                      <p class="text-sm font-semibold text-heading truncate">
-                        {{ item.product_name }}
-                      </p>
-                      <div class="flex flex-col gap-0.5 text-xs text-ink-muted">
-                        <span v-if="item.color">Color: {{ item.color }}</span>
-                        <span v-if="item.size">Size: {{ item.size }}</span>
-                        <span v-if="!item.color && !item.size && item.variant_name">
-                          {{ item.variant_name }}
-                        </span>
-                        <span>Qty: {{ item.qty }}</span>
-                        <span
-                          v-if="is_admin && item.store?.name"
-                          class="text-ink-subtle"
-                        >
-                          Store: {{ item.store.name }}
-                        </span>
-                      </div>
+                      <Icon icon="lucide:image-off" class="h-5 w-5" />
                     </div>
                   </div>
 
-                  <div class="flex items-center gap-2 shrink-0 md:justify-end">
-                    <span
-                      v-if="item.discount_unit > 0 && item.price_unit > 0"
-                      class="rounded bg-danger-solid px-1.5 py-0.5 text-xs font-semibold text-danger-ink"
-                    >
-                      -{{ Math.round((item.discount_unit / item.price_unit) * 100) }}%
-                    </span>
-                    <span
-                      v-if="item.discount_unit > 0"
-                      class="text-xs text-ink-subtle line-through"
-                    >
-                      {{ formatCurrency(item.price_unit * item.qty) }}
-                    </span>
-                    <span class="text-sm font-semibold text-heading">
-                      {{ formatCurrency(item.subtotal) }}
-                    </span>
+                  <div class="flex flex-col gap-1 min-w-0">
+                    <p class="text-sm font-semibold text-heading truncate">
+                      {{ item.product_name }}
+                    </p>
+                    <div class="flex flex-col gap-0.5 text-xs text-ink-muted">
+                      <span v-if="item.color">Color: {{ item.color }}</span>
+                      <span v-if="item.size">Size: {{ item.size }}</span>
+                      <span v-if="!item.color && !item.size && item.variant_name">
+                        {{ item.variant_name }}
+                      </span>
+                      <span>Qty: {{ item.qty }}</span>
+                      <span
+                        v-if="is_admin && item.store?.name"
+                        class="text-ink-subtle"
+                      >
+                        Store: {{ item.store.name }}
+                      </span>
+                    </div>
+                    <div class="mt-1 flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-semibold text-heading">
+                        {{ formatCurrency(item.subtotal) }}
+                      </span>
+                      <span
+                        v-if="item.discount_unit > 0"
+                        class="text-xs text-ink-subtle line-through"
+                      >
+                        {{ formatCurrency(item.price_unit * item.qty) }}
+                      </span>
+                      <span
+                        v-if="item.discount_unit > 0 && item.price_unit > 0"
+                        class="rounded bg-danger-solid px-1.5 py-0.5 text-xs font-semibold text-danger-ink"
+                      >
+                        -{{ Math.round((item.discount_unit / item.price_unit) * 100) }}%
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>

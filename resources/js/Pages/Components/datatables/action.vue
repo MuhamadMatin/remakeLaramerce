@@ -31,7 +31,7 @@
             <Link
               v-if="editResolved.url"
               :href="editResolved.url"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-success whitespace-nowrap transition-colors hover:bg-success-surface cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-info whitespace-nowrap transition-colors hover:bg-info-surface active:bg-info-solid active:text-info-ink cursor-pointer"
               @click="handleEditClick"
             >
               <Icon icon="lucide:pencil" class="h-4 w-4" />
@@ -40,7 +40,7 @@
             <button
               v-if="resetPasswordResolved.url"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-warning whitespace-nowrap transition-colors hover:bg-warning-surface cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-warning whitespace-nowrap transition-colors hover:bg-warning-surface active:bg-warning-solid active:text-warning-ink cursor-pointer"
               @click="handleResetPassword"
             >
               <Icon icon="lucide:key-round" class="h-4 w-4" />
@@ -49,7 +49,7 @@
             <button
               v-if="deleteResolved.url"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-danger whitespace-nowrap transition-colors hover:bg-danger-surface cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-danger whitespace-nowrap transition-colors hover:bg-danger-surface active:bg-danger-solid active:text-danger-ink cursor-pointer"
               @click="handleDelete"
             >
               <Icon icon="lucide:trash-2" class="h-4 w-4" />
@@ -58,7 +58,7 @@
             <button
               v-if="canHardDelete"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface active:bg-hard-danger-solid active:text-danger-ink cursor-pointer"
               @click="handleHardDelete"
             >
               <Icon icon="lucide:shield-x" class="h-4 w-4" />
@@ -75,7 +75,7 @@
         <Link
           v-if="editResolved.url"
           :href="editResolved.url"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-secondary whitespace-nowrap transition hover:bg-elevated hover:text-ink"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-info whitespace-nowrap transition-colors hover:bg-info-surface active:bg-info-solid active:text-info-ink"
           title="Edit"
           @click="handleEditClick"
         >
@@ -85,7 +85,7 @@
         <button
           v-if="resetPasswordResolved.url"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-warning whitespace-nowrap transition hover:bg-warning-surface cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-warning whitespace-nowrap transition-colors hover:bg-warning-surface active:bg-warning-solid active:text-warning-ink cursor-pointer"
           title="Reset Password"
           @click="handleResetPassword"
         >
@@ -95,7 +95,7 @@
         <button
           v-if="deleteResolved.url"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger whitespace-nowrap transition hover:bg-danger-surface cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger whitespace-nowrap transition-colors hover:bg-danger-surface active:bg-danger-solid active:text-danger-ink cursor-pointer"
           title="Delete"
           @click="handleDelete"
         >
@@ -105,7 +105,7 @@
         <button
           v-if="canHardDelete"
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-hard-danger whitespace-nowrap transition hover:bg-hard-danger-surface cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface active:bg-hard-danger-solid active:text-danger-ink cursor-pointer"
           title="Hard Delete (Permanen)"
           @click="handleHardDelete"
         >
