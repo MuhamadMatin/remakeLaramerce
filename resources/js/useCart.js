@@ -73,6 +73,62 @@ function extractFirstError(errors, fallback) {
   return String(firstValue || fallback);
 }
 
+// Redirect origin
+function resolveCurrentRedirectPayload() {
+  if (typeof window === "undefined") {
+    return { redirect_to: "cart" };
+  }
+
+  const normalizedPath = window.location.pathname.replace(/\/+$/, "") || "/";
+
+  if (normalizedPath === "/") {
+    return { redirect_to: "index" };
+  }
+
+  if (normalizedPath === "/products") {
+    return {
+      redirect_to: "products.index",
+      redirect_query: Object.fromEntries(new URLSearchParams(window.location.search)),
+    };
+  }
+
+  if (normalizedPath.startsWith("/products/")) {
+    const productSlug = decodeURIComponent(normalizedPath.slice("/products/".length));
+    if (productSlug && !productSlug.includes("/")) {
+      return {
+        redirect_to: "products.show",
+        product_slug: productSlug,
+      };
+    }
+  }
+
+  if (normalizedPath === "/checkout") {
+    const sourceParam = new URLSearchParams(window.location.search).get("source");
+    return {
+      redirect_to: "checkout.index",
+      ...(sourceParam ? { source: sourceParam } : {}),
+    };
+  }
+
+  if (normalizedPath === "/checkout/history") {
+    return { redirect_to: "checkout.history.index" };
+  }
+
+  if (normalizedPath.startsWith("/checkout/history/")) {
+    const checkoutId = decodeURIComponent(
+      normalizedPath.slice("/checkout/history/".length),
+    );
+    if (checkoutId && !checkoutId.includes("/")) {
+      return {
+        redirect_to: "checkout.history.show",
+        checkout_id: checkoutId,
+      };
+    }
+  }
+
+  return { redirect_to: "cart" };
+}
+
 export function useCart() {
   const page = usePage();
 
@@ -188,6 +244,7 @@ export function useCart() {
       {
         items,
         voucher_codes: localVouchers.value,
+        ...resolveCurrentRedirectPayload(),
       },
       {
         preserveScroll: true,
@@ -256,6 +313,7 @@ export function useCart() {
         {
           product_variant_id: targetVariant.id_product_variant,
           qty,
+          ...resolveCurrentRedirectPayload(),
         },
         {
           preserveScroll: true,
@@ -442,7 +500,10 @@ export function useCart() {
 
     router.post(
       "/cart/vouchers/apply",
-      { code },
+      {
+        code,
+        ...resolveCurrentRedirectPayload(),
+      },
       {
         preserveScroll: true,
         preserveState: true,
@@ -488,7 +549,10 @@ export function useCart() {
     const { onSuccess, onError, ...restCallbacks } = callbacks;
 
     router.delete("/cart/vouchers/remove", {
-      data: { voucher_id: voucherId },
+      data: {
+        voucher_id: voucherId,
+        ...resolveCurrentRedirectPayload(),
+      },
       preserveScroll: true,
       preserveState: true,
       ...restCallbacks,

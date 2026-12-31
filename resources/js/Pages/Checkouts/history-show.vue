@@ -435,7 +435,7 @@ async function confirmDelivery() {
   isBusy.value = true;
   router.put(
     `/checkout/history/${props.checkout.id_checkout}/confirm-delivery`,
-    {},
+    { redirect_to: "show" },
     {
       preserveScroll: true,
       onFinish: () => {
@@ -468,7 +468,7 @@ async function confirmCancel() {
   isBusy.value = true;
   router.put(
     `/checkout/history/${props.checkout.id_checkout}/cancel`,
-    {},
+    { redirect_to: "show" },
     {
       preserveScroll: true,
       onFinish: () => {
@@ -482,7 +482,7 @@ function handleBuyAgain() {
   isBusy.value = true;
   router.post(
     `/checkout/history/${props.checkout.id_checkout}/buy-again`,
-    {},
+    { redirect_to: "show" },
     {
       preserveScroll: true,
       onFinish: () => {
