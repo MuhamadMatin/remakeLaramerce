@@ -137,12 +137,10 @@
                   #{{ checkoutItem.checkout_code }}
                 </span>
                 <span>Placed on {{ formatDate(checkoutItem.created_at) }}</span>
-                <span class="hidden text-ink-subtle md:inline">|</span>
                 <span>
                   Shipping:
                   <span class="font-medium text-heading">{{ formatLabel(checkoutItem.shipping_method) }}</span>
                 </span>
-                <span class="hidden text-ink-subtle md:inline">|</span>
                 <span>
                   Payment:
                   <span class="font-medium text-heading">{{ formatLabel(checkoutItem.payment_status) }}</span>
@@ -150,10 +148,9 @@
               </div>
 
               <span
-                class="w-fit inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                class="w-fit inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium"
                 :class="statusBadgeClass(checkoutItem.status)"
               >
-                <span class="h-1.5 w-1.5 rounded-full" :class="statusDotClass(checkoutItem.status)" />
                 <span>{{ formatLabel(checkoutItem.status) }}</span>
               </span>
             </div>
@@ -186,12 +183,12 @@
                     <h2 class="text-sm font-semibold text-heading truncate md:text-base">
                       {{ item.product_name }}
                     </h2>
-                    <p class="text-xs text-ink-muted md:text-sm">
-                      <span v-if="item.color">Color: {{ item.color }} · </span>
-                      <span v-if="item.size">Size: {{ item.size }} · </span>
-                      <span v-if="!item.color && !item.size && item.variant_name">{{ item.variant_name }} · </span>
+                    <div class="flex flex-col gap-0.5 text-xs text-ink-muted md:text-sm">
+                      <span v-if="item.color">Color: {{ item.color }}</span>
+                      <span v-if="item.size">Size: {{ item.size }}</span>
+                      <span v-if="!item.color && !item.size && item.variant_name">{{ item.variant_name }}</span>
                       <span>Qty: {{ item.qty }}</span>
-                    </p>
+                    </div>
                   </div>
                 </div>
 
@@ -319,7 +316,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from "vue";
+import { ref, reactive, computed, onMounted, watch } from "vue";
 import { Link, router, usePage } from "@inertiajs/vue3";
 import { Icon } from "@iconify/vue";
 import Swal from "sweetalert2";
@@ -347,6 +344,37 @@ const props = defineProps({
 const page = usePage();
 const flashSuccess = computed(() => page.props.flash?.success ?? "");
 const flashError = computed(() => page.props.flash?.error ?? "");
+let lastCheckoutSuccess = "";
+
+// Checkout popup
+function showCheckoutSuccessPopup(message) {
+  if (!message || message === lastCheckoutSuccess) {
+    return;
+  }
+  lastCheckoutSuccess = message;
+  Swal.fire({
+    icon: "success",
+    title: "Checkout Successful",
+    text: String(message),
+    confirmButtonText: "OK",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
+    },
+  });
+}
+
+onMounted(() => {
+  showCheckoutSuccessPopup(page.props.flash?.checkout_success);
+});
+
+watch(
+  () => page.props.flash?.checkout_success,
+  (message) => {
+    showCheckoutSuccessPopup(message);
+  },
+);
 
 // Status pills
 const statusPills = [
@@ -526,13 +554,5 @@ function statusBadgeClass(status) {
   if (status === "processing") return "bg-warning-surface text-warning border-warning-border";
   if (status === "canceled") return "bg-cancelled-surface text-cancelled border-cancelled-border";
   return "bg-elevated text-ink-label border-strong";
-}
-
-function statusDotClass(status) {
-  if (status === "delivered") return "bg-success-solid";
-  if (status === "shipped") return "bg-info-solid";
-  if (status === "processing") return "bg-warning-solid";
-  if (status === "canceled") return "bg-cancelled-solid";
-  return "bg-ink-label";
 }
 </script>

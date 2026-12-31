@@ -319,13 +319,13 @@ class HistoryCheckoutController extends Controller
     if ($summary['skipped_count'] > 0) {
       return redirect()->route('cart')->with(
         'success',
-        "{$summary['added_count']} item ditambahkan ke keranjang ({$summary['skipped_count']} item dilewati karena tidak tersedia atau stok habis)."
+        "{$summary['added_count']} item(s) added to cart ({$summary['skipped_count']} skipped because unavailable or out of stock)."
       );
     }
 
     return redirect()->route('cart')->with(
       'success',
-      "{$summary['added_count']} item berhasil ditambahkan kembali ke keranjang."
+      "{$summary['added_count']} item(s) added back to cart."
     );
   }
 

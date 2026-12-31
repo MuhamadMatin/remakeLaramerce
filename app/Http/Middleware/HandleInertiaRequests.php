@@ -79,8 +79,9 @@ class HandleInertiaRequests extends Middleware
       'search'     => $request->search,
       'cart_count' => $cart_count,
       'flash'      => [
-        'success' => $request->session()->get('success'),
-        'error'   => $request->session()->get('error'),
+        'success'          => $request->session()->get('success'),
+        'checkout_success' => $request->session()->get('checkout_success'),
+        'error'            => $request->session()->get('error'),
       ],
     ]);
   }

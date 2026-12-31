@@ -606,7 +606,7 @@ import Swal from "sweetalert2";
 import Navbar from "./Components/navbar.vue";
 import Footer from "./Components/footer.vue";
 import Breadcrumb from "./Components/breadcrumb.vue";
-import { useCart } from "../useCart.js";
+import { useCart, showCartToast } from "../useCart.js";
 import { formatCurrency, formatDiscountBadge } from "../formatCurrency.js";
 import { resolveImageUrl } from "../resolveImageUrl.js";
 
@@ -659,18 +659,7 @@ function showFlashSuccess(message: any) {
     return;
   }
   lastFlashSuccess = message;
-  Swal.fire({
-    icon: "success",
-    title: String(message).includes("Pesanan")
-      ? "Pesanan Berhasil"
-      : "Berhasil",
-    text: String(message),
-    buttonsStyling: false,
-    customClass: {
-      confirmButton:
-        "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary-hover transition-colors cursor-pointer",
-    },
-  });
+  showCartToast("success", String(message));
 }
 
 // Mount
@@ -877,7 +866,25 @@ function toggleSelectAll() {
   setAllSelected(displayItems.value, nextState);
 }
 
-function removeItem(item: any) {
+async function removeItem(item: any) {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Remove Item?",
+    text: `Remove ${item.name} from your cart?`,
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, remove",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   resetGuestCalculation();
   handleRemoveItem(item);
   if (!isAuthenticated.value && localCart.value.length === 0) {
@@ -885,7 +892,27 @@ function removeItem(item: any) {
   }
 }
 
-function clearCart() {
+async function clearCart() {
+  if (displayItems.value.length === 0) return;
+
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Clear Cart?",
+    text: "Remove all items and applied vouchers from your cart?",
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, clear",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   handleClearCart();
   if (!isAuthenticated.value) {
     guestCalculatedItems.value = [];
@@ -930,7 +957,25 @@ function submitVoucher() {
   applyVoucherByCode(voucherCode.value);
 }
 
-function removeAppliedVoucher(voucher: any) {
+async function removeAppliedVoucher(voucher: any) {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Remove Voucher?",
+    text: `Remove voucher ${voucher.code} from your cart?`,
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, remove",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   localVoucherError.value = "";
   handleRemoveVoucher(voucher, {
     onSuccess: (calculatedData: any) => {

@@ -165,7 +165,7 @@ class CartController extends Controller
       ]);
     }
 
-    return back()->with('success', 'Product added to cart!');
+    return back();
   }
 
   /**
@@ -220,7 +220,7 @@ class CartController extends Controller
     $cart_item->updated_by = $user->id_user;
     $cart_item->save();
 
-    return back()->with('success', 'Cart updated!');
+    return back();
   }
 
   /**
@@ -250,7 +250,7 @@ class CartController extends Controller
     $cart_item->save();
     $cart_item->delete();
 
-    return back()->with('success', 'Item removed from cart!');
+    return back();
   }
 
   /**
@@ -280,7 +280,7 @@ class CartController extends Controller
       ]);
     }
 
-    return back()->with('success', 'Cart cleared!');
+    return back();
   }
 
   /**
@@ -366,7 +366,7 @@ class CartController extends Controller
       }
     }
 
-    return back()->with('success', 'Cart synchronized successfully!');
+    return back();
   }
 
   /**
@@ -396,7 +396,7 @@ class CartController extends Controller
 
     $this->attach_voucher_to_cart($cart, $validation['voucher']->id_voucher, $user->id_user);
 
-    return back()->with('success', 'Voucher berhasil diterapkan!');
+    return back();
   }
 
   /**
@@ -430,7 +430,7 @@ class CartController extends Controller
       }
     }
 
-    return back()->with('success', 'Voucher dihapus dari keranjang!');
+    return back();
   }
 
   /**
