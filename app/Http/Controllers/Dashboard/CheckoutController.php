@@ -80,9 +80,58 @@ class CheckoutController extends Controller
   {
     Gate::authorize('viewAny', Checkout::class);
 
-    [$actor, $is_admin, $owned_store_ids] = $this->resolve_actor_scope();
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
 
-    $status_counts = $this->get_status_counts($actor, $is_admin, $owned_store_ids);
+    $is_admin        = $actor->hasRole('admin');
+    $owned_store_ids = $is_admin
+      ? []
+      : $actor->owners()->whereNotNull('store_id')->pluck('store_id')->unique()->values()->all();
+
+    $empty_counts = [
+      'all'        => 0,
+      'new'        => 0,
+      'processing' => 0,
+      'shipped'    => 0,
+      'delivered'  => 0,
+      'canceled'   => 0,
+    ];
+
+    if (! $is_admin && empty($owned_store_ids)) {
+      $status_counts = $empty_counts;
+    } else {
+      $cache_key = $is_admin
+        ? 'dashboard.checkouts.status_counts.admin'
+        : 'dashboard.checkouts.status_counts.owner.' . $actor->id_user;
+
+      $status_counts = Cache::remember($cache_key, 300, function () use ($is_admin, $owned_store_ids, $empty_counts) {
+        if ($is_admin) {
+          $rows = DB::table('checkouts')
+            ->select('status', DB::raw('COUNT(*) as total'))
+            ->whereNull('deleted_at')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        } else {
+          $rows = DB::table('checkouts')
+            ->select('checkouts.status', DB::raw('COUNT(DISTINCT checkouts.id_checkout) as total'))
+            ->join('checkout_items', 'checkout_items.checkout_id', '=', 'checkouts.id_checkout')
+            ->whereNull('checkouts.deleted_at')
+            ->whereNull('checkout_items.deleted_at')
+            ->whereIn('checkout_items.store_id', $owned_store_ids)
+            ->groupBy('checkouts.status')
+            ->pluck('total', 'status');
+        }
+
+        $counts = $empty_counts;
+        foreach (self::CHECKOUT_STATUSES as $status) {
+          $counts[$status] = (int) ($rows[$status] ?? 0);
+          $counts['all']  += $counts[$status];
+        }
+
+        return $counts;
+      });
+    }
 
     $query = Checkout::select([
       'id_checkout',
@@ -106,7 +155,15 @@ class CheckoutController extends Controller
       'deleted_by',
     ]);
 
-    $this->apply_store_scope($query, $is_admin, $owned_store_ids);
+    if (! $is_admin) {
+      $query->whereExists(function ($sub_query) use ($owned_store_ids) {
+        $sub_query->select(DB::raw(1))
+          ->from('checkout_items')
+          ->whereColumn('checkout_items.checkout_id', 'checkouts.id_checkout')
+          ->whereIn('checkout_items.store_id', $owned_store_ids)
+          ->whereNull('checkout_items.deleted_at');
+      });
+    }
 
     // Deleted records filter (audit permission required)
     if ($actor->hasPermission('records.view_deleted')) {
@@ -118,17 +175,21 @@ class CheckoutController extends Controller
     }
 
     // Status filter
-    $selected_status = $request->input('status', 'all');
-    if (! in_array($selected_status, self::CHECKOUT_STATUSES, true)) {
-      $selected_status = 'all';
-    }
-    if ($selected_status !== 'all') {
+    $selected_status = $request->filled('status') && in_array($request->status, self::CHECKOUT_STATUSES, true)
+      ? $request->status
+      : '';
+    if ($selected_status !== '') {
       $query->where('status', $selected_status);
     }
 
     // Payment status filter
     if ($request->filled('payment_status') && in_array($request->payment_status, self::PAYMENT_STATUSES, true)) {
       $query->where('payment_status', $request->payment_status);
+    }
+
+    // Shipping method filter
+    if ($request->filled('shipping_method') && array_key_exists($request->shipping_method, self::SHIPPING_COSTS)) {
+      $query->where('shipping_method', $request->shipping_method);
     }
 
     // Search filter using FULLTEXT and unique code prefix
@@ -155,29 +216,37 @@ class CheckoutController extends Controller
     }
 
     // Safe sorting
-    $sort_key = $request->input('sort', 'newest');
-    if ($sort_key === 'oldest') {
-      $query->orderBy('created_at', 'asc');
-    } elseif ($sort_key === 'highest') {
-      $query->orderBy('total_price', 'desc');
-    } elseif ($sort_key === 'lowest') {
-      $query->orderBy('total_price', 'asc');
+    $sort_key       = $request->sort ?? 'created_at';
+    $sort_direction = strtolower($request->direction ?? 'desc') === 'asc' ? 'asc' : 'desc';
+    $direct_sorts   = [
+      'checkout_code',
+      'recipient_name',
+      'shipping_method',
+      'payment_status',
+      'total_price',
+      'status',
+      'created_at',
+      'deleted_at',
+    ];
+
+    if (in_array($sort_key, $direct_sorts, true)) {
+      $query->orderBy($sort_key, $sort_direction);
     } else {
-      $sort_key = 'newest';
       $query->orderBy('created_at', 'desc');
     }
 
-    $per_page = max(1, min(50, (int) ($request->per_page ?? 10)));
+    $per_page = max(1, min(100, (int) ($request->per_page ?? 10)));
 
     // Use cached status counts when no heavy filter is active to avoid COUNT(*) over 450k rows
     $has_heavy_filter = $request->filled('search')
-      || $request->filled('payment_status')
+      || ($request->filled('payment_status') && in_array($request->payment_status, self::PAYMENT_STATUSES, true))
+      || ($request->filled('shipping_method') && array_key_exists($request->shipping_method, self::SHIPPING_COSTS))
       || $request->filled('date_from')
       || $request->filled('date_to')
-      || $request->filled('deleted_records');
+      || ($actor->hasPermission('records.view_deleted') && in_array($request->deleted_records, ['with', 'only'], true));
 
     if (! $has_heavy_filter) {
-      $total_rows   = $selected_status === 'all' ? $status_counts['all'] : ($status_counts[$selected_status] ?? 0);
+      $total_rows   = $selected_status === '' ? $status_counts['all'] : ($status_counts[$selected_status] ?? 0);
       $current_page = max(1, (int) $request->input('page', 1));
       $items        = $query->skip(($current_page - 1) * $per_page)->take($per_page)->get();
 
@@ -237,21 +306,27 @@ class CheckoutController extends Controller
 
     $default_filters = [
       'search'          => '',
-      'status'          => $selected_status,
-      'payment_status'  => '',
-      'sort'            => $sort_key,
-      'per_page'        => $per_page,
+      'sort'            => $request->sort ?? '',
+      'direction'       => $request->direction ?? '',
+      'per_page'        => $request->per_page ?? '',
       'date_from'       => '',
       'date_to'         => '',
       'deleted_records' => '',
+      'status'          => '',
+      'payment_status'  => '',
+      'shipping_method' => '',
     ];
 
+    $merged_filters           = array_merge($default_filters, $request->only(array_keys($default_filters)));
+    $merged_filters['status'] = $selected_status;
+
     return Inertia('Dashboard/Checkouts/index', [
-      'checkouts'        => $checkouts,
-      'status_counts'    => $status_counts,
-      'payment_statuses' => self::PAYMENT_STATUSES,
-      'is_admin'         => $is_admin,
-      'filters'          => array_merge($default_filters, $request->only(array_keys($default_filters))),
+      'checkouts'         => $checkouts,
+      'checkout_statuses' => self::CHECKOUT_STATUSES,
+      'payment_statuses'  => self::PAYMENT_STATUSES,
+      'shipping_methods'  => self::SHIPPING_METHODS,
+      'is_admin'          => $is_admin,
+      'filters'           => $merged_filters,
     ]);
   }
 
@@ -261,7 +336,10 @@ class CheckoutController extends Controller
   public function search_users(Request $request)
   {
     Gate::authorize('create', Checkout::class);
-    $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
 
     $keyword = trim($request->input('q', '') ?? '');
 
@@ -291,7 +369,10 @@ class CheckoutController extends Controller
   public function user_addresses(User $user)
   {
     Gate::authorize('create', Checkout::class);
-    $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
 
     $addresses = UserAddress::select([
       'id_user_address',
@@ -316,7 +397,15 @@ class CheckoutController extends Controller
   public function search_variants(Request $request)
   {
     Gate::authorize('create', Checkout::class);
-    [, $is_admin, $owned_store_ids] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
+
+    $is_admin        = $actor->hasRole('admin');
+    $owned_store_ids = $is_admin
+      ? []
+      : $actor->owners()->whereNotNull('store_id')->pluck('store_id')->unique()->values()->all();
 
     $keyword = trim($request->input('q', '') ?? '');
 
@@ -402,7 +491,12 @@ class CheckoutController extends Controller
   public function create()
   {
     Gate::authorize('create', Checkout::class);
-    [, $is_admin] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
+
+    $is_admin = $actor->hasRole('admin');
 
     $users = User::select(['id_user', 'name', 'username', 'email', 'number_phone'])
       ->orderBy('name', 'asc')
@@ -425,7 +519,15 @@ class CheckoutController extends Controller
   public function store(Request $request)
   {
     Gate::authorize('store', Checkout::class);
-    [$actor, $is_admin, $owned_store_ids] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
+
+    $is_admin        = $actor->hasRole('admin');
+    $owned_store_ids = $is_admin
+      ? []
+      : $actor->owners()->whereNotNull('store_id')->pluck('store_id')->unique()->values()->all();
 
     $allowed_create_statuses = array_values(array_filter(self::CHECKOUT_STATUSES, fn ($status) => $status !== 'canceled'));
 
@@ -606,7 +708,18 @@ class CheckoutController extends Controller
         return $created_checkout;
       });
 
-      $this->forget_status_count_cache($affected_store_ids);
+      Cache::forget('dashboard.checkouts.status_counts.admin');
+      $unique_store_ids = array_values(array_unique(array_filter($affected_store_ids)));
+      if (! empty($unique_store_ids)) {
+        $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+          ->pluck('user_id')
+          ->unique()
+          ->all();
+
+        foreach ($owner_user_ids as $owner_user_id) {
+          Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+        }
+      }
 
       return redirect()
         ->route('dashboard.checkouts.show', $checkout->id_checkout)
@@ -624,7 +737,15 @@ class CheckoutController extends Controller
   public function show(Checkout $checkout)
   {
     Gate::authorize('show', $checkout);
-    [, $is_admin, $owned_store_ids] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
+
+    $is_admin        = $actor->hasRole('admin');
+    $owned_store_ids = $is_admin
+      ? []
+      : $actor->owners()->whereNotNull('store_id')->pluck('store_id')->unique()->values()->all();
 
     $checkout->load([
       'user' => fn ($user_query) => $user_query->withTrashed()->select(['id_user', 'name', 'username', 'email', 'number_phone']),
@@ -642,7 +763,17 @@ class CheckoutController extends Controller
       $checkout->setRelation('checkout_vouchers', collect());
     }
 
-    $scoped_summary = $this->build_scoped_summary($checkout);
+    $scoped_items             = $checkout->items;
+    $subtotal_before_discount = round((float) $scoped_items->sum(fn ($item) => $item->price_unit * $item->qty), 2);
+    $discount_total           = round((float) $scoped_items->sum(fn ($item) => $item->discount_unit * $item->qty), 2);
+    $final_subtotal           = round((float) $scoped_items->sum('subtotal'), 2);
+    $scoped_summary           = [
+      'lines_count'              => $scoped_items->count(),
+      'qty_total'                => (int) $scoped_items->sum('qty'),
+      'subtotal_before_discount' => $subtotal_before_discount,
+      'discount_total'           => $discount_total,
+      'final_subtotal'           => $final_subtotal,
+    ];
 
     return Inertia('Dashboard/Checkouts/show', [
       'checkout'       => $checkout,
@@ -657,7 +788,15 @@ class CheckoutController extends Controller
   public function edit(Checkout $checkout)
   {
     Gate::authorize('edit', $checkout);
-    [, $is_admin, $owned_store_ids] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
+
+    $is_admin        = $actor->hasRole('admin');
+    $owned_store_ids = $is_admin
+      ? []
+      : $actor->owners()->whereNotNull('store_id')->pluck('store_id')->unique()->values()->all();
 
     $checkout->load([
       'user' => fn ($user_query) => $user_query->withTrashed()->select(['id_user', 'name', 'username', 'email', 'number_phone']),
@@ -669,7 +808,17 @@ class CheckoutController extends Controller
       },
     ]);
 
-    $scoped_summary = $this->build_scoped_summary($checkout);
+    $scoped_items             = $checkout->items;
+    $subtotal_before_discount = round((float) $scoped_items->sum(fn ($item) => $item->price_unit * $item->qty), 2);
+    $discount_total           = round((float) $scoped_items->sum(fn ($item) => $item->discount_unit * $item->qty), 2);
+    $final_subtotal           = round((float) $scoped_items->sum('subtotal'), 2);
+    $scoped_summary           = [
+      'lines_count'              => $scoped_items->count(),
+      'qty_total'                => (int) $scoped_items->sum('qty'),
+      'subtotal_before_discount' => $subtotal_before_discount,
+      'discount_total'           => $discount_total,
+      'final_subtotal'           => $final_subtotal,
+    ];
 
     return Inertia('Dashboard/Checkouts/edit', [
       'checkout'          => $checkout,
@@ -687,7 +836,12 @@ class CheckoutController extends Controller
   public function update(Request $request, Checkout $checkout)
   {
     Gate::authorize('update', $checkout);
-    [$actor, $is_admin] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
+
+    $is_admin = $actor->hasRole('admin');
 
     $rules = [
       'status'         => ['required', 'string', Rule::in(self::CHECKOUT_STATUSES)],
@@ -732,7 +886,21 @@ class CheckoutController extends Controller
         }
 
         if ($next_status === 'canceled' && $previous_status !== 'canceled') {
-          $this->restore_checkout_stock($locked_checkout, $actor->id_user);
+          foreach ($locked_checkout->items as $item) {
+            if (! $item->product_variant_id) {
+              continue;
+            }
+
+            $variant = ProductVariant::where('id_product_variant', $item->product_variant_id)
+              ->lockForUpdate()
+              ->first();
+
+            if ($variant) {
+              $variant->stock      = $variant->stock + $item->qty;
+              $variant->updated_by = $actor->id_user;
+              $variant->save();
+            }
+          }
         }
 
         $update_data = [
@@ -771,7 +939,18 @@ class CheckoutController extends Controller
         $locked_checkout->update($update_data);
       });
 
-      $this->forget_status_count_cache($affected_store_ids);
+      Cache::forget('dashboard.checkouts.status_counts.admin');
+      $unique_store_ids = array_values(array_unique(array_filter($affected_store_ids)));
+      if (! empty($unique_store_ids)) {
+        $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+          ->pluck('user_id')
+          ->unique()
+          ->all();
+
+        foreach ($owner_user_ids as $owner_user_id) {
+          Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+        }
+      }
 
       return redirect()->route('dashboard.checkouts.show', $checkout->id_checkout)->with('success', 'Data checkout berhasil diperbarui.');
     } catch (ValidationException $e) {
@@ -787,7 +966,10 @@ class CheckoutController extends Controller
   public function destroy(Checkout $checkout)
   {
     Gate::authorize('delete', $checkout);
-    [$actor] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
 
     try {
       $affected_store_ids = [];
@@ -801,7 +983,21 @@ class CheckoutController extends Controller
         $affected_store_ids = $locked_checkout->items->pluck('store_id')->filter()->unique()->values()->all();
 
         if ($locked_checkout->status !== 'canceled') {
-          $this->restore_checkout_stock($locked_checkout, $actor->id_user);
+          foreach ($locked_checkout->items as $item) {
+            if (! $item->product_variant_id) {
+              continue;
+            }
+
+            $variant = ProductVariant::where('id_product_variant', $item->product_variant_id)
+              ->lockForUpdate()
+              ->first();
+
+            if ($variant) {
+              $variant->stock      = $variant->stock + $item->qty;
+              $variant->updated_by = $actor->id_user;
+              $variant->save();
+            }
+          }
           $locked_checkout->status = 'canceled';
         }
 
@@ -811,7 +1007,18 @@ class CheckoutController extends Controller
         $locked_checkout->delete();
       });
 
-      $this->forget_status_count_cache($affected_store_ids);
+      Cache::forget('dashboard.checkouts.status_counts.admin');
+      $unique_store_ids = array_values(array_unique(array_filter($affected_store_ids)));
+      if (! empty($unique_store_ids)) {
+        $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+          ->pluck('user_id')
+          ->unique()
+          ->all();
+
+        foreach ($owner_user_ids as $owner_user_id) {
+          Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+        }
+      }
 
       return redirect()->route('dashboard.checkouts.index')->with('success', 'Checkout berhasil dibatalkan dan dihapus.');
     } catch (\Throwable $e) {
@@ -825,7 +1032,10 @@ class CheckoutController extends Controller
   public function bulk_destroy(Request $request)
   {
     Gate::authorize('deleteAny', Checkout::class);
-    [$actor] = $this->resolve_actor_scope();
+
+    /** @var User $actor */
+    $actor = Auth::user();
+    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
 
     $validator = Validator::make($request->all(), [
       'ids'   => 'required|array|min:1',
@@ -852,7 +1062,21 @@ class CheckoutController extends Controller
           );
 
           if ($locked_checkout->status !== 'canceled') {
-            $this->restore_checkout_stock($locked_checkout, $actor->id_user);
+            foreach ($locked_checkout->items as $item) {
+              if (! $item->product_variant_id) {
+                continue;
+              }
+
+              $variant = ProductVariant::where('id_product_variant', $item->product_variant_id)
+                ->lockForUpdate()
+                ->first();
+
+              if ($variant) {
+                $variant->stock      = $variant->stock + $item->qty;
+                $variant->updated_by = $actor->id_user;
+                $variant->save();
+              }
+            }
             $locked_checkout->status = 'canceled';
           }
 
@@ -863,7 +1087,18 @@ class CheckoutController extends Controller
         }
       });
 
-      $this->forget_status_count_cache($affected_store_ids);
+      Cache::forget('dashboard.checkouts.status_counts.admin');
+      $unique_store_ids = array_values(array_unique(array_filter($affected_store_ids)));
+      if (! empty($unique_store_ids)) {
+        $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+          ->pluck('user_id')
+          ->unique()
+          ->all();
+
+        foreach ($owner_user_ids as $owner_user_id) {
+          Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+        }
+      }
 
       return redirect()->route('dashboard.checkouts.index')->with('success', 'Checkout terpilih berhasil dihapus.');
     } catch (\Throwable $e) {
@@ -895,7 +1130,18 @@ class CheckoutController extends Controller
         $checkout->forceDelete();
       });
 
-      $this->forget_status_count_cache($affected_store_ids);
+      Cache::forget('dashboard.checkouts.status_counts.admin');
+      $unique_store_ids = array_values(array_unique(array_filter($affected_store_ids)));
+      if (! empty($unique_store_ids)) {
+        $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+          ->pluck('user_id')
+          ->unique()
+          ->all();
+
+        foreach ($owner_user_ids as $owner_user_id) {
+          Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+        }
+      }
 
       return redirect()->route('dashboard.checkouts.index')->with('success', 'Checkout berhasil dihapus permanen.');
     } catch (\Throwable $e) {
@@ -943,170 +1189,22 @@ class CheckoutController extends Controller
         }
       });
 
-      $this->forget_status_count_cache($affected_store_ids);
+      Cache::forget('dashboard.checkouts.status_counts.admin');
+      $unique_store_ids = array_values(array_unique(array_filter($affected_store_ids)));
+      if (! empty($unique_store_ids)) {
+        $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+          ->pluck('user_id')
+          ->unique()
+          ->all();
+
+        foreach ($owner_user_ids as $owner_user_id) {
+          Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+        }
+      }
 
       return redirect()->route('dashboard.checkouts.index')->with('success', 'Checkout terpilih berhasil dihapus permanen.');
     } catch (\Throwable $e) {
       return redirect()->route('dashboard.checkouts.index')->withErrors(['error' => 'Gagal menghapus permanen checkout terpilih.']);
     }
-  }
-
-  /**
-   * Authorize dashboard access (admin or owner only) and return role scope metadata.
-   *
-   * @return array{0: User, 1: bool, 2: array<int, string>}
-   */
-  private function resolve_actor_scope(): array
-  {
-    /** @var User $actor */
-    $actor = Auth::user();
-    abort_unless($actor && $actor->hasRole(['admin', 'owner']), 403, 'Role akun Anda tidak memiliki akses ke halaman ini.');
-
-    $is_admin        = $actor->hasRole('admin');
-    $owned_store_ids = $is_admin
-      ? []
-      : $actor->owners()->whereNotNull('store_id')->pluck('store_id')->unique()->values()->all();
-
-    return [$actor, $is_admin, $owned_store_ids];
-  }
-
-  /**
-   * Constrain checkout queries to checkouts containing items from the owner's store(s).
-   *
-   * @param array<int, string> $owned_store_ids
-   */
-  private function apply_store_scope($query, bool $is_admin, array $owned_store_ids): void
-  {
-    if ($is_admin) {
-      return;
-    }
-
-    $query->whereExists(function ($sub_query) use ($owned_store_ids) {
-      $sub_query->select(DB::raw(1))
-        ->from('checkout_items')
-        ->whereColumn('checkout_items.checkout_id', 'checkouts.id_checkout')
-        ->whereIn('checkout_items.store_id', $owned_store_ids)
-        ->whereNull('checkout_items.deleted_at');
-    });
-  }
-
-  /**
-   * Cache status counts for 5 minutes to avoid scanning 450k+ rows on every page load.
-   *
-   * @param array<int, string> $owned_store_ids
-   * @return array<string, int>
-   */
-  private function get_status_counts(User $actor, bool $is_admin, array $owned_store_ids): array
-  {
-    $empty_counts = [
-      'all'        => 0,
-      'new'        => 0,
-      'processing' => 0,
-      'shipped'    => 0,
-      'delivered'  => 0,
-      'canceled'   => 0,
-    ];
-
-    if (! $is_admin && empty($owned_store_ids)) {
-      return $empty_counts;
-    }
-
-    $cache_key = $is_admin
-      ? 'dashboard.checkouts.status_counts.admin'
-      : 'dashboard.checkouts.status_counts.owner.' . $actor->id_user;
-
-    return Cache::remember($cache_key, 300, function () use ($is_admin, $owned_store_ids, $empty_counts) {
-      if ($is_admin) {
-        $rows = DB::table('checkouts')
-          ->select('status', DB::raw('COUNT(*) as total'))
-          ->whereNull('deleted_at')
-          ->groupBy('status')
-          ->pluck('total', 'status');
-      } else {
-        $rows = DB::table('checkouts')
-          ->select('checkouts.status', DB::raw('COUNT(DISTINCT checkouts.id_checkout) as total'))
-          ->join('checkout_items', 'checkout_items.checkout_id', '=', 'checkouts.id_checkout')
-          ->whereNull('checkouts.deleted_at')
-          ->whereNull('checkout_items.deleted_at')
-          ->whereIn('checkout_items.store_id', $owned_store_ids)
-          ->groupBy('checkouts.status')
-          ->pluck('total', 'status');
-      }
-
-      $counts = $empty_counts;
-      foreach (self::CHECKOUT_STATUSES as $status) {
-        $counts[$status] = (int) ($rows[$status] ?? 0);
-        $counts['all']  += $counts[$status];
-      }
-
-      return $counts;
-    });
-  }
-
-  /**
-   * Invalidate cached status counts for admin and affected store owners.
-   *
-   * @param array<int, string> $store_ids
-   */
-  private function forget_status_count_cache(array $store_ids): void
-  {
-    Cache::forget('dashboard.checkouts.status_counts.admin');
-
-    $unique_store_ids = array_values(array_unique(array_filter($store_ids)));
-    if (empty($unique_store_ids)) {
-      return;
-    }
-
-    $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
-      ->pluck('user_id')
-      ->unique()
-      ->all();
-
-    foreach ($owner_user_ids as $owner_user_id) {
-      Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
-    }
-  }
-
-  /**
-   * Restore product variant stock when a checkout is canceled or soft deleted.
-   */
-  private function restore_checkout_stock(Checkout $locked_checkout, string $actor_id): void
-  {
-    foreach ($locked_checkout->items as $item) {
-      if (! $item->product_variant_id) {
-        continue;
-      }
-
-      $variant = ProductVariant::where('id_product_variant', $item->product_variant_id)
-        ->lockForUpdate()
-        ->first();
-
-      if ($variant) {
-        $variant->stock      = $variant->stock + $item->qty;
-        $variant->updated_by = $actor_id;
-        $variant->save();
-      }
-    }
-  }
-
-  /**
-   * Compute item summary metrics for the loaded (role-scoped) checkout items.
-   *
-   * @return array{lines_count: int, qty_total: int, subtotal_before_discount: float, discount_total: float, final_subtotal: float}
-   */
-  private function build_scoped_summary(Checkout $checkout): array
-  {
-    $items                    = $checkout->items;
-    $subtotal_before_discount = round((float) $items->sum(fn ($item) => $item->price_unit * $item->qty), 2);
-    $discount_total           = round((float) $items->sum(fn ($item) => $item->discount_unit * $item->qty), 2);
-    $final_subtotal           = round((float) $items->sum('subtotal'), 2);
-
-    return [
-      'lines_count'              => $items->count(),
-      'qty_total'                => (int) $items->sum('qty'),
-      'subtotal_before_discount' => $subtotal_before_discount,
-      'discount_total'           => $discount_total,
-      'final_subtotal'           => $final_subtotal,
-    ];
   }
 }

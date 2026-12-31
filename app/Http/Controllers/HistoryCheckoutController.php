@@ -21,8 +21,25 @@ class HistoryCheckoutController extends Controller
    */
   public function index(Request $request)
   {
-    $user_id       = Auth::id();
-    $status_counts = $this->get_user_status_counts($user_id);
+    $user_id = Auth::id();
+    $rows    = DB::table('checkouts')
+      ->select('status', DB::raw('COUNT(*) as total'))
+      ->whereNull('deleted_at')->where('user_id', $user_id)
+      ->groupBy('status')->pluck('total', 'status');
+
+    $status_counts = [
+      'all'        => 0,
+      'new'        => 0,
+      'processing' => 0,
+      'shipped'    => 0,
+      'delivered'  => 0,
+      'canceled'   => 0,
+    ];
+
+    foreach (self::CHECKOUT_STATUSES as $status) {
+      $status_counts[$status]  = (int) ($rows[$status] ?? 0);
+      $status_counts['all']   += $status_counts[$status];
+    }
 
     $query = Checkout::select([
       'id_checkout', 'checkout_code', 'user_id',
@@ -121,7 +138,7 @@ class HistoryCheckoutController extends Controller
   /**
    * Confirm delivery for a shipped checkout owned by the current user.
    */
-  public function confirm_delivery(Checkout $checkout)
+  public function confirm_delivery(Request $request, Checkout $checkout)
   {
     abort_unless($checkout->user_id === Auth::id(), 403, 'Anda tidak memiliki akses ke checkout ini.');
 
@@ -150,18 +167,43 @@ class HistoryCheckoutController extends Controller
     });
 
     if (! $result['ok']) {
-      return back()->with('error', $result['message']);
+      if ($request->input('redirect_to') === 'show') {
+        return redirect()
+          ->route('checkout.history.show', ['checkout' => $checkout->id_checkout])
+          ->with('error', $result['message']);
+      }
+
+      return redirect()
+        ->route('checkout.history.index')
+        ->with('error', $result['message']);
     }
 
-    $this->forget_status_count_cache($result['store_ids']);
+    Cache::forget('dashboard.checkouts.status_counts.admin');
+    $unique_store_ids = array_values(array_unique(array_filter($result['store_ids'])));
+    if (! empty($unique_store_ids)) {
+      $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+        ->pluck('user_id')->unique()->all();
 
-    return back()->with('success', "Checkout {$result['code']} berhasil dikonfirmasi telah diterima.");
+      foreach ($owner_user_ids as $owner_user_id) {
+        Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+      }
+    }
+
+    if ($request->input('redirect_to') === 'show') {
+      return redirect()
+        ->route('checkout.history.show', ['checkout' => $checkout->id_checkout])
+        ->with('success', "Checkout {$result['code']} berhasil dikonfirmasi telah diterima.");
+    }
+
+    return redirect()
+      ->route('checkout.history.index')
+      ->with('success', "Checkout {$result['code']} berhasil dikonfirmasi telah diterima.");
   }
 
   /**
    * Cancel a newly placed checkout owned by the current user and restore variant stock.
    */
-  public function cancel(Checkout $checkout)
+  public function cancel(Request $request, Checkout $checkout)
   {
     abort_unless($checkout->user_id === Auth::id(), 403, 'Anda tidak memiliki akses ke checkout ini.');
 
@@ -205,18 +247,43 @@ class HistoryCheckoutController extends Controller
     });
 
     if (! $result['ok']) {
-      return back()->with('error', $result['message']);
+      if ($request->input('redirect_to') === 'show') {
+        return redirect()
+          ->route('checkout.history.show', ['checkout' => $checkout->id_checkout])
+          ->with('error', $result['message']);
+      }
+
+      return redirect()
+        ->route('checkout.history.index')
+        ->with('error', $result['message']);
     }
 
-    $this->forget_status_count_cache($result['store_ids']);
+    Cache::forget('dashboard.checkouts.status_counts.admin');
+    $unique_store_ids = array_values(array_unique(array_filter($result['store_ids'])));
+    if (! empty($unique_store_ids)) {
+      $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
+        ->pluck('user_id')->unique()->all();
 
-    return back()->with('success', "Checkout {$result['code']} berhasil dibatalkan dan stok telah dikembalikan.");
+      foreach ($owner_user_ids as $owner_user_id) {
+        Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
+      }
+    }
+
+    if ($request->input('redirect_to') === 'show') {
+      return redirect()
+        ->route('checkout.history.show', ['checkout' => $checkout->id_checkout])
+        ->with('success', "Checkout {$result['code']} berhasil dibatalkan dan stok telah dikembalikan.");
+    }
+
+    return redirect()
+      ->route('checkout.history.index')
+      ->with('success', "Checkout {$result['code']} berhasil dibatalkan dan stok telah dikembalikan.");
   }
 
   /**
    * Re-add available items from a previous checkout into the user's cart.
    */
-  public function buy_again(Checkout $checkout)
+  public function buy_again(Request $request, Checkout $checkout)
   {
     abort_unless($checkout->user_id === Auth::id(), 403, 'Anda tidak memiliki akses ke checkout ini.');
 
@@ -313,70 +380,31 @@ class HistoryCheckoutController extends Controller
     });
 
     if ($summary['added_count'] === 0) {
-      return back()->with('error', 'Semua item dari checkout ini sudah tidak tersedia atau stok habis.');
+      if ($request->input('redirect_to') === 'show') {
+        return redirect()
+          ->route('checkout.history.show', ['checkout' => $checkout->id_checkout])
+          ->with('error', 'Semua item dari checkout ini sudah tidak tersedia atau stok habis.');
+      }
+
+      return redirect()
+        ->route('checkout.history.index')
+        ->with('error', 'Semua item dari checkout ini sudah tidak tersedia atau stok habis.');
     }
 
     if ($summary['skipped_count'] > 0) {
-      return redirect()->route('cart')->with(
+      return redirect()
+        ->route('cart')
+        ->with(
+          'success',
+          "{$summary['added_count']} item(s) added to cart ({$summary['skipped_count']} skipped because unavailable or out of stock)."
+        );
+    }
+
+    return redirect()
+      ->route('cart')
+      ->with(
         'success',
-        "{$summary['added_count']} item(s) added to cart ({$summary['skipped_count']} skipped because unavailable or out of stock)."
+        "{$summary['added_count']} item(s) added back to cart."
       );
-    }
-
-    return redirect()->route('cart')->with(
-      'success',
-      "{$summary['added_count']} item(s) added back to cart."
-    );
-  }
-
-  /**
-   * Count checkout rows per status for the given user using the composite user_id index.
-   *
-   * @return array<string, int>
-   */
-  private function get_user_status_counts(string $user_id): array
-  {
-    $rows = DB::table('checkouts')
-      ->select('status', DB::raw('COUNT(*) as total'))
-      ->whereNull('deleted_at')->where('user_id', $user_id)
-      ->groupBy('status')->pluck('total', 'status');
-
-    $counts = [
-      'all'        => 0,
-      'new'        => 0,
-      'processing' => 0,
-      'shipped'    => 0,
-      'delivered'  => 0,
-      'canceled'   => 0,
-    ];
-
-    foreach (self::CHECKOUT_STATUSES as $status) {
-      $counts[$status]  = (int) ($rows[$status] ?? 0);
-      $counts['all']   += $counts[$status];
-    }
-
-    return $counts;
-  }
-
-  /**
-   * Invalidate cached dashboard checkout status counts when a user mutates checkout status.
-   *
-   * @param array<int, string> $store_ids
-   */
-  private function forget_status_count_cache(array $store_ids): void
-  {
-    Cache::forget('dashboard.checkouts.status_counts.admin');
-
-    $unique_store_ids = array_values(array_unique(array_filter($store_ids)));
-    if (empty($unique_store_ids)) {
-      return;
-    }
-
-    $owner_user_ids = Owner::whereIn('store_id', $unique_store_ids)
-      ->pluck('user_id')->unique()->all();
-
-    foreach ($owner_user_ids as $owner_user_id) {
-      Cache::forget('dashboard.checkouts.status_counts.owner.' . $owner_user_id);
-    }
   }
 }

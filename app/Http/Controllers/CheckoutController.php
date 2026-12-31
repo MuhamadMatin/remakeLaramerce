@@ -159,7 +159,17 @@ class CheckoutController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator)->with('error', $validator->errors()->first());
+      if ($request->filled('product_slug')) {
+        return redirect()
+          ->route('products.show', ['product' => $request->input('product_slug')])
+          ->withErrors($validator)
+          ->with('error', $validator->errors()->first());
+      }
+
+      return redirect()
+        ->route('products.index')
+        ->withErrors($validator)
+        ->with('error', $validator->errors()->first());
     }
 
     /** @var User $user */
@@ -256,7 +266,14 @@ class CheckoutController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator)->withInput();
+      $route_params = $request->input('source') === 'buy_now'
+        ? ['source' => 'buy_now']
+        : [];
+
+      return redirect()
+        ->route('checkout.index', $route_params)
+        ->withErrors($validator)
+        ->withInput();
     }
 
     /** @var User $user */

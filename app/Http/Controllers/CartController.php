@@ -131,18 +131,49 @@ class CartController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator);
+      $target_route = $request->input('redirect_to', 'cart');
+
+      if ($target_route === 'index') {
+        return redirect()
+          ->route('index')
+          ->withErrors($validator);
+      }
+
+      if ($target_route === 'products.index') {
+        return redirect()
+          ->route('products.index', is_array($request->input('redirect_query')) ? $request->input('redirect_query') : [])
+          ->withErrors($validator);
+      }
+
+      if ($target_route === 'products.show' && $request->filled('product_slug')) {
+        return redirect()
+          ->route('products.show', ['product' => $request->input('product_slug')])
+          ->withErrors($validator);
+      }
+
+      return redirect()
+        ->route('cart')
+        ->withErrors($validator);
     }
 
     $user = $request->user();
     if (! $user) {
-      return redirect()->route('login');
+      return redirect()
+        ->route('login');
     }
 
     $product_variant = ProductVariant::findOrFail($request->product_variant_id);
     $qty             = $request->input('qty', 1);
     $price_unit      = $product_variant->price;
-    $cart            = $this->get_or_create_user_cart($user);
+
+    $cart = Cart::where('user_id', $user->id_user)->first();
+    if (! $cart) {
+      $cart = Cart::create([
+        'id_cart'    => strtotime(now()) . uniqid(),
+        'user_id'    => $user->id_user,
+        'created_by' => $user->id_user,
+      ]);
+    }
 
     $cart_item = CartItem::where('cart_id', $cart->id_cart)
       ->where('product_variant_id', $product_variant->id_product_variant)
@@ -165,7 +196,25 @@ class CartController extends Controller
       ]);
     }
 
-    return back();
+    $target_route = $request->input('redirect_to', 'cart');
+
+    if ($target_route === 'index') {
+      return redirect()
+        ->route('index');
+    }
+
+    if ($target_route === 'products.index') {
+      return redirect()
+        ->route('products.index', is_array($request->input('redirect_query')) ? $request->input('redirect_query') : []);
+    }
+
+    if ($target_route === 'products.show' && $request->filled('product_slug')) {
+      return redirect()
+        ->route('products.show', ['product' => $request->input('product_slug')]);
+    }
+
+    return redirect()
+      ->route('cart');
   }
 
   /**
@@ -196,12 +245,15 @@ class CartController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator);
+      return redirect()
+        ->route('cart')
+        ->withErrors($validator);
     }
 
     $user = $request->user();
     if (! $user) {
-      return redirect()->route('login');
+      return redirect()
+        ->route('login');
     }
 
     $cart_id   = Cart::where('user_id', $user->id_user)->value('id_cart');
@@ -220,7 +272,8 @@ class CartController extends Controller
     $cart_item->updated_by = $user->id_user;
     $cart_item->save();
 
-    return back();
+    return redirect()
+      ->route('cart');
   }
 
   /**
@@ -233,12 +286,15 @@ class CartController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator);
+      return redirect()
+        ->route('cart')
+        ->withErrors($validator);
     }
 
     $user = $request->user();
     if (! $user) {
-      return redirect()->route('login');
+      return redirect()
+        ->route('login');
     }
 
     $cart_id   = Cart::where('user_id', $user->id_user)->value('id_cart');
@@ -250,7 +306,8 @@ class CartController extends Controller
     $cart_item->save();
     $cart_item->delete();
 
-    return back();
+    return redirect()
+      ->route('cart');
   }
 
   /**
@@ -260,7 +317,8 @@ class CartController extends Controller
   {
     $user = $request->user();
     if (! $user) {
-      return redirect()->route('login');
+      return redirect()
+        ->route('login');
     }
 
     $cart_id = Cart::where('user_id', $user->id_user)->value('id_cart');
@@ -280,7 +338,8 @@ class CartController extends Controller
       ]);
     }
 
-    return back();
+    return redirect()
+      ->route('cart');
   }
 
   /**
@@ -298,15 +357,63 @@ class CartController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator);
+      $target_route = $request->input('redirect_to', 'cart');
+
+      if ($target_route === 'index') {
+        return redirect()
+          ->route('index')
+          ->withErrors($validator);
+      }
+
+      if ($target_route === 'products.index') {
+        return redirect()
+          ->route('products.index', is_array($request->input('redirect_query')) ? $request->input('redirect_query') : [])
+          ->withErrors($validator);
+      }
+
+      if ($target_route === 'products.show' && $request->filled('product_slug')) {
+        return redirect()
+          ->route('products.show', ['product' => $request->input('product_slug')])
+          ->withErrors($validator);
+      }
+
+      if ($target_route === 'checkout.index') {
+        return redirect()
+          ->route('checkout.index', $request->filled('source') ? ['source' => $request->input('source')] : [])
+          ->withErrors($validator);
+      }
+
+      if ($target_route === 'checkout.history.index') {
+        return redirect()
+          ->route('checkout.history.index')
+          ->withErrors($validator);
+      }
+
+      if ($target_route === 'checkout.history.show' && $request->filled('checkout_id')) {
+        return redirect()
+          ->route('checkout.history.show', ['checkout' => $request->input('checkout_id')])
+          ->withErrors($validator);
+      }
+
+      return redirect()
+        ->route('cart')
+        ->withErrors($validator);
     }
 
     $user = $request->user();
     if (! $user) {
-      return redirect()->route('login');
+      return redirect()
+        ->route('login');
     }
 
-    $cart        = $this->get_or_create_user_cart($user);
+    $cart = Cart::where('user_id', $user->id_user)->first();
+    if (! $cart) {
+      $cart = Cart::create([
+        'id_cart'    => strtotime(now()) . uniqid(),
+        'user_id'    => $user->id_user,
+        'created_by' => $user->id_user,
+      ]);
+    }
     $guest_items = $request->input('items', []);
 
     // Ambil seluruh varian & cart item eksisting dalam 2 query sebelum loop
@@ -361,12 +468,63 @@ class CartController extends Controller
         $validation = DiscountHelper::validate_voucher_for_cart($cart, $voucher_code);
 
         if ($validation['valid'] && $validation['voucher']) {
-          $this->attach_voucher_to_cart($cart, $validation['voucher']->id_voucher, $user->id_user);
+          $voucher_id     = $validation['voucher']->id_voucher;
+          $existing_pivot = CartVoucher::withTrashed()
+            ->where('cart_id', $cart->id_cart)
+            ->where('voucher_id', $voucher_id)
+            ->first();
+
+          if ($existing_pivot && $existing_pivot->trashed()) {
+            $existing_pivot->restore();
+            $existing_pivot->deleted_by = null;
+            $existing_pivot->updated_by = $user->id_user;
+            $existing_pivot->save();
+          } elseif (! $existing_pivot) {
+            CartVoucher::create([
+              'id_cart_voucher' => strtotime(now()) . uniqid(),
+              'cart_id'         => $cart->id_cart,
+              'voucher_id'      => $voucher_id,
+              'created_by'      => $user->id_user,
+            ]);
+          }
         }
       }
     }
 
-    return back();
+    $target_route = $request->input('redirect_to', 'cart');
+
+    if ($target_route === 'index') {
+      return redirect()
+        ->route('index');
+    }
+
+    if ($target_route === 'products.index') {
+      return redirect()
+        ->route('products.index', is_array($request->input('redirect_query')) ? $request->input('redirect_query') : []);
+    }
+
+    if ($target_route === 'products.show' && $request->filled('product_slug')) {
+      return redirect()
+        ->route('products.show', ['product' => $request->input('product_slug')]);
+    }
+
+    if ($target_route === 'checkout.index') {
+      return redirect()
+        ->route('checkout.index', $request->filled('source') ? ['source' => $request->input('source')] : []);
+    }
+
+    if ($target_route === 'checkout.history.index') {
+      return redirect()
+        ->route('checkout.history.index');
+    }
+
+    if ($target_route === 'checkout.history.show' && $request->filled('checkout_id')) {
+      return redirect()
+        ->route('checkout.history.show', ['checkout' => $request->input('checkout_id')]);
+    }
+
+    return redirect()
+      ->route('cart');
   }
 
   /**
@@ -379,24 +537,72 @@ class CartController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator);
+      if ($request->input('redirect_to') === 'checkout.index') {
+        return redirect()
+          ->route('checkout.index', $request->filled('source') ? ['source' => $request->input('source')] : [])
+          ->withErrors($validator);
+      }
+
+      return redirect()
+        ->route('cart')
+        ->withErrors($validator);
     }
 
     $user = $request->user();
     if (! $user) {
-      return redirect()->route('login');
+      return redirect()
+        ->route('login');
     }
 
-    $cart       = $this->get_or_create_user_cart($user);
+    $cart = Cart::where('user_id', $user->id_user)->first();
+    if (! $cart) {
+      $cart = Cart::create([
+        'id_cart'    => strtotime(now()) . uniqid(),
+        'user_id'    => $user->id_user,
+        'created_by' => $user->id_user,
+      ]);
+    }
     $validation = DiscountHelper::validate_voucher_for_cart($cart, $request->input('code'));
 
     if (! $validation['valid']) {
-      return back()->withErrors(['code' => $validation['message']]);
+      if ($request->input('redirect_to') === 'checkout.index') {
+        return redirect()
+          ->route('checkout.index', $request->filled('source') ? ['source' => $request->input('source')] : [])
+          ->withErrors(['code' => $validation['message']]);
+      }
+
+      return redirect()
+        ->route('cart')
+        ->withErrors(['code' => $validation['message']]);
     }
 
-    $this->attach_voucher_to_cart($cart, $validation['voucher']->id_voucher, $user->id_user);
+    $voucher_id     = $validation['voucher']->id_voucher;
+    $existing_pivot = CartVoucher::withTrashed()
+      ->where('cart_id', $cart->id_cart)
+      ->where('voucher_id', $voucher_id)
+      ->first();
 
-    return back();
+    if ($existing_pivot && $existing_pivot->trashed()) {
+      $existing_pivot->restore();
+      $existing_pivot->deleted_by = null;
+      $existing_pivot->updated_by = $user->id_user;
+      $existing_pivot->save();
+    } elseif (! $existing_pivot) {
+      CartVoucher::create([
+        'id_cart_voucher' => strtotime(now()) . uniqid(),
+        'cart_id'         => $cart->id_cart,
+        'voucher_id'      => $voucher_id,
+        'created_by'      => $user->id_user,
+      ]);
+    }
+
+    if ($request->input('redirect_to') === 'checkout.index') {
+      return redirect()
+        ->route('checkout.index', $request->filled('source') ? ['source' => $request->input('source')] : []);
+    }
+
+    return redirect()
+      ->route('cart');
   }
 
   /**
@@ -409,12 +615,21 @@ class CartController extends Controller
     ]);
 
     if ($validator->fails()) {
-      return back()->withErrors($validator);
+      if ($request->input('redirect_to') === 'checkout.index') {
+        return redirect()
+          ->route('checkout.index', $request->filled('source') ? ['source' => $request->input('source')] : [])
+          ->withErrors($validator);
+      }
+
+      return redirect()
+        ->route('cart')
+        ->withErrors($validator);
     }
 
     $user = $request->user();
     if (! $user) {
-      return redirect()->route('login');
+      return redirect()
+        ->route('login');
     }
 
     $cart = Cart::where('user_id', $user->id_user)->first();
@@ -430,47 +645,12 @@ class CartController extends Controller
       }
     }
 
-    return back();
-  }
-
-  /**
-   * Retrieve or initialize the active cart header for a user.
-   */
-  private function get_or_create_user_cart(User $user): Cart
-  {
-    $cart = Cart::where('user_id', $user->id_user)->first();
-
-    if (! $cart) {
-      $cart = Cart::create([
-        'id_cart'    => strtotime(now()) . uniqid(),
-        'user_id'    => $user->id_user,
-        'created_by' => $user->id_user,
-      ]);
+    if ($request->input('redirect_to') === 'checkout.index') {
+      return redirect()
+        ->route('checkout.index', $request->filled('source') ? ['source' => $request->input('source')] : []);
     }
 
-    return $cart;
-  }
-
-  /**
-   * Attach or restore a voucher pivot record on the authenticated user's cart.
-   */
-  private function attach_voucher_to_cart(Cart $cart, string $voucher_id, string $user_id): void
-  {
-    $existing_pivot = CartVoucher::withTrashed()
-      ->where('cart_id', $cart->id_cart)->where('voucher_id', $voucher_id)->first();
-
-    if ($existing_pivot && $existing_pivot->trashed()) {
-      $existing_pivot->restore();
-      $existing_pivot->deleted_by = null;
-      $existing_pivot->updated_by = $user_id;
-      $existing_pivot->save();
-    } elseif (! $existing_pivot) {
-      CartVoucher::create([
-        'id_cart_voucher' => strtotime(now()) . uniqid(),
-        'cart_id'         => $cart->id_cart,
-        'voucher_id'      => $voucher_id,
-        'created_by'      => $user_id,
-      ]);
-    }
+    return redirect()
+      ->route('cart');
   }
 }

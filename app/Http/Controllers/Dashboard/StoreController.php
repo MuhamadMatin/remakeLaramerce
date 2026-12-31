@@ -198,7 +198,18 @@ class StoreController extends Controller
     $current_owner = null;
 
     if ($is_admin) {
-      $owners = $this->initial_owner_options();
+      $owners = Owner::query()
+        ->select(['owners.id_owner', 'owners.user_id', 'owners.store_id'])
+        ->join('users', 'users.id_user', '=', 'owners.user_id')
+        ->whereNull('users.deleted_at')
+        ->with([
+          'user:id_user,name,username,email',
+          'store:id_store,name',
+        ])
+        ->orderByRaw('owners.store_id IS NULL DESC')
+        ->orderBy('users.name', 'asc')
+        ->limit(20)
+        ->get();
     } else {
       $current_owner = [
         'name'  => $actor->name,
@@ -297,7 +308,12 @@ class StoreController extends Controller
     } catch (\Throwable $e) {
       DB::rollBack();
 
-      if ($this->is_local_storage_path($uploaded_logo_path) && Storage::disk('public')->exists($uploaded_logo_path)) {
+      if (
+        $uploaded_logo_path &&
+        ! preg_match('/^(https?:)?\/\//i', $uploaded_logo_path) &&
+        ! str_starts_with($uploaded_logo_path, 'data:') &&
+        Storage::disk('public')->exists($uploaded_logo_path)
+      ) {
         Storage::disk('public')->delete($uploaded_logo_path);
       }
 
@@ -332,7 +348,22 @@ class StoreController extends Controller
 
     $owners = [];
     if ($is_admin) {
-      $owners = $this->initial_owner_options($store->owner);
+      $owners = Owner::query()
+        ->select(['owners.id_owner', 'owners.user_id', 'owners.store_id'])
+        ->join('users', 'users.id_user', '=', 'owners.user_id')
+        ->whereNull('users.deleted_at')
+        ->with([
+          'user:id_user,name,username,email',
+          'store:id_store,name',
+        ])
+        ->orderByRaw('owners.store_id IS NULL DESC')
+        ->orderBy('users.name', 'asc')
+        ->limit(20)
+        ->get();
+
+      if ($store->owner && ! $owners->contains('id_owner', $store->owner->id_owner)) {
+        $owners->prepend($store->owner);
+      }
     }
 
     return Inertia('Dashboard/Stores/edit', [
@@ -420,7 +451,9 @@ class StoreController extends Controller
 
       if (
         $old_logo_path !== $final_logo &&
-        $this->is_local_storage_path($old_logo_path) &&
+        $old_logo_path &&
+        ! preg_match('/^(https?:)?\/\//i', $old_logo_path) &&
+        ! str_starts_with($old_logo_path, 'data:') &&
         Storage::disk('public')->exists($old_logo_path)
       ) {
         Storage::disk('public')->delete($old_logo_path);
@@ -430,7 +463,12 @@ class StoreController extends Controller
     } catch (\Throwable $e) {
       DB::rollBack();
 
-      if ($this->is_local_storage_path($new_logo_path) && Storage::disk('public')->exists($new_logo_path)) {
+      if (
+        $new_logo_path &&
+        ! preg_match('/^(https?:)?\/\//i', $new_logo_path) &&
+        ! str_starts_with($new_logo_path, 'data:') &&
+        Storage::disk('public')->exists($new_logo_path)
+      ) {
         Storage::disk('public')->delete($new_logo_path);
       }
 
@@ -528,7 +566,12 @@ class StoreController extends Controller
 
       DB::commit();
 
-      if ($this->is_local_storage_path($logo_path) && Storage::disk('public')->exists($logo_path)) {
+      if (
+        $logo_path &&
+        ! preg_match('/^(https?:)?\/\//i', $logo_path) &&
+        ! str_starts_with($logo_path, 'data:') &&
+        Storage::disk('public')->exists($logo_path)
+      ) {
         Storage::disk('public')->delete($logo_path);
       }
 
@@ -576,7 +619,12 @@ class StoreController extends Controller
       DB::commit();
 
       foreach ($logo_paths as $logo_path) {
-        if ($this->is_local_storage_path($logo_path) && Storage::disk('public')->exists($logo_path)) {
+        if (
+          $logo_path &&
+          ! preg_match('/^(https?:)?\/\//i', $logo_path) &&
+          ! str_starts_with($logo_path, 'data:') &&
+          Storage::disk('public')->exists($logo_path)
+        ) {
           Storage::disk('public')->delete($logo_path);
         }
       }
@@ -586,42 +634,5 @@ class StoreController extends Controller
       DB::rollBack();
       return redirect()->route('dashboard.stores.index')->withErrors(['error' => 'Gagal menghapus permanen store terpilih.']);
     }
-  }
-
-  /**
-   * Load the initial 20 owner options prioritizing unassigned owners.
-   */
-  private function initial_owner_options(?Owner $selected_owner = null)
-  {
-    $owners = Owner::query()
-      ->select(['owners.id_owner', 'owners.user_id', 'owners.store_id'])
-      ->join('users', 'users.id_user', '=', 'owners.user_id')
-      ->whereNull('users.deleted_at')
-      ->with([
-        'user:id_user,name,username,email',
-        'store:id_store,name',
-      ])
-      ->orderByRaw('owners.store_id IS NULL DESC')
-      ->orderBy('users.name', 'asc')
-      ->limit(20)
-      ->get();
-
-    if ($selected_owner && ! $owners->contains('id_owner', $selected_owner->id_owner)) {
-      $owners->prepend($selected_owner);
-    }
-
-    return $owners;
-  }
-
-  /**
-   * Check whether a stored path points to the local public disk rather than an external URL.
-   */
-  private function is_local_storage_path(?string $path): bool
-  {
-    if (! $path) {
-      return false;
-    }
-
-    return ! preg_match('/^(https?:)?\/\//i', $path) && ! str_starts_with($path, 'data:');
   }
 }

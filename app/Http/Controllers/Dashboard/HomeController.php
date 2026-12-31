@@ -29,12 +29,84 @@ class HomeController extends Controller
    */
   public function revenue_chart(Request $request): JsonResponse
   {
-    $scope         = $this->get_scope();
+    /** @var User $user */
+    $user     = Auth::user();
+    $is_admin = $user->hasRole('admin');
+
+    if ($is_admin) {
+      $scope = [
+        'is_admin'  => true,
+        'store_ids' => [],
+        'key'       => 'global',
+        'label'     => 'All Stores',
+        'has_store' => true,
+      ];
+    } else {
+      $store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
+        : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
+
+      sort($store_ids);
+      $has_store = ! empty($store_ids);
+
+      if (! $has_store) {
+        $label = 'No Assigned Store';
+      } elseif (count($store_ids) === 1) {
+        $label = Store::where('id_store', $store_ids[0])->value('name') ?? 'My Store';
+      } else {
+        $label = count($store_ids) . ' Stores';
+      }
+
+      $scope = [
+        'is_admin'  => false,
+        'store_ids' => $store_ids,
+        'key'       => 'stores_' . md5(implode(',', $store_ids)),
+        'label'     => $label,
+        'has_store' => $has_store,
+      ];
+    }
+
     $force_refresh = $request->boolean('refresh');
-    $years         = $this->get_available_years($force_refresh);
-    $year          = $this->get_selected_year($request, $years);
-    $range_date    = $this->get_year_range($year);
-    $cache_key     = "dashboard.chart.revenue.{$scope['key']}.{$year}";
+    if ($force_refresh) {
+      Cache::forget('dashboard.monthly_report.available_years');
+    }
+
+    $years = Cache::remember('dashboard.monthly_report.available_years', self::CACHE_TTL, function () {
+      $current_year = (int) date('Y');
+      $min_year     = $current_year;
+      $max_year     = $current_year;
+
+      foreach (self::ALL_STATUSES as $status) {
+        $first = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'asc')
+          ->value('created_at');
+
+        $last = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'desc')
+          ->value('created_at');
+
+        if ($first) {
+          $min_year = min($min_year, (int) date('Y', strtotime($first)));
+        }
+        if ($last) {
+          $max_year = max($max_year, (int) date('Y', strtotime($last)));
+        }
+      }
+
+      return range($max_year, $min_year);
+    });
+
+    $requested_year = (int) $request->input('year', 0);
+    $year           = in_array($requested_year, $years, true) ? $requested_year : $years[0];
+    $range_date     = [
+      Carbon::create($year, 1, 1)->startOfDay(),
+      Carbon::create($year, 12, 31)->endOfDay(),
+    ];
+    $cache_key = "dashboard.chart.revenue.{$scope['key']}.{$year}";
 
     if ($force_refresh) {
       Cache::forget($cache_key);
@@ -133,12 +205,80 @@ class HomeController extends Controller
    */
   public function order_chart(Request $request): JsonResponse
   {
-    $scope         = $this->get_scope();
+    /** @var User $user */
+    $user     = Auth::user();
+    $is_admin = $user->hasRole('admin');
+
+    if ($is_admin) {
+      $scope = [
+        'is_admin'  => true,
+        'store_ids' => [],
+        'key'       => 'global',
+        'label'     => 'All Stores',
+        'has_store' => true,
+      ];
+    } else {
+      $store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
+        : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
+
+      sort($store_ids);
+      $has_store = ! empty($store_ids);
+
+      if (! $has_store) {
+        $label = 'No Assigned Store';
+      } elseif (count($store_ids) === 1) {
+        $label = Store::where('id_store', $store_ids[0])->value('name') ?? 'My Store';
+      } else {
+        $label = count($store_ids) . ' Stores';
+      }
+
+      $scope = [
+        'is_admin'  => false,
+        'store_ids' => $store_ids,
+        'key'       => 'stores_' . md5(implode(',', $store_ids)),
+        'label'     => $label,
+        'has_store' => $has_store,
+      ];
+    }
+
     $force_refresh = $request->boolean('refresh');
-    $years         = $this->get_available_years(false);
-    $year          = $this->get_selected_year($request, $years);
-    $range_date    = $this->get_year_range($year);
-    $cache_key     = "dashboard.chart.orders.{$scope['key']}.{$year}";
+    $years         = Cache::remember('dashboard.monthly_report.available_years', self::CACHE_TTL, function () {
+      $current_year = (int) date('Y');
+      $min_year     = $current_year;
+      $max_year     = $current_year;
+
+      foreach (self::ALL_STATUSES as $status) {
+        $first = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'asc')
+          ->value('created_at');
+
+        $last = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'desc')
+          ->value('created_at');
+
+        if ($first) {
+          $min_year = min($min_year, (int) date('Y', strtotime($first)));
+        }
+        if ($last) {
+          $max_year = max($max_year, (int) date('Y', strtotime($last)));
+        }
+      }
+
+      return range($max_year, $min_year);
+    });
+
+    $requested_year = (int) $request->input('year', 0);
+    $year           = in_array($requested_year, $years, true) ? $requested_year : $years[0];
+    $range_date     = [
+      Carbon::create($year, 1, 1)->startOfDay(),
+      Carbon::create($year, 12, 31)->endOfDay(),
+    ];
+    $cache_key = "dashboard.chart.orders.{$scope['key']}.{$year}";
 
     if ($force_refresh) {
       Cache::forget($cache_key);
@@ -244,12 +384,80 @@ class HomeController extends Controller
    */
   public function payment_chart(Request $request): JsonResponse
   {
-    $scope         = $this->get_scope();
+    /** @var User $user */
+    $user     = Auth::user();
+    $is_admin = $user->hasRole('admin');
+
+    if ($is_admin) {
+      $scope = [
+        'is_admin'  => true,
+        'store_ids' => [],
+        'key'       => 'global',
+        'label'     => 'All Stores',
+        'has_store' => true,
+      ];
+    } else {
+      $store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
+        : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
+
+      sort($store_ids);
+      $has_store = ! empty($store_ids);
+
+      if (! $has_store) {
+        $label = 'No Assigned Store';
+      } elseif (count($store_ids) === 1) {
+        $label = Store::where('id_store', $store_ids[0])->value('name') ?? 'My Store';
+      } else {
+        $label = count($store_ids) . ' Stores';
+      }
+
+      $scope = [
+        'is_admin'  => false,
+        'store_ids' => $store_ids,
+        'key'       => 'stores_' . md5(implode(',', $store_ids)),
+        'label'     => $label,
+        'has_store' => $has_store,
+      ];
+    }
+
     $force_refresh = $request->boolean('refresh');
-    $years         = $this->get_available_years(false);
-    $year          = $this->get_selected_year($request, $years);
-    $range_date    = $this->get_year_range($year);
-    $cache_key     = "dashboard.chart.payments.{$scope['key']}.{$year}";
+    $years         = Cache::remember('dashboard.monthly_report.available_years', self::CACHE_TTL, function () {
+      $current_year = (int) date('Y');
+      $min_year     = $current_year;
+      $max_year     = $current_year;
+
+      foreach (self::ALL_STATUSES as $status) {
+        $first = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'asc')
+          ->value('created_at');
+
+        $last = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'desc')
+          ->value('created_at');
+
+        if ($first) {
+          $min_year = min($min_year, (int) date('Y', strtotime($first)));
+        }
+        if ($last) {
+          $max_year = max($max_year, (int) date('Y', strtotime($last)));
+        }
+      }
+
+      return range($max_year, $min_year);
+    });
+
+    $requested_year = (int) $request->input('year', 0);
+    $year           = in_array($requested_year, $years, true) ? $requested_year : $years[0];
+    $range_date     = [
+      Carbon::create($year, 1, 1)->startOfDay(),
+      Carbon::create($year, 12, 31)->endOfDay(),
+    ];
+    $cache_key = "dashboard.chart.payments.{$scope['key']}.{$year}";
 
     if ($force_refresh) {
       Cache::forget($cache_key);
@@ -350,12 +558,80 @@ class HomeController extends Controller
    */
   public function item_sold_chart(Request $request): JsonResponse
   {
-    $scope         = $this->get_scope();
+    /** @var User $user */
+    $user     = Auth::user();
+    $is_admin = $user->hasRole('admin');
+
+    if ($is_admin) {
+      $scope = [
+        'is_admin'  => true,
+        'store_ids' => [],
+        'key'       => 'global',
+        'label'     => 'All Stores',
+        'has_store' => true,
+      ];
+    } else {
+      $store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
+        : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
+
+      sort($store_ids);
+      $has_store = ! empty($store_ids);
+
+      if (! $has_store) {
+        $label = 'No Assigned Store';
+      } elseif (count($store_ids) === 1) {
+        $label = Store::where('id_store', $store_ids[0])->value('name') ?? 'My Store';
+      } else {
+        $label = count($store_ids) . ' Stores';
+      }
+
+      $scope = [
+        'is_admin'  => false,
+        'store_ids' => $store_ids,
+        'key'       => 'stores_' . md5(implode(',', $store_ids)),
+        'label'     => $label,
+        'has_store' => $has_store,
+      ];
+    }
+
     $force_refresh = $request->boolean('refresh');
-    $years         = $this->get_available_years(false);
-    $year          = $this->get_selected_year($request, $years);
-    $range_date    = $this->get_year_range($year);
-    $cache_key     = "dashboard.chart.items_sold.{$scope['key']}.{$year}";
+    $years         = Cache::remember('dashboard.monthly_report.available_years', self::CACHE_TTL, function () {
+      $current_year = (int) date('Y');
+      $min_year     = $current_year;
+      $max_year     = $current_year;
+
+      foreach (self::ALL_STATUSES as $status) {
+        $first = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'asc')
+          ->value('created_at');
+
+        $last = DB::table('checkouts')
+          ->whereNull('deleted_at')
+          ->where('status', $status)
+          ->orderBy('created_at', 'desc')
+          ->value('created_at');
+
+        if ($first) {
+          $min_year = min($min_year, (int) date('Y', strtotime($first)));
+        }
+        if ($last) {
+          $max_year = max($max_year, (int) date('Y', strtotime($last)));
+        }
+      }
+
+      return range($max_year, $min_year);
+    });
+
+    $requested_year = (int) $request->input('year', 0);
+    $year           = in_array($requested_year, $years, true) ? $requested_year : $years[0];
+    $range_date     = [
+      Carbon::create($year, 1, 1)->startOfDay(),
+      Carbon::create($year, 12, 31)->endOfDay(),
+    ];
+    $cache_key = "dashboard.chart.items_sold.{$scope['key']}.{$year}";
 
     if ($force_refresh) {
       Cache::forget($cache_key);
@@ -403,90 +679,44 @@ class HomeController extends Controller
    */
   public function index(Request $request)
   {
-    $scope           = $this->get_scope();
-    $available_years = $this->get_available_years(false);
-    $selected_year   = $this->get_selected_year($request, $available_years);
-
-    return Inertia::render('Dashboard/index', [
-      'selectedYear'     => $selected_year,
-      'availableYears'   => $available_years,
-      'scopeLabel'       => $scope['label'],
-      'hasAssignedStore' => $scope['has_store'],
-      'chartEndpoints'   => [
-        'revenue'   => '/dashboard/charts/revenue',
-        'orders'    => '/dashboard/charts/orders',
-        'payments'  => '/dashboard/charts/payments',
-        'itemsSold' => '/dashboard/charts/items-sold',
-      ],
-    ]);
-  }
-
-  /**
-   * Build the full start-to-end date range for the selected year.
-   */
-  private function get_year_range(int $year): array
-  {
-    $date_start = Carbon::create($year, 1, 1)->startOfDay();
-    $date_end   = Carbon::create($year, 12, 31)->endOfDay();
-
-    return [$date_start, $date_end];
-  }
-
-  /**
-   * Resolve role-based store scope for the authenticated user.
-   */
-  private function get_scope(): array
-  {
     /** @var User $user */
     $user     = Auth::user();
     $is_admin = $user->hasRole('admin');
 
     if ($is_admin) {
-      return [
+      $scope = [
         'is_admin'  => true,
         'store_ids' => [],
         'key'       => 'global',
         'label'     => 'All Stores',
         'has_store' => true,
       ];
-    }
-
-    $store_ids = $user->hasRole('staff')
-      ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
-      : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
-
-    sort($store_ids);
-    $has_store = ! empty($store_ids);
-
-    if (! $has_store) {
-      $label = 'No Assigned Store';
-    } elseif (count($store_ids) === 1) {
-      $label = Store::where('id_store', $store_ids[0])->value('name') ?? 'My Store';
     } else {
-      $label = count($store_ids) . ' Stores';
+      $store_ids = $user->hasRole('staff')
+        ? $user->staffs()->where('is_active', true)->pluck('store_id')->filter()->unique()->values()->all()
+        : $user->owners()->pluck('store_id')->filter()->unique()->values()->all();
+
+      sort($store_ids);
+      $has_store = ! empty($store_ids);
+
+      if (! $has_store) {
+        $label = 'No Assigned Store';
+      } elseif (count($store_ids) === 1) {
+        $label = Store::where('id_store', $store_ids[0])->value('name') ?? 'My Store';
+      } else {
+        $label = count($store_ids) . ' Stores';
+      }
+
+      $scope = [
+        'is_admin'  => false,
+        'store_ids' => $store_ids,
+        'key'       => 'stores_' . md5(implode(',', $store_ids)),
+        'label'     => $label,
+        'has_store' => $has_store,
+      ];
     }
 
-    return [
-      'is_admin'  => false,
-      'store_ids' => $store_ids,
-      'key'       => 'stores_' . md5(implode(',', $store_ids)),
-      'label'     => $label,
-      'has_store' => $has_store,
-    ];
-  }
-
-  /**
-   * Resolve available years from checkouts using indexed per-status probes.
-   */
-  private function get_available_years(bool $force_refresh = false): array
-  {
-    $cache_key = 'dashboard.monthly_report.available_years';
-
-    if ($force_refresh) {
-      Cache::forget($cache_key);
-    }
-
-    return Cache::remember($cache_key, self::CACHE_TTL, function () {
+    $available_years = Cache::remember('dashboard.monthly_report.available_years', self::CACHE_TTL, function () {
       $current_year = (int) date('Y');
       $min_year     = $current_year;
       $max_year     = $current_year;
@@ -514,15 +744,21 @@ class HomeController extends Controller
 
       return range($max_year, $min_year);
     });
-  }
 
-  /**
-   * Resolve the active year against the list of available years.
-   */
-  private function get_selected_year(Request $request, array $available_years): int
-  {
-    $requested = (int) $request->input('year', 0);
+    $requested_year = (int) $request->input('year', 0);
+    $selected_year  = in_array($requested_year, $available_years, true) ? $requested_year : $available_years[0];
 
-    return in_array($requested, $available_years, true) ? $requested : $available_years[0];
+    return Inertia::render('Dashboard/index', [
+      'selectedYear'     => $selected_year,
+      'availableYears'   => $available_years,
+      'scopeLabel'       => $scope['label'],
+      'hasAssignedStore' => $scope['has_store'],
+      'chartEndpoints'   => [
+        'revenue'   => '/dashboard/charts/revenue',
+        'orders'    => '/dashboard/charts/orders',
+        'payments'  => '/dashboard/charts/payments',
+        'itemsSold' => '/dashboard/charts/items-sold',
+      ],
+    ]);
   }
 }

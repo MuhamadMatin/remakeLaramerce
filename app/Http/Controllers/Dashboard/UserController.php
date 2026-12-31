@@ -189,7 +189,48 @@ class UserController extends Controller
         'updated_by'    => Auth::id(),
       ]);
 
-      $this->sync_owner_record($created_user, $resolved_role_id);
+      $owner_role_id = Role::where('slug', 'owner')->value('id_role');
+      if ($owner_role_id) {
+        if ($resolved_role_id === $owner_role_id) {
+          $owner = Owner::withTrashed()->where('user_id', $created_user->id_user)->first();
+
+          if ($owner) {
+            if ($owner->trashed()) {
+              $owner->restore();
+              $owner->update([
+                'deleted_by' => null,
+                'updated_by' => Auth::id(),
+              ]);
+            }
+          } else {
+            Owner::create([
+              'id_owner'   => Str::uuid7()->toString(),
+              'user_id'    => $created_user->id_user,
+              'store_id'   => null,
+              'created_by' => Auth::id(),
+              'updated_by' => Auth::id(),
+            ]);
+          }
+        } else {
+          // Only soft-delete owner records not referenced by any store to protect FK integrity
+          $owner_ids = Owner::where('user_id', $created_user->id_user)
+            ->whereNotExists(function ($sub_query) {
+              $sub_query->select(DB::raw(1))
+                ->from('stores')
+                ->whereColumn('stores.owner_id', 'owners.id_owner');
+            })
+            ->pluck('id_owner')
+            ->all();
+
+          if (count($owner_ids) > 0) {
+            Owner::whereIn('id_owner', $owner_ids)->update([
+              'deleted_at' => now(),
+              'deleted_by' => Auth::id(),
+              'updated_by' => Auth::id(),
+            ]);
+          }
+        }
+      }
 
       DB::commit();
 
@@ -296,7 +337,48 @@ class UserController extends Controller
         'updated_by'   => Auth::id(),
       ]);
 
-      $this->sync_owner_record($user, $resolved_role_id);
+      $owner_role_id = Role::where('slug', 'owner')->value('id_role');
+      if ($owner_role_id) {
+        if ($resolved_role_id === $owner_role_id) {
+          $owner = Owner::withTrashed()->where('user_id', $user->id_user)->first();
+
+          if ($owner) {
+            if ($owner->trashed()) {
+              $owner->restore();
+              $owner->update([
+                'deleted_by' => null,
+                'updated_by' => Auth::id(),
+              ]);
+            }
+          } else {
+            Owner::create([
+              'id_owner'   => Str::uuid7()->toString(),
+              'user_id'    => $user->id_user,
+              'store_id'   => null,
+              'created_by' => Auth::id(),
+              'updated_by' => Auth::id(),
+            ]);
+          }
+        } else {
+          // Only soft-delete owner records not referenced by any store to protect FK integrity
+          $owner_ids = Owner::where('user_id', $user->id_user)
+            ->whereNotExists(function ($sub_query) {
+              $sub_query->select(DB::raw(1))
+                ->from('stores')
+                ->whereColumn('stores.owner_id', 'owners.id_owner');
+            })
+            ->pluck('id_owner')
+            ->all();
+
+          if (count($owner_ids) > 0) {
+            Owner::whereIn('id_owner', $owner_ids)->update([
+              'deleted_at' => now(),
+              'deleted_by' => Auth::id(),
+              'updated_by' => Auth::id(),
+            ]);
+          }
+        }
+      }
 
       DB::commit();
 
@@ -548,60 +630,6 @@ class UserController extends Controller
     } catch (\Throwable $e) {
       DB::rollBack();
       return redirect()->route('dashboard.users.index')->withErrors(['error' => 'Gagal reset password user terpilih.']);
-    }
-  }
-
-  /**
-   * Keep the owners table in sync when a user is assigned or removed from the owner role.
-   */
-  private function sync_owner_record(User $user, ?string $role_id): void
-  {
-    $owner_role_id = Role::where('slug', 'owner')->value('id_role');
-    if (! $owner_role_id) {
-      return;
-    }
-
-    if ($role_id === $owner_role_id) {
-      $owner = Owner::withTrashed()->where('user_id', $user->id_user)->first();
-
-      if ($owner) {
-        if ($owner->trashed()) {
-          $owner->restore();
-          $owner->update([
-            'deleted_by' => null,
-            'updated_by' => Auth::id(),
-          ]);
-        }
-        return;
-      }
-
-      Owner::create([
-        'id_owner'   => Str::uuid7()->toString(),
-        'user_id'    => $user->id_user,
-        'store_id'   => null,
-        'created_by' => Auth::id(),
-        'updated_by' => Auth::id(),
-      ]);
-
-      return;
-    }
-
-    // Only soft-delete owner records not referenced by any store to protect FK integrity
-    $owner_ids = Owner::where('user_id', $user->id_user)
-      ->whereNotExists(function ($sub_query) {
-        $sub_query->select(DB::raw(1))
-          ->from('stores')
-          ->whereColumn('stores.owner_id', 'owners.id_owner');
-      })
-      ->pluck('id_owner')
-      ->all();
-
-    if (count($owner_ids) > 0) {
-      Owner::whereIn('id_owner', $owner_ids)->update([
-        'deleted_at' => now(),
-        'deleted_by' => Auth::id(),
-        'updated_by' => Auth::id(),
-      ]);
     }
   }
 }
