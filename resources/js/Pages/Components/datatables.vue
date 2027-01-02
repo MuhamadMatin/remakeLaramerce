@@ -122,6 +122,10 @@
             >
               <slot name="row-actions-mobile" v-bind="slotProps" />
             </template>
+
+            <template v-if="$slots['row-subrow']" #row-subrow="slotProps">
+              <slot name="row-subrow" v-bind="slotProps" />
+            </template>
           </TableBody>
         </table>
       </div>

@@ -655,7 +655,7 @@ class CustomerController extends Controller
   /**
    * Reset password for a single customer account.
    */
-  public function reset_password(User $customer)
+  public function reset_password(Request $request, User $customer)
   {
     Gate::authorize('resetPassword', 'customer');
 
@@ -670,10 +670,28 @@ class CustomerController extends Controller
       $customer->save();
 
       DB::commit();
-      return back()->with('success', 'Password customer berhasil direset.');
+
+      if ($request->input('redirect_to') === 'show') {
+        return redirect()
+          ->route('dashboard.customers.show', ['customer' => $customer->username])
+          ->with('success', 'Password customer berhasil direset.');
+      }
+
+      return redirect()
+        ->route('dashboard.customers.index')
+        ->with('success', 'Password customer berhasil direset.');
     } catch (\Throwable $e) {
       DB::rollBack();
-      return back()->withErrors(['error' => 'Gagal reset password customer.']);
+
+      if ($request->input('redirect_to') === 'show') {
+        return redirect()
+          ->route('dashboard.customers.show', ['customer' => $customer->username])
+          ->withErrors(['error' => 'Gagal reset password customer.']);
+      }
+
+      return redirect()
+        ->route('dashboard.customers.index')
+        ->withErrors(['error' => 'Gagal reset password customer.']);
     }
   }
 

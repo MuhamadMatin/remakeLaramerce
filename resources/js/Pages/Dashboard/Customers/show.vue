@@ -708,7 +708,9 @@ async function confirmResetPassword() {
   });
 
   if (result.isConfirmed) {
-    router.put(`/dashboard/customers/reset-password/${props.customer.username}`);
+    router.put(`/dashboard/customers/reset-password/${props.customer.username}`, {
+      redirect_to: "show",
+    });
   }
 }
 

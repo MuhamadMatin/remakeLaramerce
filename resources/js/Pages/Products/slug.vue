@@ -506,6 +506,7 @@ function buyNow() {
     {
       product_variant_id: selectedVariant.value.id_product_variant,
       qty: quantity.value,
+      product_slug: props.product.slug,
     },
     {
       onError: (errors: any) => {

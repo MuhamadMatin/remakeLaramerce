@@ -134,7 +134,7 @@
           <template #row-actions="{ row }">
             <Link
               :href="`/dashboard/customers/detail/${row.username}`"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-secondary whitespace-nowrap transition hover:bg-hover hover:text-ink"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-success whitespace-nowrap transition-colors hover:bg-success-surface active:bg-success-solid active:text-success-ink"
               title="Detail Customer"
             >
               <Icon icon="lucide:eye" class="h-4 w-4 shrink-0" />
@@ -143,7 +143,7 @@
             <button
               v-if="can('customers.reset_password') && !row.deleted_at"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-warning whitespace-nowrap transition hover:bg-warning-surface cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-warning whitespace-nowrap transition-colors hover:bg-warning-surface active:bg-warning-solid active:text-warning-ink cursor-pointer"
               title="Reset Password"
               @click="confirmResetPassword(row)"
             >
@@ -153,7 +153,7 @@
             <button
               v-if="can('customers.delete') && !row.deleted_at"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger whitespace-nowrap transition hover:bg-danger-surface cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger whitespace-nowrap transition-colors hover:bg-danger-surface active:bg-danger-solid active:text-danger-ink cursor-pointer"
               title="Delete"
               @click="confirmDelete(row)"
             >
@@ -163,7 +163,7 @@
             <button
               v-if="can('customers.hard_delete')"
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-hard-danger whitespace-nowrap transition hover:bg-hard-danger-surface cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface active:bg-hard-danger-solid active:text-danger-ink cursor-pointer"
               title="Hard Delete (Permanen)"
               @click="confirmHardDelete(row)"
             >
@@ -176,7 +176,7 @@
           <template #row-actions-mobile="{ row }">
             <Link
               :href="`/dashboard/customers/detail/${row.username}`"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-ink-label whitespace-nowrap transition-colors hover:bg-hover hover:text-ink cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-success whitespace-nowrap transition-colors hover:bg-success-surface active:bg-success-solid active:text-success-ink cursor-pointer"
             >
               <Icon icon="lucide:eye" class="h-4 w-4" />
               Detail
@@ -184,7 +184,7 @@
             <button
               v-if="can('customers.reset_password') && !row.deleted_at"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-warning whitespace-nowrap transition-colors hover:bg-warning-surface cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-warning whitespace-nowrap transition-colors hover:bg-warning-surface active:bg-warning-solid active:text-warning-ink cursor-pointer"
               @click="confirmResetPassword(row)"
             >
               <Icon icon="lucide:key-round" class="h-4 w-4" />
@@ -193,7 +193,7 @@
             <button
               v-if="can('customers.delete') && !row.deleted_at"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm text-danger whitespace-nowrap transition-colors hover:bg-danger-surface cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-medium text-danger whitespace-nowrap transition-colors hover:bg-danger-surface active:bg-danger-solid active:text-danger-ink cursor-pointer"
               @click="confirmDelete(row)"
             >
               <Icon icon="lucide:trash-2" class="h-4 w-4" />
@@ -202,7 +202,7 @@
             <button
               v-if="can('customers.hard_delete')"
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface cursor-pointer"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-hard-danger whitespace-nowrap transition-colors hover:bg-hard-danger-surface active:bg-hard-danger-solid active:text-danger-ink cursor-pointer"
               @click="confirmHardDelete(row)"
             >
               <Icon icon="lucide:shield-x" class="h-4 w-4" />

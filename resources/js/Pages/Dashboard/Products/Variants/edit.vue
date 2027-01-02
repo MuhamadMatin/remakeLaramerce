@@ -551,7 +551,25 @@ function handleImagesChange(changeEvent: Event) {
   }
 }
 
-function removeExistingImage(imageId: string) {
+async function removeExistingImage(imageId: string) {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Delete Saved Image?",
+    text: "Mark this variant image for deletion? It will be removed when you save.",
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, delete",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   existingImages.value = existingImages.value.filter(
     (imageItem) => imageItem.id_product_image !== imageId,
   );
@@ -563,7 +581,25 @@ function removeExistingImage(imageId: string) {
   }
 }
 
-function removeNewImage(targetIndex: number) {
+async function removeNewImage(targetIndex: number) {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Remove Image?",
+    text: "Remove this newly added image?",
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, remove",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   const removedItem = newImageItems.value[targetIndex];
   if (removedItem) {
     URL.revokeObjectURL(removedItem.previewUrl);

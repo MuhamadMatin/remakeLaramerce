@@ -486,7 +486,25 @@ function handleImagesChange(changeEvent: Event) {
   }
 }
 
-function removeNewImage(targetIndex: number) {
+async function removeNewImage(targetIndex: number) {
+  const result = await Swal.fire({
+    icon: "warning",
+    title: "Remove Image?",
+    text: "Remove this image from the variant upload list?",
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: "Yes, remove",
+    cancelButtonText: "Cancel",
+    buttonsStyling: false,
+    customClass: {
+      confirmButton:
+        "rounded-lg bg-danger-solid px-4 py-2 text-sm font-medium text-danger-ink hover:bg-danger-solid-hover transition-colors cursor-pointer",
+      cancelButton:
+        "rounded-lg border border-strong bg-elevated px-4 py-2 text-sm font-medium text-ink-label hover:bg-hover transition-colors cursor-pointer",
+    },
+  });
+  if (!result.isConfirmed) return;
+
   const removedItem = newImageItems.value[targetIndex];
   if (removedItem) {
     URL.revokeObjectURL(removedItem.previewUrl);

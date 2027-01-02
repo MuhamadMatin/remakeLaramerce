@@ -70,12 +70,14 @@
 
     <!-- Data rows -->
     <template v-else>
-      <tr
+      <template
         v-for="(rowItem, rowIndex) in rows"
         :key="rowItem[rowKey] ?? rowIndex"
-        class="group transition-colors hover:bg-hover"
-        :class="isRowSelected(rowItem) ? 'bg-elevated' : ''"
       >
+        <tr
+          class="group transition-colors hover:bg-hover"
+          :class="isRowSelected(rowItem) ? 'bg-elevated' : ''"
+        >
         <!-- Checkbox -->
         <td
           v-if="checkable"
@@ -183,7 +185,25 @@
             <slot name="row-actions-mobile" v-bind="slotProps" />
           </template>
         </Action>
-      </tr>
+        </tr>
+
+        <!-- Sub-row -->
+        <tr
+          v-if="$slots['row-subrow']"
+          class="border-b-2 border-strong transition-colors"
+          :class="isRowSelected(rowItem) ? 'bg-elevated' : 'bg-surface'"
+        >
+          <td :colspan="totalColspan" class="p-0">
+            <slot
+              name="row-subrow"
+              :row="rowItem"
+              :index="rowIndex"
+              :colspan="totalColspan"
+              :is-selected="isRowSelected(rowItem)"
+            />
+          </td>
+        </tr>
+      </template>
     </template>
   </tbody>
 </template>
